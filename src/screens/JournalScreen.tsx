@@ -403,7 +403,7 @@ export default function JournalScreen({ navigation }: Props) {
 const s = themedStyles({
     root: { flex: 1, backgroundColor: Color.aliceBlue },
     scroll: { flex: 1 },
-    scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24, gap: 16 },
+    scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40, gap: 16 },
     subheading: { fontSize: 13, color: Color.mako, lineHeight: 18 },
     tabRow: {
         flexDirection: "row",

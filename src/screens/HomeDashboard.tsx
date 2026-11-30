@@ -13,6 +13,7 @@ import { useLang } from "../AppContext";
 import { T } from "../translations";
 import { NAME_T, nameIn } from "../nameStrings";
 import BottomNav from "../components/BottomNav";
+import ListenButton from "../components/ListenButton";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Colour & style tokens (from your GlobalStyles) ──────────────────
@@ -72,30 +73,38 @@ export default function HomeDashboard({ navigation }: any) {
                 contentContainerStyle={s.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Top: greeting + weather (left), word of the day square (right) */}
+                {/* Top: greeting (left), word of the day square (right) */}
                 <View style={s.topRow}>
                     <View style={s.greetingCol}>
                         <Text style={s.greeting}>{name ? `${t.goodMorning}, ${name}` : t.goodMorning}</Text>
                         <Pressable onPress={() => setEditingName(true)} style={s.nameBtn} accessibilityRole="button">
                             <Text style={s.nameBtnText}>{name ? `✎ ${NAME_T[lang].changeName}` : `＋ ${NAME_T[lang].addName}`}</Text>
                         </Pressable>
-                        <View style={s.weatherPill}>
-                            <Text style={s.weatherText}>☀  Haifa, 24°C</Text>
-                        </View>
                     </View>
                     <View style={s.wordCard}>
                         <Text style={s.wordLabel} numberOfLines={2}>{t.wordOfDay}</Text>
                         <Text style={s.hebrewWord}>תודה</Text>
                         <Text style={s.phonetic}>Toda</Text>
                         <Text style={s.translation} numberOfLines={1}>{t.thankYou}</Text>
-                        <Text style={s.speakerIcon}>🔊</Text>
+                        {/* Hear it said in Hebrew */}
+                        <ListenButton id="word-of-the-day" text="תודה" language="he-IL" style={s.speakerBtn} />
                     </View>
                 </View>
 
                 {/* Essential Tools heading */}
                 <Text style={s.sectionTitle}>{t.essentialTools}</Text>
 
-                {/* Quick row: My Agency + one-tap emergency calls */}
+                {/* 2-column tool grid */}
+                <View style={s.grid}>
+                    {TOOLS.map((tool) => (
+                        <Pressable key={tool.id} style={s.toolCard} onPress={() => navigation.navigate(tool.screen, tool.params)}>
+                            <Text style={s.toolEmoji}>{tool.emoji}</Text>
+                            <Text style={s.toolLabel}>{t[tool.labelKey]}</Text>
+                        </Pressable>
+                    ))}
+                </View>
+
+                {/* At the bottom: My Agency + one-tap emergency calls */}
                 <View style={s.quickRow}>
                     <Pressable
                         style={[s.quickBtn, s.agencyBtn]}
@@ -116,16 +125,6 @@ export default function HomeDashboard({ navigation }: any) {
                             <Text style={s.quickEmoji}>{e.emoji}</Text>
                             <Text style={s.emergencyNumber}>{e.number}</Text>
                             <Text style={s.emergencyLabel} numberOfLines={1}>{e.label[lang]}</Text>
-                        </Pressable>
-                    ))}
-                </View>
-
-                {/* 2-column tool grid */}
-                <View style={s.grid}>
-                    {TOOLS.map((tool) => (
-                        <Pressable key={tool.id} style={s.toolCard} onPress={() => navigation.navigate(tool.screen, tool.params)}>
-                            <Text style={s.toolEmoji}>{tool.emoji}</Text>
-                            <Text style={s.toolLabel}>{t[tool.labelKey]}</Text>
                         </Pressable>
                     ))}
                 </View>
@@ -180,23 +179,11 @@ const s = themedStyles({
         paddingVertical: 4,
     },
     nameBtnText: { fontSize: 12, fontWeight: "600", color: Color.endeavour },
-    weatherPill: {
-        alignSelf: "flex-start",
-        backgroundColor: Color.linkWater,
-        borderRadius: 9999,
-        paddingHorizontal: 12,
-        paddingVertical: 5,
-    },
-    weatherText: {
-        fontSize: 13,
-        fontWeight: "500",
-        color: Color.blackPearl,
-    },
 
     // Word of the Day (square)
     wordCard: {
         width: 118,
-        aspectRatio: 1,
+        minHeight: 118,
         backgroundColor: Color.creamBrulee,
         borderRadius: 14,
         borderWidth: 1,
@@ -216,7 +203,8 @@ const s = themedStyles({
     hebrewWord: { fontSize: 26, fontWeight: "700", color: Color.cinnamon, marginTop: 2 },
     phonetic: { fontSize: 12, fontStyle: "italic", color: "rgba(119,88,0,0.8)" },
     translation: { fontSize: 13, fontWeight: "600", color: Color.cinnamon },
-    speakerIcon: { position: "absolute", bottom: 6, right: 8, fontSize: 12 },
+    // Under the word, so it never covers the text.
+    speakerBtn: { marginTop: 4, width: 28, height: 28, borderRadius: 14 },
 
     // Section title
     sectionTitle: {
@@ -227,7 +215,7 @@ const s = themedStyles({
     },
 
     // Quick row (agency + emergency numbers): 4 equal small buttons
-    quickRow: { flexDirection: "row", gap: 8 },
+    quickRow: { flexDirection: "row", gap: 8, marginTop: 8 },
     quickBtn: {
         flex: 1,
         height: 88,

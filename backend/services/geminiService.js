@@ -11,6 +11,14 @@
  *   GEMINI_API_KEY          (required)
  *   GEMINI_MODEL            first model to try      (default: gemini-3.5-flash)
  *   GEMINI_FALLBACK_MODELS  comma-separated backups (default below)
+ *   GEMINI_THINKING_LEVEL   how much the model "thinks" before answering:
+ *                           minimal | low (default) | medium | high | off
+ *
+ * Speed: by default the newer models think at length before every answer, which
+ * makes a translation or a legal answer take many seconds. Translating, and
+ * answering from the sources we give, needs little of that, so we ask for "low".
+ * A model that doesn't accept the setting (400) is asked again without it, and
+ * remembered. Each answer's time is logged ("[gemini] … answered in 2.3 s").
  */
 
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -36,6 +44,11 @@ const FALLBACK_MODELS = (
 
 // Primary first, no duplicates.
 const MODELS = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
+
+const THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || "low").trim().toLowerCase();
+/** Models that refused the thinking setting: asked without it from then on. */
+const noThinkingSetting = new Set();
+const refusedThinking = (err) => err?.status === 400 && /thinking/i.test(String(err?.message || ""));
 
 const RETRIES_PER_MODEL = 2;        // attempts per model for temporary errors
 const RETRY_DELAYS_MS = [800, 2000];
@@ -85,20 +98,33 @@ async function generate({ system, contents, json = false }) {
 
   for (const modelName of MODELS) {
     if ((exhaustedUntil.get(modelName) || 0) > Date.now()) continue;
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-      ...(json ? { generationConfig: { responseMimeType: "application/json" } } : {}),
-    });
-
     for (let attempt = 0; attempt < RETRIES_PER_MODEL; attempt++) {
+      const thinking = THINKING_LEVEL !== "off" && !noThinkingSetting.has(modelName);
+      const generationConfig = {
+        ...(json ? { responseMimeType: "application/json" } : {}),
+        ...(thinking ? { thinkingConfig: { thinkingLevel: THINKING_LEVEL } } : {}),
+      };
+      const model = genAI.getGenerativeModel({
+        model: modelName,
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        ...(Object.keys(generationConfig).length ? { generationConfig } : {}),
+      });
+      const started = Date.now();
       try {
         const result = await model.generateContent(contents);
         const text = result.response.text().trim();
-        if (attempt > 0) console.log(`[gemini] answered by ${modelName} (attempt ${attempt + 1})`);
+        console.log(`[gemini] ${modelName} answered in ${((Date.now() - started) / 1000).toFixed(1)} s` +
+          (attempt > 0 ? ` (attempt ${attempt + 1})` : ""));
         return { text, model: modelName };
       } catch (err) {
         lastErr = err;
+        if (thinking && refusedThinking(err)) {
+          // This model doesn't take the thinking setting: ask again without it.
+          noThinkingSetting.add(modelName);
+          console.warn(`[gemini] ${modelName} doesn't accept thinkingLevel "${THINKING_LEVEL}" – asking without it`);
+          attempt--;
+          continue;
+        }
         const quotaDelay = dailyQuotaDelay(err);
         if (quotaDelay) {
           exhaustedUntil.set(modelName, Date.now() + quotaDelay);

@@ -29,6 +29,9 @@ type Strings = {
     appearanceLight: string;
     appearanceDark: string;
     appearanceSystem: string;
+    logoutTitle: string;       // "Log out?" pop-up
+    logoutText: string;
+    logoutYes: string;
     remindersTitle: string;
     remindersHint: string;
     remindersOnlyApp: string;
@@ -69,6 +72,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "Light",
         appearanceDark: "Dark",
         appearanceSystem: "Same as phone",
+        logoutTitle: "Log out?",
+        logoutText: "Are you sure you want to log out? Your data stays saved – sign in the same way to see it again.",
+        logoutYes: "Log out",
         remindersTitle: "Task reminders",
         remindersHint: "A reminder at the time of each task that has a time, also on its repeat days.",
         remindersOnlyApp: "Reminders work in the CareConnect phone app. A web page can't remind you when it's closed.",
@@ -107,6 +113,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "Maliwanag",
         appearanceDark: "Madilim",
         appearanceSystem: "Kapareho ng phone",
+        logoutTitle: "Mag-log out?",
+        logoutText: "Sigurado ka bang gusto mong mag-log out? Nananatiling naka-save ang iyong data – mag-sign in sa parehong paraan para makita ito ulit.",
+        logoutYes: "Mag-log out",
         remindersTitle: "Paalala sa mga gawain",
         remindersHint: "Paalala sa oras ng bawat gawaing may oras, pati sa mga araw na inuulit ito.",
         remindersOnlyApp: "Gumagana ang mga paalala sa CareConnect phone app. Hindi makapagpaalala ang web page kapag sarado ito.",
@@ -145,6 +154,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "ലൈറ്റ്",
         appearanceDark: "ഡാർക്ക്",
         appearanceSystem: "ഫോണിലേതുപോലെ",
+        logoutTitle: "ലോഗ് ഔട്ട് ചെയ്യണോ?",
+        logoutText: "നിങ്ങൾക്ക് ലോഗ് ഔട്ട് ചെയ്യണമെന്ന് ഉറപ്പാണോ? നിങ്ങളുടെ വിവരങ്ങൾ സൂക്ഷിച്ചിരിക്കും – വീണ്ടും കാണാൻ അതേ രീതിയിൽ സൈൻ ഇൻ ചെയ്യുക.",
+        logoutYes: "ലോഗ് ഔട്ട്",
         remindersTitle: "ടാസ്ക് ഓർമ്മപ്പെടുത്തലുകൾ",
         remindersHint: "സമയമുള്ള ഓരോ ടാസ്ക്കിനും ആ സമയത്ത് ഒരു ഓർമ്മപ്പെടുത്തൽ, ആവർത്തിക്കുന്ന ദിവസങ്ങളിലും.",
         remindersOnlyApp: "ഓർമ്മപ്പെടുത്തലുകൾ CareConnect ഫോൺ ആപ്പിലാണ് പ്രവർത്തിക്കുന്നത്. വെബ് പേജ് അടച്ചിരിക്കുമ്പോൾ അതിന് ഓർമ്മിപ്പിക്കാൻ കഴിയില്ല.",
@@ -183,6 +195,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "Светлое",
         appearanceDark: "Тёмное",
         appearanceSystem: "Как на телефоне",
+        logoutTitle: "Выйти?",
+        logoutText: "Вы уверены, что хотите выйти? Ваши данные сохранятся – войдите тем же способом, чтобы снова их увидеть.",
+        logoutYes: "Выйти",
         remindersTitle: "Напоминания о задачах",
         remindersHint: "Напоминание во время каждой задачи со временем, и в её дни повтора.",
         remindersOnlyApp: "Напоминания работают в приложении CareConnect на телефоне. Веб-страница не может напомнить, когда она закрыта.",
@@ -221,6 +236,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "हल्का",
         appearanceDark: "गहरा",
         appearanceSystem: "फ़ोन जैसा",
+        logoutTitle: "लॉग आउट करें?",
+        logoutText: "क्या आप सच में लॉग आउट करना चाहते हैं? आपका डेटा सहेजा रहेगा – दोबारा देखने के लिए उसी तरह साइन इन करें।",
+        logoutYes: "लॉग आउट",
         remindersTitle: "काम की याद",
         remindersHint: "समय वाले हर काम के समय पर याद दिलाना, दोहराने वाले दिनों पर भी।",
         remindersOnlyApp: "याद दिलाना CareConnect फ़ोन ऐप में काम करता है। वेब पेज बंद होने पर याद नहीं दिला सकता।",
@@ -259,6 +277,9 @@ export const MENU_T: Record<LangCode, Strings> = {
         appearanceLight: "வெளிர்",
         appearanceDark: "இருள்",
         appearanceSystem: "தொலைபேசியைப் போல",
+        logoutTitle: "வெளியேற வேண்டுமா?",
+        logoutText: "நிச்சயமாக வெளியேற விரும்புகிறீர்களா? உங்கள் தரவு சேமிக்கப்பட்டிருக்கும் – மீண்டும் பார்க்க அதே வழியில் உள்நுழையுங்கள்.",
+        logoutYes: "வெளியேறு",
         remindersTitle: "பணி நினைவூட்டல்கள்",
         remindersHint: "நேரம் உள்ள ஒவ்வொரு பணிக்கும் அந்த நேரத்தில் நினைவூட்டல், மீண்டும் வரும் நாட்களிலும்.",
         remindersOnlyApp: "நினைவூட்டல்கள் CareConnect தொலைபேசி ஆப்பில் வேலை செய்யும். இணையப் பக்கம் மூடியிருக்கும்போது நினைவூட்ட முடியாது.",

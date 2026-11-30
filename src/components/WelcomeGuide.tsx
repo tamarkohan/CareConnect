@@ -9,6 +9,7 @@ import { Modal, View, Text, Pressable, ScrollView, StyleSheet } from "react-nati
 import { useApp } from "../AppContext";
 import { T } from "../translations";
 import { GUIDE_T, GUIDE_DETAILS } from "../guideStrings";
+import { reopenMenuNow } from "./TopBar";
 import { themedColors, themedStyles } from "../theme";
 
 const Color = themedColors({
@@ -40,6 +41,8 @@ export default function WelcomeGuide() {
     const withTips = mode.current === "menu";
     const [openPage, setOpenPage] = React.useState<string | null>(null);   // the page whose tips show
     const close = () => {
+        // Opened from the menu: back to the menu, still open.
+        if (guideOpen === "menu") reopenMenuNow();
         setGuideOpen(null);
         setOpenPage(null);
     };

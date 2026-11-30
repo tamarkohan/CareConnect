@@ -46,6 +46,7 @@ import {
 import { loadContractToken, saveContractToken, clearContractToken } from "../api/contractToken";
 import { getItem, setItem } from "../api/storage";
 import BottomNav from "../components/BottomNav";
+import SlowNotice from "../components/SlowNotice";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -1040,12 +1041,16 @@ export default function AssistantScreen({ navigation }: Props) {
                                         <Text style={s.botAvatarIcon}>✦</Text>
                                     </View>
                                 </View>
-                                <View style={[s.botTextWrap, s.typingRow]}>
-                                    <ActivityIndicator
-                                        size="small"
-                                        color={Color.endeavour}
-                                    />
-                                    {isUploading && <Text style={s.botText}>{b.readingContract}</Text>}
+                                <View style={[s.botTextWrap, s.typingWrap]}>
+                                    <View style={s.typingRow}>
+                                        <ActivityIndicator
+                                            size="small"
+                                            color={Color.endeavour}
+                                        />
+                                        {isUploading && <Text style={s.botText}>{b.readingContract}</Text>}
+                                    </View>
+                                    {/* A long wait: say sorry, and that it's coming */}
+                                    <SlowNotice active={isSending || isUploading} />
                                 </View>
                             </View>
                         )}
@@ -1549,7 +1554,9 @@ const s = themedStyles({
     suggestionText: { fontSize: 13, color: Color.endeavour },
     citation: { color: Color.endeavour, fontWeight: "700", textDecorationLine: "underline" },
     typingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-    inputArea: { backgroundColor: Color.white, borderTopWidth: 1, borderTopColor: Color.linkWater, paddingBottom: 6 },
+    typingWrap: { gap: 6 },
+    // Room under the footer line for the raised Home button of the bottom bar.
+    inputArea: { backgroundColor: Color.white, borderTopWidth: 1, borderTopColor: Color.linkWater, paddingBottom: 30 },
     disclaimerFooter: { fontSize: 11, color: Color.mako, textAlign: "center", paddingHorizontal: 16 },
 
     headerActions: { flexDirection: "row", gap: 12 },

@@ -59,6 +59,7 @@ bytes: they are encrypted with `CONTRACT_ENCRYPTION_KEY`.
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | from twilio.com | Optional: real SMS codes (paid per SMS). |
 | `GMAIL_SCRIPT_URL`, `GMAIL_SCRIPT_SECRET` | see below | Optional: real email codes from a Gmail account. Free, no domain, about 100 emails a day. |
 | `RESEND_API_KEY`, `OTP_EMAIL_FROM` | from resend.com | Optional: real email codes (free tier: 3,000/month, needs your own domain). Used instead of Gmail when both are set. |
+| `GEMINI_THINKING_LEVEL` | `low` (default) | Optional: how much the AI "thinks" before answering – `minimal`, `low`, `medium`, `high` or `off` (the model's own default). Less is faster. The Runtime Logs show each answer's time: `[gemini] … answered in 2.3 s`. |
 
 Without an SMS/email provider, the live app shows "Sign-in by SMS isn't
 available yet" and offers **Continue without an account** (nothing saved).
@@ -198,6 +199,19 @@ the local backend (`npm run dev`). The inputs are in
 [`data/language-test-tl.json`](data/language-test-tl.json) — edit them freely.
 
 ## Home-screen pages
+
+**Home:** the greeting and the word of the day (🔊 reads it in Hebrew), the tools, and at the
+bottom My Agency with the emergency numbers 100 / 101 / 102.
+
+**Reading aloud (🔊):** the word of the day and each translation (in the language it was
+translated into) are read by the phone's own voices (`expo-speech`, `src/speech.ts`): free,
+nothing goes to a server. Tapping again stops it. If the device has no voice for that language
+(some computers), the app says so; voices can be added in the phone's Text-to-speech settings.
+
+**Slow answers:** while a translation or a legal answer is on its way, after 6 seconds the app
+says "Sorry for the wait – the answer will be ready in a few seconds…", after 20 seconds "Still
+working on it – thank you for your patience…" (`src/components/SlowNotice.tsx`). The answers
+themselves are faster since the AI is asked to think less (`GEMINI_THINKING_LEVEL`, above).
 
 Every card on the home screen opens a page. The texts (in all four languages),
 phone numbers and links are in [`src/infoPages.ts`](../src/infoPages.ts): edit them
@@ -381,6 +395,8 @@ Both pages save to the server, per account, encrypted (`services/tasks.js`,
   phone, per account. They need the phone app (`expo-notifications`); a web page can't remind
   anyone once it's closed, so the web build shows that note instead of the switch. If the app isn't
   opened for a week, reminders stop until it is opened again.
+- **Menu:** Logout asks first ("Log out? Are you sure…"). Coming back from Settings, Profile or
+  the App Guide shows the menu again, still open, so the user is where they were.
 - **Home pages** (guides, Payments, money transfer, Settings, Profile): the **‹ Back** button stays
   under the top bar while the page scrolls.
 - **The guide to the six pages:** after an account's first sign-in it opens with just a short
