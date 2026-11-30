@@ -67,7 +67,8 @@ router.get("/area-places", handle(async (req, res) => {
   } catch (err) {
     if (err.expose) throw err;
     console.error("[community/area-places] OpenStreetMap failed:", err.message);
-    res.status(502).json({ error: "Couldn't load the list of places.", code: "unavailable" });
+    // detail: why (which server, what it answered), shown small in the app to help find the cause.
+    res.status(502).json({ error: "Couldn't load the list of places.", code: "unavailable", detail: String(err.message).slice(0, 300) });
   }
 }));
 

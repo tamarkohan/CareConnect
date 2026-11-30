@@ -266,8 +266,14 @@ from OpenStreetMap, free and without a key (`services/areaPlaces.js`): Nominatim
 Overpass lists its places; answers are kept a day on the server. Religious places are churches,
 mosques and Hindu, Buddhist and Sikh temples (not synagogues); the famous places with "I want to
 go" stay below them. OpenStreetMap is good for ATMs, banks, clinics and places of worship, less
-complete for taxi companies, and some names are only in Hebrew. Optional settings:
-`NOMINATIM_URL`, `OVERPASS_URL` (other OpenStreetMap servers).
+complete for taxi companies, and some names are only in Hebrew.
+
+Shared cloud servers like DigitalOcean's are often turned away by the busiest public OpenStreetMap
+servers ("too many requests"), so the server falls back: Photon (komoot) finds the area when
+Nominatim refuses, and four public Overpass servers are tried in turn. If the list still can't
+load, the app shows why in small letters under "Couldn't load the list" (also in the Runtime Logs:
+`[community/area-places] OpenStreetMap failed: …`). Optional settings: `NOMINATIM_URL`,
+`PHOTON_URL`, `OVERPASS_URLS` (comma-separated, in order).
 
 **Social networks:** the group and video cards open their real link once it's filled in –
 `url` in `SUPPORT_NETWORKS` and `INFLUENCERS` (`src/translations.ts`); a card without one is

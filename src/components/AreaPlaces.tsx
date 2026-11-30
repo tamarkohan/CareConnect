@@ -36,7 +36,8 @@ export default function AreaPlaces({ category, categoryLabel, location }: { cate
     const a = AREA_T[lang];
     const city = location?.city && location.city !== ANYWHERE ? location.city : "";
     const neighborhood = city ? location?.neighborhood ?? "" : "";
-    const [state, setState] = React.useState<"loading" | "failed" | { area: string; places: AreaPlace[] }>("loading");
+    // failed: why, when known (shown small, to help find the cause).
+    const [state, setState] = React.useState<"loading" | { failed: string } | { area: string; places: AreaPlace[] }>("loading");
     const [attempt, setAttempt] = React.useState(0);
 
     React.useEffect(() => {
@@ -45,7 +46,7 @@ export default function AreaPlaces({ category, categoryLabel, location }: { cate
         setState("loading");
         getAreaPlaces(category, city, neighborhood)
             .then((r) => current && setState(r))
-            .catch(() => current && setState("failed"));
+            .catch((err) => current && setState({ failed: err?.detail || (err?.status ? `${err.status} ${err.message}` : String(err?.message || "")) }));
         return () => {
             current = false;
         };
@@ -60,10 +61,11 @@ export default function AreaPlaces({ category, categoryLabel, location }: { cate
             </View>
         );
     }
-    if (state === "failed") {
+    if ("failed" in state) {
         return (
             <View style={s.center}>
                 <Text style={s.note}>{a.failed}</Text>
+                {state.failed ? <Text style={s.why}>({state.failed})</Text> : null}
                 <Pressable style={s.btn} onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button">
                     <Text style={s.btnText}>↻</Text>
                 </Pressable>
@@ -132,6 +134,7 @@ const s = themedStyles({
     center: { alignItems: "center", gap: 8, paddingVertical: 12 },
     title: { fontSize: 16, fontWeight: "700", color: Color.ink },
     note: { fontSize: 13, color: Color.muted, lineHeight: 18 },
+    why: { fontSize: 11, color: Color.muted, textAlign: "center" },
     card: { backgroundColor: Color.white, borderRadius: 12, borderWidth: 1, borderColor: Color.line, padding: 12, gap: 6 },
     headRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
     emoji: { fontSize: 22 },

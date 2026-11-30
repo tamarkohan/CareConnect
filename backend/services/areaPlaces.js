@@ -9,14 +9,30 @@
  * Answers are kept in this server's memory for a day, and Nominatim is asked at
  * most once a second (both services ask apps to go easy on them).
  *
+ * Shared cloud servers (like DigitalOcean's) are often turned away by the busiest
+ * public servers ("too many requests"), so there are fallbacks: Photon (komoot)
+ * finds the area when Nominatim refuses, and other public Overpass servers are
+ * tried in turn – the one that answered last is tried first next time.
+ *
  * Places of worship: those of the caregivers' own religions – churches, mosques,
  * Hindu, Buddhist and Sikh temples (synagogues would fill most of the list).
  *
- * Env (optional): NOMINATIM_URL, OVERPASS_URL – other servers (or test stand-ins).
+ * Env (optional): NOMINATIM_URL, PHOTON_URL, OVERPASS_URLS (comma-separated, in
+ * order; OVERPASS_URL for just one) – other servers (or test stand-ins).
  */
 
 const NOMINATIM_URL = process.env.NOMINATIM_URL || "https://nominatim.openstreetmap.org";
-const OVERPASS_URL = process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter";
+const PHOTON_URL = process.env.PHOTON_URL || "https://photon.komoot.io";
+const OVERPASS_URLS = (
+  process.env.OVERPASS_URLS ||
+  process.env.OVERPASS_URL ||
+  [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+  ].join(",")
+).split(",").map((u) => u.trim()).filter(Boolean);
 // The services want to know who is asking.
 const USER_AGENT = "CareConnect/1.0 (app for caregivers in Israel; community place lists)";
 
@@ -56,20 +72,70 @@ function nominatim(path) {
   return run;
 }
 
+/** Photon (komoot): the same search, used when Nominatim refuses. */
+async function photon(q) {
+  const res = await fetch(
+    `${PHOTON_URL}/api/?limit=1&lang=en&bbox=34.2,29.4,35.95,33.4&q=${encodeURIComponent(q)}`,   // bbox: Israel
+    { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(15000) }
+  );
+  if (!res.ok) throw new Error(`Photon answered ${res.status}`);
+  const hit = (await res.json())?.features?.[0];
+  if (!hit) return null;
+  const [lon, lat] = hit.geometry?.coordinates || [];
+  const [west, north, east, south] = (hit.properties?.extent || []).map(Number);   // Photon: [minLon, maxLat, maxLon, minLat]
+  return { lat: Number(lat), lon: Number(lon), box: [south, west, north, east].every(Number.isFinite) ? [south, west, north, east] : null };
+}
+
 /** "Ahuza", "Haifa" → { lat, lon, box?: [south, west, north, east] } or null. */
 async function findArea(city, neighborhood) {
   const q = `${neighborhood ? `${neighborhood}, ` : ""}${city}, Israel`;
   const known = areaCache.get(q);
   if (known && Date.now() - known.at < DAY_MS) return known.value;
-  const results = await nominatim(`/search?format=jsonv2&limit=1&countrycodes=il&q=${encodeURIComponent(q)}`);
-  const hit = Array.isArray(results) ? results[0] : null;
   let value = null;
-  if (hit) {
-    const [south, north, west, east] = (hit.boundingbox || []).map(Number);
-    value = { lat: Number(hit.lat), lon: Number(hit.lon), box: [south, west, north, east].every(Number.isFinite) ? [south, west, north, east] : null };
+  try {
+    const results = await nominatim(`/search?format=jsonv2&limit=1&countrycodes=il&q=${encodeURIComponent(q)}`);
+    const hit = Array.isArray(results) ? results[0] : null;
+    if (hit) {
+      const [south, north, west, east] = (hit.boundingbox || []).map(Number);
+      value = { lat: Number(hit.lat), lon: Number(hit.lon), box: [south, west, north, east].every(Number.isFinite) ? [south, west, north, east] : null };
+    }
+  } catch (err) {
+    console.warn(`[areaPlaces] ${err.message} – asking Photon instead`);
+    value = await photon(q).catch((e) => {
+      throw new Error(`${err.message}; ${e.message}`);
+    });
   }
   areaCache.set(q, { at: Date.now(), value });
   return value;
+}
+
+/** Asks the Overpass servers in turn; the one that answered last is asked first next time. */
+let overpassFirst = 0;
+async function overpass(query) {
+  const problems = [];
+  for (let i = 0; i < OVERPASS_URLS.length; i++) {
+    const n = (overpassFirst + i) % OVERPASS_URLS.length;
+    const url = OVERPASS_URLS[n];
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "User-Agent": USER_AGENT, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: new URLSearchParams({ data: query }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw new Error(`answered ${res.status}`);
+      const data = await res.json().catch(() => {
+        throw new Error("answered something that isn't the list");
+      });
+      overpassFirst = n;
+      return data;
+    } catch (err) {
+      const why = err.name === "TimeoutError" ? "didn't answer in time" : err.message;
+      problems.push(`${new URL(url).host} ${why}`);
+      console.warn(`[areaPlaces] Overpass ${new URL(url).host} ${why} – trying the next server`);
+    }
+  }
+  throw new Error(`no Overpass server answered (${problems.join("; ")})`);
 }
 
 /** Distance in metres. */
@@ -147,14 +213,7 @@ async function listAreaPlaces(category, city, neighborhood = "") {
     : `(${box.join(",")})`;
   const query = `[out:json][timeout:25];\n(\n${CATEGORIES[category].map((q) => `  ${q}${where};`).join("\n")}\n);\nout center 120;`;
 
-  const res = await fetch(OVERPASS_URL, {
-    method: "POST",
-    headers: { "User-Agent": USER_AGENT, "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ data: query }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`Overpass answered ${res.status}`);
-  const data = await res.json();
+  const data = await overpass(query);
 
   const seen = new Set();
   const places = (data.elements || [])

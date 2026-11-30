@@ -48,11 +48,14 @@ export class ApiError extends Error {
     code?: string;
     /** "wait": seconds until a new code can be asked for. */
     retryAfter?: number;
-    constructor(message: string, status: number, code?: string, retryAfter?: number) {
+    /** More about what went wrong, when the server says (e.g. which map server failed). */
+    detail?: string;
+    constructor(message: string, status: number, code?: string, retryAfter?: number, detail?: string) {
         super(message);
         this.status = status;
         this.code = code;
         this.retryAfter = retryAfter;
+        this.detail = detail;
     }
 }
 
@@ -75,7 +78,7 @@ async function apiFetch<T>(
     const data = await res.json().catch(() => null);
 
     if (!res.ok) {
-        throw new ApiError(data?.error ?? `HTTP ${res.status}`, res.status, data?.code, data?.retryAfter);
+        throw new ApiError(data?.error ?? `HTTP ${res.status}`, res.status, data?.code, data?.retryAfter, data?.detail);
     }
 
     return data as T;

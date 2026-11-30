@@ -85,9 +85,11 @@ export default function HomeDashboard({ navigation }: any) {
                         <Text style={s.wordLabel} numberOfLines={2}>{t.wordOfDay}</Text>
                         <Text style={s.hebrewWord}>תודה</Text>
                         <Text style={s.phonetic}>Toda</Text>
-                        <Text style={s.translation} numberOfLines={1}>{t.thankYou}</Text>
-                        {/* Hear it said in Hebrew */}
-                        <ListenButton id="word-of-the-day" text="תודה" language="he-IL" style={s.speakerBtn} />
+                        {/* The meaning, and 🔊 to hear it said in Hebrew (on one line, to keep the card small) */}
+                        <View style={s.translationRow}>
+                            <Text style={s.translation} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.thankYou}</Text>
+                            <ListenButton id="word-of-the-day" text="תודה" language="he-IL" style={s.speakerBtn} />
+                        </View>
                     </View>
                 </View>
 
@@ -155,9 +157,10 @@ const s = themedStyles({
         maxWidth: 640,
         alignSelf: "center",
         paddingHorizontal: 16,
-        paddingTop: 20,
+        paddingTop: 12,
         paddingBottom: 40,
-        gap: 16,
+        // Tight enough that the agency / 100 / 101 / 102 row at the bottom shows above the bar on a phone.
+        gap: 12,
     },
 
     // Top row
@@ -183,7 +186,7 @@ const s = themedStyles({
     // Word of the Day (square)
     wordCard: {
         width: 118,
-        minHeight: 118,
+        minHeight: 112,
         backgroundColor: Color.creamBrulee,
         borderRadius: 14,
         borderWidth: 1,
@@ -202,23 +205,23 @@ const s = themedStyles({
     },
     hebrewWord: { fontSize: 26, fontWeight: "700", color: Color.cinnamon, marginTop: 2 },
     phonetic: { fontSize: 12, fontStyle: "italic", color: "rgba(119,88,0,0.8)" },
-    translation: { fontSize: 13, fontWeight: "600", color: Color.cinnamon },
-    // Under the word, so it never covers the text.
-    speakerBtn: { marginTop: 4, width: 28, height: 28, borderRadius: 14 },
+    translationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2, maxWidth: "100%" },
+    translation: { fontSize: 13, fontWeight: "600", color: Color.cinnamon, flexShrink: 1 },
+    // Next to the meaning, so it never covers the text.
+    speakerBtn: { width: 26, height: 26, borderRadius: 13 },
 
     // Section title
     sectionTitle: {
         fontSize: 18,
         fontWeight: "700",
         color: Color.blackPearl,
-        marginTop: 4,
     },
 
     // Quick row (agency + emergency numbers): 4 equal small buttons
-    quickRow: { flexDirection: "row", gap: 8, marginTop: 8 },
+    quickRow: { flexDirection: "row", gap: 8, marginTop: 2 },
     quickBtn: {
         flex: 1,
-        height: 88,
+        height: 78,
         borderRadius: 12,
         alignItems: "center",
         justifyContent: "center",
@@ -236,7 +239,7 @@ const s = themedStyles({
     grid: {
         flexDirection: "row",
         flexWrap: "wrap",
-        gap: 12,
+        gap: 10,
     },
     toolCard: {
         // Two columns that always fill the row exactly (any screen width).
@@ -246,15 +249,16 @@ const s = themedStyles({
         borderRadius: 12,
         borderWidth: 1,
         borderColor: Color.linkWater,
-        padding: 14,
-        gap: 8,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        gap: 4,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
         elevation: 1,
     },
-    toolEmoji: { fontSize: 24 },
+    toolEmoji: { fontSize: 22 },
     toolLabel: {
         fontSize: 14,
         fontWeight: "700",
