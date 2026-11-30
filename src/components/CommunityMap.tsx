@@ -11,6 +11,8 @@ export const mapsSearchUrl = (query: string) =>
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 export const mapsDirectionsUrl = (destination: string) =>
     `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=transit`;
+/** How much of the top of Google's map to hide (its "Open in Maps" box). */
+const hiddenTop = (query: string) => (/ near /.test(query) ? 56 : 96);
 const embedUrl = (query: string) =>
     `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
 
@@ -27,13 +29,24 @@ export default function CommunityMap({ query, emptyText, openLabel }: { query: s
         <View>
             {Platform.OS === "web" ? (
                 <View style={s.box}>
+                    {/* Google draws its own "Open in Maps" box at the top left of the map. It can't be
+                        removed from inside Google's frame, so the frame is slid up to hide that strip –
+                        our "Open in Google Maps" button is right below. (A search shows a small box,
+                        a single place a bigger one.) Google's credits at the bottom stay visible. */}
                     {React.createElement("iframe", {
                         key: query,
                         src: embedUrl(query),
                         title: query,
                         loading: "lazy",
                         referrerPolicy: "no-referrer-when-downgrade",
-                        style: { border: 0, width: "100%", height: "100%" },
+                        style: {
+                            border: 0,
+                            position: "absolute",
+                            left: 0,
+                            top: -hiddenTop(query),
+                            width: "100%",
+                            height: `calc(100% + ${hiddenTop(query)}px)`,
+                        },
                     })}
                 </View>
             ) : null}
