@@ -12,6 +12,7 @@ import NameEditor from "../components/NameEditor";
 import { useLang } from "../AppContext";
 import { T } from "../translations";
 import { NAME_T, nameIn } from "../nameStrings";
+import BottomNav from "../components/BottomNav";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Colour & style tokens (from your GlobalStyles) ──────────────────
@@ -49,15 +50,6 @@ const EMERGENCY = [
     { number: "102", emoji: "🚒", label: { en: "Fire", tl: "Bumbero", ml: "അഗ്നിശമനം", ru: "Пожарные", hi: "दमकल", ta: "தீயணைப்பு" } },
 ] as const;
 
-// ── Bottom nav items ─────────────────────────────────────────────────
-const NAV_ITEMS = [
-    { labelKey: "navHome" as const, emoji: "🏠", active: true, screen: "Home" },
-    { labelKey: "navTranslator" as const, emoji: "🔤", active: false, screen: "Translator" },
-    { labelKey: "navAssistant" as const, emoji: "⚖️", active: false, screen: "Assistant" },
-    { labelKey: "navCommunity" as const, emoji: "👥", active: false, screen: "Community" },
-    { labelKey: "navTasks" as const, emoji: "📋", active: false, screen: "Tasks" },
-    { labelKey: "navJournal" as const, emoji: "📓", active: false, screen: "Journal" },
-];
 
 // ════════════════════════════════════════════════════════════════════
 export default function HomeDashboard({ navigation }: any) {
@@ -141,27 +133,8 @@ export default function HomeDashboard({ navigation }: any) {
 
             <NameEditor visible={editingName} onClose={() => setEditingName(false)} />
 
-            {/* ── Bottom navigation ── */}
-            <View style={[s.bottomNav, { paddingBottom: 12 + insets.bottom }]}>
-                {NAV_ITEMS.map((item) => (
-                    <Pressable
-                        key={item.labelKey}
-                        style={[s.navItem, item.active && s.navItemActive]}
-                        onPress={() => {
-                            if (item.screen && item.screen !== "Home") {
-                                navigation?.navigate(item.screen);
-                            }
-                        }}
-                    >
-                        <Text style={[s.navEmoji, item.active && s.navEmojiActive]}>
-                            {item.emoji}
-                        </Text>
-                        <Text style={[s.navLabel, item.active && s.navLabelActive]}>
-                            {t[item.labelKey]}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
+            {/* ── Bottom navigation (the same on every main page) ── */}
+            <BottomNav active="Home" navigation={navigation} />
 
         </View>
     );
@@ -301,32 +274,4 @@ const s = themedStyles({
         lineHeight: 18,
     },
 
-    // Bottom nav
-    bottomNav: {
-        flexDirection: "row",
-        backgroundColor: Color.aliceBlue,
-        borderTopWidth: 1,
-        borderTopColor: Color.linkWater,
-        paddingTop: 8,
-        paddingHorizontal: 4,
-    },
-    navItem: {
-        flex: 1,
-        alignItems: "center",
-        gap: 2,
-        paddingVertical: 4,
-        marginHorizontal: 2,
-    },
-    navEmoji: { fontSize: 20 },
-    // The current screen gets a shaded pill, so it's clear where you are.
-    navItemActive: { backgroundColor: "#dcebf7", borderRadius: 12 },
-    navEmojiActive: { color: Color.endeavour },
-    navLabel: {
-        fontSize: 10,
-        color: Color.mako,
-    },
-    navLabelActive: {
-        color: Color.endeavour,
-        fontWeight: "600",
-    },
 });

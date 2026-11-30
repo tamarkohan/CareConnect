@@ -26,6 +26,7 @@ import {
     INFLUENCERS,
     RELIGIOUS_PLACES,
 } from "../translations";
+import BottomNav from "../components/BottomNav";
 import { tc, themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -44,15 +45,6 @@ const Color = themedColors({
     lightYellow: "#fff8e1",
 });
 
-// ── Nav items ─────────────────────────────────────────────────────────
-const NAV_ITEMS = [
-    { labelKey: "navHome" as const, emoji: "🏠", screen: "Home" },
-    { labelKey: "navTranslator" as const, emoji: "🔤", screen: "Translator" },
-    { labelKey: "navAssistant" as const, emoji: "⚖️", screen: "Assistant" },
-    { labelKey: "navCommunity" as const, emoji: "👥", screen: "Community", active: true },
-    { labelKey: "navTasks" as const, emoji: "📋", screen: "Tasks" },
-    { labelKey: "navJournal" as const, emoji: "📓", screen: "Journal" },
-];
 
 // ── Categories ("Find:") ──────────────────────────────────────────────
 // Every category but "social" shows the map; "social" shows support groups and
@@ -293,28 +285,8 @@ export default function CommunityScreen({ navigation }: Props) {
                 )}
             </ScrollView>
 
-            {/* ── Bottom navigation ── */}
-            <View style={[s.bottomNav, { paddingBottom: 12 + insets.bottom }]}>
-                {NAV_ITEMS.map((item) => (
-                    <Pressable
-                        key={item.labelKey}
-                        style={[s.navItem, item.active && s.navItemActive]}
-                        onPress={() => {
-                            if (!item.active) navigation?.navigate(item.screen);
-                        }}
-                    >
-                        <Text style={[s.navEmoji, item.active && s.navEmojiActive]}>{item.emoji}</Text>
-                        <Text
-                            style={[s.navLabel, item.active && s.navLabelActive]}
-                            numberOfLines={1}
-                            adjustsFontSizeToFit
-                            minimumFontScale={0.75}
-                        >
-                            {t[item.labelKey]}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
+            {/* ── Bottom navigation (the same on every main page) ── */}
+            <BottomNav active="Community" navigation={navigation} />
         </View>
     );
 }
@@ -405,19 +377,4 @@ const s = themedStyles({
     moovitBtn: { backgroundColor: Color.endeavour, borderRadius: 8, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
     moovitIcon: { fontSize: 16 },
     moovitText: { fontSize: 14, color: Color.white, fontWeight: "600" },
-    bottomNav: {
-        flexDirection: "row",
-        backgroundColor: Color.aliceBlue,
-        borderTopWidth: 1,
-        borderTopColor: Color.linkWater,
-        paddingTop: 8,
-        paddingHorizontal: 4,
-    },
-    navItem: { flex: 1, alignItems: "center", gap: 2, paddingVertical: 4, marginHorizontal: 2 },
-    navEmoji: { fontSize: 20 },
-    // The current screen gets a shaded pill, so it's clear where you are.
-    navItemActive: { backgroundColor: "#dcebf7", borderRadius: 12 },
-    navEmojiActive: { color: Color.endeavour },
-    navLabel: { fontSize: 10, color: Color.mako },
-    navLabelActive: { color: Color.endeavour, fontWeight: "600" },
 });

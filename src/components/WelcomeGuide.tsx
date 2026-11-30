@@ -21,13 +21,13 @@ const Color = themedColors({
 });
 
 // Same order and emojis as the bottom navigation bar on the screens.
+// Personal is Tasks and Journal together: it shows both texts (and both sets of tips).
 const ITEMS = [
-    { emoji: "🏠", nameKey: "navHome", textKey: "home" },
-    { emoji: "🔤", nameKey: "navTranslator", textKey: "translator" },
-    { emoji: "⚖️", nameKey: "navAssistant", textKey: "assistant" },
-    { emoji: "👥", nameKey: "navCommunity", textKey: "community" },
-    { emoji: "📋", nameKey: "navTasks", textKey: "tasks" },
-    { emoji: "📓", nameKey: "navJournal", textKey: "journal" },
+    { id: "home", emoji: "🏠", nameKey: "navHome", texts: [["", "home"]] },
+    { id: "translator", emoji: "🔤", nameKey: "navTranslator", texts: [["", "translator"]] },
+    { id: "assistant", emoji: "⚖️", nameKey: "navAssistant", texts: [["", "assistant"]] },
+    { id: "community", emoji: "👥", nameKey: "navCommunity", texts: [["", "community"]] },
+    { id: "personal", emoji: "🗂️", nameKey: "navPersonal", texts: [["📋 ", "tasks"], ["📓 ", "journal"]] },
 ] as const;
 
 export default function WelcomeGuide() {
@@ -55,15 +55,17 @@ export default function WelcomeGuide() {
 
                     <ScrollView style={s.list} contentContainerStyle={s.listContent}>
                         {ITEMS.map((item) => (
-                            <View key={item.nameKey} style={s.row}>
+                            <View key={item.id} style={s.row}>
                                 <View style={s.emojiBox}>
                                     <Text style={s.emoji}>{item.emoji}</Text>
                                 </View>
                                 <View style={s.rowText}>
                                     <Text style={s.name}>{t[item.nameKey]}</Text>
-                                    <Text style={s.desc}>{g[item.textKey]}</Text>
-                                    {withTips && openPage === item.textKey &&
-                                        GUIDE_DETAILS[lang][item.textKey].map((tip, i) => (
+                                    {item.texts.map(([prefix, key]) => (
+                                        <Text key={key} style={s.desc}>{prefix}{g[key]}</Text>
+                                    ))}
+                                    {withTips && openPage === item.id &&
+                                        item.texts.flatMap(([, key]) => GUIDE_DETAILS[lang][key]).map((tip, i) => (
                                             <View key={i} style={s.tipRow}>
                                                 <Text style={s.tipDot}>•</Text>
                                                 <Text style={s.tipText}>{tip}</Text>
@@ -71,12 +73,12 @@ export default function WelcomeGuide() {
                                         ))}
                                     {withTips && (
                                         <Pressable
-                                            onPress={() => setOpenPage(openPage === item.textKey ? null : item.textKey)}
+                                            onPress={() => setOpenPage(openPage === item.id ? null : item.id)}
                                             hitSlop={6}
                                             accessibilityRole="button"
-                                            aria-expanded={openPage === item.textKey}
+                                            aria-expanded={openPage === item.id}
                                         >
-                                            <Text style={s.more}>{openPage === item.textKey ? g.less : g.more}</Text>
+                                            <Text style={s.more}>{openPage === item.id ? g.less : g.more}</Text>
                                         </Pressable>
                                     )}
                                 </View>

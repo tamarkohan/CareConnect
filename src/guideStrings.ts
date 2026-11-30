@@ -23,7 +23,7 @@ type Strings = {
 export const GUIDE_T: Record<LangCode, Strings> = {
     en: {
         title: "Welcome to CareConnect! 👋",
-        intro: "Six helpers made for you – tap a button at the bottom of the screen any time:",
+        intro: "Five helpers made for you – tap a button at the bottom of the screen any time:",
         home: "Your everyday toolbox: emergency calls in one tap, a new Hebrew word every day, easy guides, your payslips explained in your language and a money converter for sending home.",
         translator: "Type, speak or snap a photo of a letter or a pill box – get it in your language in seconds, with the Hebrew pronunciation so you can say it out loud.",
         assistant: "Ask any question about your rights at work in a chat made just for you. Upload your own contract and get a clear summary and recommendations, based on trusted Israeli sources.",
@@ -36,7 +36,7 @@ export const GUIDE_T: Record<LangCode, Strings> = {
     },
     tl: {
         title: "Maligayang pagdating sa CareConnect! 👋",
-        intro: "Anim na katulong na para sa iyo – pindutin ang mga button sa ibaba ng screen kahit kailan:",
+        intro: "Limang katulong na para sa iyo – pindutin ang mga button sa ibaba ng screen kahit kailan:",
         home: "Ang everyday toolbox mo: emergency call sa isang pindot, bagong salitang Hebrew araw-araw, madaling mga gabay, paliwanag ng payslip mo sa sarili mong wika at converter para sa pagpapadala ng pera.",
         translator: "Mag-type, magsalita o kunan ng litrato ang sulat o kahon ng gamot – makukuha mo agad sa sarili mong wika, kasama ang bigkas sa Hebrew para masabi mo ito.",
         assistant: "Itanong ang kahit ano tungkol sa mga karapatan mo sa trabaho sa isang chat na para sa iyo lang. I-upload ang sarili mong kontrata at makakuha ng malinaw na buod at mga rekomendasyon, mula sa mga mapagkakatiwalaang source sa Israel.",
@@ -49,7 +49,7 @@ export const GUIDE_T: Record<LangCode, Strings> = {
     },
     ml: {
         title: "CareConnect-ലേക്ക് സ്വാഗതം! 👋",
-        intro: "നിങ്ങൾക്കായി ആറ് സഹായികൾ – സ്ക്രീനിന്റെ താഴെയുള്ള ബട്ടണുകൾ എപ്പോൾ വേണമെങ്കിലും അമർത്തുക:",
+        intro: "നിങ്ങൾക്കായി അഞ്ച് സഹായികൾ – സ്ക്രീനിന്റെ താഴെയുള്ള ബട്ടണുകൾ എപ്പോൾ വേണമെങ്കിലും അമർത്തുക:",
         home: "നിങ്ങളുടെ ദിവസേനയുള്ള സഹായി: ഒറ്റ ടാപ്പിൽ അടിയന്തര കോൾ, ദിവസവും ഒരു പുതിയ ഹീബ്രു വാക്ക്, എളുപ്പമുള്ള ഗൈഡുകൾ, നിങ്ങളുടെ ഭാഷയിൽ ശമ്പള സ്ലിപ്പിന്റെ വിശദീകരണം, നാട്ടിലേക്ക് പണം അയയ്ക്കാൻ കറൻസി കൺവെർട്ടർ.",
         translator: "ടൈപ്പ് ചെയ്യുക, സംസാരിക്കുക അല്ലെങ്കിൽ ഒരു കത്തിന്റെയോ മരുന്നുപെട്ടിയുടെയോ ഫോട്ടോ എടുക്കുക – നിമിഷങ്ങൾക്കുള്ളിൽ നിങ്ങളുടെ ഭാഷയിൽ ലഭിക്കും, ഉറക്കെ പറയാൻ ഹീബ്രു ഉച്ചാരണവും.",
         assistant: "ജോലിയിലെ നിങ്ങളുടെ അവകാശങ്ങളെക്കുറിച്ച് എന്തും ചോദിക്കാം – നിങ്ങൾക്കായി മാത്രം ഒരുക്കിയ ഒരു ചാറ്റിൽ. നിങ്ങളുടെ കരാർ അപ്‌ലോഡ് ചെയ്യൂ, വിശ്വസനീയമായ ഇസ്രായേലി ഉറവിടങ്ങളെ അടിസ്ഥാനമാക്കി വ്യക്തമായ ചുരുക്കവും നിർദ്ദേശങ്ങളും നേടൂ.",
@@ -62,7 +62,7 @@ export const GUIDE_T: Record<LangCode, Strings> = {
     },
     ru: {
         title: "Добро пожаловать в CareConnect! 👋",
-        intro: "Шесть помощников, созданных для вас, – кнопки внизу экрана всегда под рукой:",
+        intro: "Пять помощников, созданных для вас, – кнопки внизу экрана всегда под рукой:",
         home: "Всё нужное на каждый день: экстренный звонок одним нажатием, новое слово на иврите каждый день, понятные инструкции, расчётный лист с объяснением на вашем языке и конвертер валют для переводов домой.",
         translator: "Напишите, скажите вслух или сфотографируйте письмо или упаковку лекарства – за секунды получите перевод на свой язык и подсказку, как произнести это на иврите.",
         assistant: "Задайте любой вопрос о своих правах на работе в чате, созданном специально для вас. Загрузите свой договор и получите понятное краткое изложение и рекомендации на основе надёжных израильских источников.",
@@ -75,7 +75,7 @@ export const GUIDE_T: Record<LangCode, Strings> = {
     },
     hi: {
         title: "CareConnect में आपका स्वागत है! 👋",
-        intro: "आपके लिए बने छह मददगार – स्क्रीन के नीचे के बटन कभी भी दबाएँ:",
+        intro: "आपके लिए बने पाँच मददगार – स्क्रीन के नीचे के बटन कभी भी दबाएँ:",
         home: "रोज़ का साथी: एक टैप में इमरजेंसी कॉल, हर दिन हिब्रू का एक नया शब्द, आसान गाइड, आपकी भाषा में समझाई गई वेतन पर्ची और घर पैसे भेजने के लिए करेंसी कन्वर्टर।",
         translator: "लिखें, बोलें या किसी चिट्ठी या दवा के डिब्बे की फ़ोटो लें – कुछ ही सेकंड में अपनी भाषा में पाएँ, साथ में हिब्रू उच्चारण भी, ताकि आप उसे बोल सकें।",
         assistant: "काम पर अपने अधिकारों के बारे में कोई भी सवाल पूछें, एक ऐसी चैट में जो सिर्फ़ आपके लिए बनी है। अपना अनुबंध अपलोड करें और भरोसेमंद इज़राइली स्रोतों के आधार पर साफ़ सार और सुझाव पाएँ।",
@@ -88,7 +88,7 @@ export const GUIDE_T: Record<LangCode, Strings> = {
     },
     ta: {
         title: "CareConnect-க்கு வரவேற்கிறோம்! 👋",
-        intro: "உங்களுக்காக ஆறு உதவியாளர்கள் – திரையின் கீழே உள்ள பொத்தான்களை எப்போது வேண்டுமானாலும் அழுத்துங்கள்:",
+        intro: "உங்களுக்காக ஐந்து உதவியாளர்கள் – திரையின் கீழே உள்ள பொத்தான்களை எப்போது வேண்டுமானாலும் அழுத்துங்கள்:",
         home: "தினசரி உதவிப் பெட்டி: ஒரே தொடுதலில் அவசர அழைப்பு, தினமும் ஒரு புதிய ஹீப்ரு சொல், எளிய வழிகாட்டிகள், உங்கள் மொழியில் விளக்கப்பட்ட சம்பளச் சீட்டு, ஊருக்குப் பணம் அனுப்ப நாணய மாற்றி.",
         translator: "தட்டச்சு செய்யுங்கள், பேசுங்கள் அல்லது ஒரு கடிதம் அல்லது மருந்துப் பெட்டியைப் படம் எடுங்கள் – சில நொடிகளில் உங்கள் மொழியில் கிடைக்கும், சத்தமாகச் சொல்ல ஹீப்ரு உச்சரிப்புடன்.",
         assistant: "வேலையில் உங்கள் உரிமைகள் பற்றி எதையும் கேளுங்கள் – உங்களுக்காகவே உருவான ஒரு அரட்டையில். உங்கள் ஒப்பந்தத்தைப் பதிவேற்றி, நம்பகமான இஸ்ரேலிய ஆதாரங்களின் அடிப்படையில் தெளிவான சுருக்கமும் பரிந்துரைகளும் பெறுங்கள்.",
