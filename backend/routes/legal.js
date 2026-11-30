@@ -43,6 +43,8 @@ const { generate } = require("../services/geminiService");
 const contracts = require("../services/contractStore");
 const history = require("../services/legalHistory");
 const { readContractFiles, summariseContract } = require("../services/contractReader");
+const contractCheck = require("../services/contractCheck");
+const users = require("../services/users");
 const { searchKnowledgeBase } = require("../services/retrieval");
 const { parseJsonReply } = require("../services/jsonReply");
 const { optionalAuth, requireAuth } = require("../services/users");
@@ -156,8 +158,11 @@ router.post("/upload-contract", async (req, res) => {
     }
 
     const text = contractText.trim();
-    const summary = await summariseContract(text);
+    // Signed in: also checked for the Community (a real caregiver contract, the worker's name).
+    const [summary, check] = await Promise.all([summariseContract(text), req.user ? contractCheck.checkContract(text) : null]);
     const token = await storeContract(req, text, { fileName: "pasted text", summary });
+    const communityCheck = req.user ? await contractCheck.applyCheck(req.user.id, check) : null;
+    const user = req.user ? users.publicUser(await users.userById(req.user.id)) : undefined;
 
     // Never log the contract text or the token.
     console.log(`[legal] Contract stored (${text.length} chars, ${req.user ? "user" : "guest"})`);
@@ -167,6 +172,8 @@ router.post("/upload-contract", async (req, res) => {
       contractToken: token,
       characterCount: text.length,
       contract: { fileName: "pasted text", summary, updatedAt: new Date().toISOString() },
+      communityCheck,
+      user,
     });
   } catch (err) {
     console.error("[legal/upload-contract] Error:", err.message);
@@ -178,8 +185,11 @@ router.post("/upload-contract", async (req, res) => {
 router.post("/upload-contract-file", async (req, res) => {
   try {
     const { text, fileName } = await readContractFiles(req.body.files);
-    const summary = await summariseContract(text);
+    // Signed in: also checked for the Community (a real caregiver contract, the worker's name).
+    const [summary, check] = await Promise.all([summariseContract(text), req.user ? contractCheck.checkContract(text) : null]);
     const token = await storeContract(req, text, { fileName, summary });
+    const communityCheck = req.user ? await contractCheck.applyCheck(req.user.id, check) : null;
+    const user = req.user ? users.publicUser(await users.userById(req.user.id)) : undefined;
 
     console.log(`[legal] Contract file stored (${text.length} chars, ${req.user ? "user" : "guest"})`);
     return res.json({
@@ -187,6 +197,8 @@ router.post("/upload-contract-file", async (req, res) => {
       contractToken: token,
       characterCount: text.length,
       contract: { fileName, summary, updatedAt: new Date().toISOString() },
+      communityCheck,
+      user,
     });
   } catch (err) {
     if (err.expose) return res.status(err.status || 400).json({ error: err.message, code: err.code });

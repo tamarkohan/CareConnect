@@ -7,7 +7,9 @@
 // accepted (see backend/services/community.js).
 import * as React from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import { useLang } from "../AppContext";
+import { CHECK_T } from "../contractCheckStrings";
 import { COMMUNITY_T, MESSAGES, fillC } from "../communityStrings";
 import { nameIn } from "../nameStrings";
 import JoinListModal from "./JoinListModal";
@@ -31,8 +33,11 @@ export default function PlaceInterest({ placeKey, placeName, count, mine, locati
     onOpenConnection: (requestId: string) => void;   // phone numbers etc. are under Near you → Caregivers
     onChooseCity: () => void;        // go to "Where are you now?"
 }) {
-    const { lang } = useLang();
+    const { lang, user } = useLang();
     const t = COMMUNITY_T[lang];
+    const navigation: any = useNavigation();
+    // Planning visits with others needs a checked work contract (Assistant).
+    const locked = !!user?.communityAccess && !user.communityAccess.ok;
     const [busy, setBusy] = React.useState(false);
     // null while loading; "failed" shows an error with Try again (never a silently empty list).
     const [people, setPeople] = React.useState<CommunityPerson[] | null | "failed">(null);
@@ -90,6 +95,14 @@ export default function PlaceInterest({ placeKey, placeName, count, mine, locati
     };
 
     const list = Array.isArray(people) ? people : [];
+
+    if (locked) {
+        return (
+            <Pressable onPress={() => navigation.navigate("Assistant")} accessibilityRole="link">
+                <Text style={s.locked}>{CHECK_T[lang].placeLock}</Text>
+            </Pressable>
+        );
+    }
 
     return (
         <View style={s.wrap}>
@@ -183,6 +196,7 @@ function Btn({ label, onPress, primary, disabled }: { label: string; onPress: ()
 }
 
 const s = themedStyles({
+    locked: { fontSize: 13, color: C.muted, lineHeight: 18, textDecorationLine: "underline" },
     wrap: { gap: 6, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8 },
     row: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
     want: { borderRadius: 20, borderWidth: 1, borderColor: C.line, backgroundColor: C.bg, paddingHorizontal: 14, paddingVertical: 8 },

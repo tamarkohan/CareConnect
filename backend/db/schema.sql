@@ -230,6 +230,17 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS journal_examples_at TIMESTAMPTZ;
 -- only after their first sign-in. Menu → App Guide opens it any time.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS guide_seen_at TIMESTAMPTZ;
 
+-- ── Community: only for caregivers who added a checked work contract ────────
+-- When a contract is uploaded (Assistant), the AI checks that it's a real
+-- caregiver employment contract and reads the worker's name; the people features
+-- of the Community open when the profile name matches it (services/contractCheck.js).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_ok         BOOLEAN;      -- null: no contract checked yet
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_name_ok    BOOLEAN;      -- the profile name matches it
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_checked_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check      BYTEA;        -- encrypted {workerName, workerFirstName, reason}
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check_iv   BYTEA;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check_tag  BYTEA;
+
 -- ── Lock the tables down for Supabase's API roles ───────────────────────────
 -- Row Level Security on with no policies = anon/authenticated see nothing.
 -- (The backend connects as the database owner, which bypasses RLS.)

@@ -11,6 +11,7 @@ import { COMMUNITY_T, MESSAGES, fillC } from "../communityStrings";
 import { LangCode, RELIGIOUS_PLACES } from "../translations";
 import { UserLocation, ANYWHERE, sharedCity, sharedNeighborhood } from "./LocationPicker";
 import NameEditor from "./NameEditor";
+import ContractLock from "./ContractLock";
 import { NAME_T, NAME_MAX, nameIn, nameInput, nameError } from "../nameStrings";
 import {
     getMe, getCommunityMe, saveCommunityProfile, leaveCommunity, getCommunityPeople, sendContactRequest,
@@ -154,6 +155,11 @@ export default function CaregiversPanel({ location, onProfileLocation, focus, on
         if (action === "block" && !(await confirmAction(t.blockConfirm, t.block, t.cancel))) return;
         run(async () => { await respondContactRequest(r.id, action); await Promise.all([loadMe(), loadPeople()]); });
     };
+
+    // Meeting others needs a checked work contract with the user's name (Assistant).
+    if (user?.communityAccess && !user.communityAccess.ok) {
+        return <ContractLock access={user.communityAccess} />;
+    }
 
     if (profile === undefined) {
         return loadFailed ? (

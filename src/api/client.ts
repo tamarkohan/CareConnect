@@ -93,6 +93,14 @@ export type User = {
     /** First name as typed, and spelled in every app language's letters (e.g. hi: "रोहित"). */
     displayName: string | null;
     displayNames: Partial<Record<LangCode, string>> | null;
+    /** Meeting other caregivers needs a checked work contract (backend/services/contractCheck.js). */
+    communityAccess?: CommunityAccess;
+};
+
+export type CommunityAccess = {
+    ok: boolean;
+    reason: import("../contractCheckStrings").AccessReason | null;
+    contractName?: string | null;    // nameMismatch: the name on the contract
 };
 
 export type Identifier = { phone: string } | { email: string };
@@ -212,6 +220,9 @@ export type UploadContractResponse = {
     contractToken: string | null;
     characterCount: number;
     contract: ContractInfo;
+    /** Signed in: the result of the check for the Community, and the updated user. */
+    communityCheck?: { ok: boolean; reason: string | null; nameFilled: string | null } | null;
+    user?: User;
 };
 
 export function uploadContract(req: UploadContractRequest): Promise<UploadContractResponse> {
