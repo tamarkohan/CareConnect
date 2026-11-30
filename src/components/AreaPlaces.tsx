@@ -29,6 +29,9 @@ const KIND_EMOJI: Record<PlaceKind, string> = {
 };
 
 type Category = "clinics" | "taxis" | "atms" | "religious";
+// Lists already loaded, so going back to a category (or area) shows it at once.
+const loaded = new Map<string, { area: string; places: AreaPlace[] }>();
+const STILL_SEARCHING_AFTER_MS = 10000;
 const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
 
 export default function AreaPlaces({ category, categoryLabel, location }: { category: Category; categoryLabel: string; location: UserLocation | null }) {
@@ -39,16 +42,29 @@ export default function AreaPlaces({ category, categoryLabel, location }: { cate
     // failed: why, when known (shown small, to help find the cause).
     const [state, setState] = React.useState<"loading" | { failed: string } | { area: string; places: AreaPlace[] }>("loading");
     const [attempt, setAttempt] = React.useState(0);
+    const [slow, setSlow] = React.useState(false);
 
     React.useEffect(() => {
         if (!city) return;
+        const key = `${category}|${city}|${neighborhood}`;
+        const known = loaded.get(key);
+        if (known) {
+            setState(known);
+            return;
+        }
         let current = true;
         setState("loading");
+        setSlow(false);
+        const timer = setTimeout(() => current && setSlow(true), STILL_SEARCHING_AFTER_MS);
         getAreaPlaces(category, city, neighborhood)
-            .then((r) => current && setState(r))
+            .then((r) => {
+                loaded.set(key, r);
+                if (current) setState(r);
+            })
             .catch((err) => current && setState({ failed: err?.detail || (err?.status ? `${err.status} ${err.message}` : String(err?.message || "")) }));
         return () => {
             current = false;
+            clearTimeout(timer);
         };
     }, [category, city, neighborhood, attempt]);
 
@@ -58,6 +74,8 @@ export default function AreaPlaces({ category, categoryLabel, location }: { cate
             <View style={s.center}>
                 <ActivityIndicator color={Color.blue} />
                 <Text style={s.note}>{a.loading}</Text>
+                {/* Say how long it may take – and, after a while, that it's still on it. */}
+                <Text style={s.why}>{slow ? `⏳ ${a.stillSearching}` : a.firstTime}</Text>
             </View>
         );
     }

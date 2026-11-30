@@ -273,7 +273,16 @@ servers ("too many requests"), so the server falls back: Photon (komoot) finds t
 Nominatim refuses, and four public Overpass servers are tried in turn. If the list still can't
 load, the app shows why in small letters under "Couldn't load the list" (also in the Runtime Logs:
 `[community/area-places] OpenStreetMap failed: …`). Optional settings: `NOMINATIM_URL`,
-`PHOTON_URL`, `OVERPASS_URLS` (comma-separated, in order).
+`PHOTON_URL`, `OVERPASS_URLS` (comma-separated, in order), `OVERPASS_HEDGE_MS`.
+
+Speed: a slow Overpass server isn't waited for – after 4 seconds the next one is asked too and the
+first answer wins; Nominatim, once it refused, is skipped for an hour. When one list is asked for,
+the other kinds of places of the same area are fetched in the background, and the app keeps the
+lists it loaded – so switching category is instant. While a first list loads, the app says it can
+take up to half a minute the first time, and after 10 seconds that it's still searching.
+
+The map is Google's embedded map; its own "Open in Maps" box at the top left is hidden (the map is
+slid up inside its frame) – the app's "Open in Google Maps" button is right below it.
 
 **Social networks:** the group and video cards open their real link once it's filled in –
 `url` in `SUPPORT_NETWORKS` and `INFLUENCERS` (`src/translations.ts`); a card without one is

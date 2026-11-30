@@ -539,6 +539,8 @@ type AreaStrings = {
     listTitle: string;        // {what}, {area}
     religiousTitle: string;   // {area}
     loading: string;
+    firstTime: string;        // under "Finding places…"
+    stillSearching: string;   // after a while
     none: string;
     failed: string;
     chooseCity: string;
@@ -553,6 +555,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{what} in {area}",
         religiousTitle: "Churches, temples and mosques in {area}",
         loading: "Finding places…",
+        firstTime: "The first search in an area can take up to half a minute – after that it's instant.",
+        stillSearching: "Still searching – the free map servers are busy right now. Thanks for waiting…",
         none: "No places of this kind were found here on OpenStreetMap. Try the whole city, or the map above.",
         failed: "Couldn't load the list. Please try again.",
         chooseCity: "Choose your city (and neighborhood) above to see a list of places.",
@@ -564,6 +568,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{what} sa {area}",
         religiousTitle: "Mga simbahan, templo at moske sa {area}",
         loading: "Hinahanap ang mga lugar…",
+        firstTime: "Ang unang paghahanap sa isang lugar ay puwedeng umabot ng kalahating minuto – pagkatapos ay mabilis na.",
+        stillSearching: "Naghahanap pa – abala ang mga libreng map server ngayon. Salamat sa paghihintay…",
         none: "Walang nakitang ganitong lugar dito sa OpenStreetMap. Subukan ang buong lungsod, o ang mapa sa itaas.",
         failed: "Hindi ma-load ang listahan. Pakisubukan ulit.",
         chooseCity: "Piliin ang lungsod mo (at lugar) sa itaas para makita ang listahan ng mga lugar.",
@@ -575,6 +581,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{area}-ലെ {what}",
         religiousTitle: "{area}-ലെ പള്ളികൾ, ക്ഷേത്രങ്ങൾ, മസ്ജിദുകൾ",
         loading: "സ്ഥലങ്ങൾ തിരയുന്നു…",
+        firstTime: "ഒരു പ്രദേശത്തെ ആദ്യ തിരച്ചിലിന് അര മിനിറ്റ് വരെ എടുത്തേക്കാം – അതിനുശേഷം ഉടനടി കിട്ടും.",
+        stillSearching: "ഇപ്പോഴും തിരയുന്നു – സൗജന്യ മാപ്പ് സെർവറുകൾ ഇപ്പോൾ തിരക്കിലാണ്. കാത്തിരുന്നതിന് നന്ദി…",
         none: "ഈ തരത്തിലുള്ള സ്ഥലങ്ങൾ ഇവിടെ OpenStreetMap-ൽ കണ്ടെത്തിയില്ല. മുഴുവൻ നഗരമോ മുകളിലെ മാപ്പോ നോക്കുക.",
         failed: "പട്ടിക ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
         chooseCity: "സ്ഥലങ്ങളുടെ പട്ടിക കാണാൻ മുകളിൽ നിങ്ങളുടെ നഗരം (പ്രദേശവും) തിരഞ്ഞെടുക്കുക.",
@@ -586,6 +594,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{what}: {area}",
         religiousTitle: "Церкви, храмы и мечети: {area}",
         loading: "Ищем места…",
+        firstTime: "Первый поиск в районе может занять до полминуты – потом всё появляется сразу.",
+        stillSearching: "Всё ещё ищем – бесплатные картографические серверы сейчас заняты. Спасибо за ожидание…",
         none: "В OpenStreetMap здесь не нашлось мест такого типа. Попробуйте весь город или карту выше.",
         failed: "Не удалось загрузить список. Попробуйте ещё раз.",
         chooseCity: "Выберите город (и район) выше, чтобы увидеть список мест.",
@@ -597,6 +607,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{area} में {what}",
         religiousTitle: "{area} में चर्च, मंदिर और मस्जिद",
         loading: "जगहें खोज रहे हैं…",
+        firstTime: "किसी इलाके की पहली खोज में आधा मिनट तक लग सकता है – उसके बाद तुरंत मिलेगा।",
+        stillSearching: "अभी भी खोज रहे हैं – मुफ़्त नक्शा सर्वर अभी व्यस्त हैं। इंतज़ार के लिए धन्यवाद…",
         none: "OpenStreetMap पर यहाँ इस तरह की कोई जगह नहीं मिली। पूरा शहर या ऊपर का नक्शा देखें।",
         failed: "सूची लोड नहीं हो सकी। कृपया फिर से कोशिश करें।",
         chooseCity: "जगहों की सूची देखने के लिए ऊपर अपना शहर (और इलाका) चुनें।",
@@ -608,6 +620,8 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         listTitle: "{area} இல் {what}",
         religiousTitle: "{area} இல் தேவாலயங்கள், கோயில்கள், மசூதிகள்",
         loading: "இடங்களைத் தேடுகிறோம்…",
+        firstTime: "ஒரு பகுதியில் முதல் தேடலுக்கு அரை நிமிடம் வரை ஆகலாம் – அதன் பிறகு உடனே கிடைக்கும்.",
+        stillSearching: "இன்னும் தேடுகிறோம் – இலவச வரைபட சர்வர்கள் இப்போது பிஸியாக உள்ளன. காத்திருந்ததற்கு நன்றி…",
         none: "OpenStreetMap இல் இங்கு இந்த வகை இடங்கள் கிடைக்கவில்லை. முழு நகரத்தையோ மேலே உள்ள வரைபடத்தையோ பாருங்கள்.",
         failed: "பட்டியலை ஏற்ற முடியவில்லை. மீண்டும் முயலுங்கள்.",
         chooseCity: "இடங்களின் பட்டியலைப் பார்க்க மேலே உங்கள் நகரத்தை (பகுதியையும்) தேர்வு செய்யுங்கள்.",

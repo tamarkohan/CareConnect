@@ -14,6 +14,11 @@
  * finds the area when Nominatim refuses, and other public Overpass servers are
  * tried in turn – the one that answered last is tried first next time.
  *
+ * Speed: a slow Overpass server isn't waited for – after a few seconds the next
+ * one is asked too, and the first answer wins. Nominatim, once it refused, is
+ * skipped for an hour. When a list is asked for, the other kinds of places of the
+ * same area are fetched in the background, so switching category is instant.
+ *
  * Places of worship: those of the caregivers' own religions – churches, mosques,
  * Hindu, Buddhist and Sikh temples (synagogues would fill most of the list).
  *
@@ -51,6 +56,8 @@ const CITY_RADIUS_M = 6000;           // when the city's outline is very large
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const cache = new Map();              // `${category}|${city}|${neighborhood}` → { at, value }
+const inFlight = new Map();           // the same key → the request on its way
+const fresh = (key) => Date.now() - (cache.get(key)?.at ?? 0) < DAY_MS;
 const areaCache = new Map();          // query → { at, value }
 
 // ── Nominatim: at most one request a second ──────────────────────────────
@@ -71,6 +78,9 @@ function nominatim(path) {
   nominatimQueue = run.catch(() => {});
   return run;
 }
+
+const HOUR_MS = 60 * 60 * 1000;
+let nominatimDownUntil = 0;
 
 /** Photon (komoot): the same search, used when Nominatim refuses. */
 async function photon(q) {
@@ -93,6 +103,8 @@ async function findArea(city, neighborhood) {
   if (known && Date.now() - known.at < DAY_MS) return known.value;
   let value = null;
   try {
+    // Refused a moment ago: don't wait for it again.
+    if (Date.now() < nominatimDownUntil) throw new Error("Nominatim refused earlier");
     const results = await nominatim(`/search?format=jsonv2&limit=1&countrycodes=il&q=${encodeURIComponent(q)}`);
     const hit = Array.isArray(results) ? results[0] : null;
     if (hit) {
@@ -100,6 +112,7 @@ async function findArea(city, neighborhood) {
       value = { lat: Number(hit.lat), lon: Number(hit.lon), box: [south, west, north, east].every(Number.isFinite) ? [south, west, north, east] : null };
     }
   } catch (err) {
+    if (!/refused earlier/.test(err.message)) nominatimDownUntil = Date.now() + HOUR_MS;
     console.warn(`[areaPlaces] ${err.message} – asking Photon instead`);
     value = await photon(q).catch((e) => {
       throw new Error(`${err.message}; ${e.message}`);
@@ -109,33 +122,71 @@ async function findArea(city, neighborhood) {
   return value;
 }
 
-/** Asks the Overpass servers in turn; the one that answered last is asked first next time. */
+/**
+ * Asks the Overpass servers, starting with the one that answered last. A slow one
+ * isn't waited for: every HEDGE_MS another one is asked too (and at once after a
+ * failure); the first list that comes back wins and the others are cancelled.
+ */
+const HEDGE_MS = Number(process.env.OVERPASS_HEDGE_MS) || 4000;
+const OVERPASS_TIMEOUT_MS = 25000;
 let overpassFirst = 0;
-async function overpass(query) {
-  const problems = [];
-  for (let i = 0; i < OVERPASS_URLS.length; i++) {
-    const n = (overpassFirst + i) % OVERPASS_URLS.length;
-    const url = OVERPASS_URLS[n];
-    try {
-      const res = await fetch(url, {
+function overpass(query) {
+  return new Promise((resolve, reject) => {
+    const problems = [];
+    const controllers = [];
+    let started = 0, running = 0, done = false;
+    const finish = () => {
+      done = true;
+      clearInterval(hedge);
+      controllers.forEach((c) => c.abort());
+    };
+    const askNext = () => {
+      if (done || started >= OVERPASS_URLS.length) return;
+      const n = (overpassFirst + started) % OVERPASS_URLS.length;
+      const url = OVERPASS_URLS[n];
+      const host = new URL(url).host;
+      started++;
+      running++;
+      const ac = new AbortController();
+      controllers.push(ac);
+      const timer = setTimeout(() => ac.abort(), OVERPASS_TIMEOUT_MS);
+      fetch(url, {
         method: "POST",
         headers: { "User-Agent": USER_AGENT, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
         body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!res.ok) throw new Error(`answered ${res.status}`);
-      const data = await res.json().catch(() => {
-        throw new Error("answered something that isn't the list");
-      });
-      overpassFirst = n;
-      return data;
-    } catch (err) {
-      const why = err.name === "TimeoutError" ? "didn't answer in time" : err.message;
-      problems.push(`${new URL(url).host} ${why}`);
-      console.warn(`[areaPlaces] Overpass ${new URL(url).host} ${why} – trying the next server`);
-    }
-  }
-  throw new Error(`no Overpass server answered (${problems.join("; ")})`);
+        signal: ac.signal,
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`answered ${res.status}`);
+          return res.json().catch(() => {
+            throw new Error("answered something that isn't the list");
+          });
+        })
+        .then((data) => {
+          if (done) return;
+          overpassFirst = n;
+          finish();
+          resolve(data);
+        })
+        .catch((err) => {
+          if (done) return;
+          const why = err.name === "AbortError" ? "didn't answer in time" : err.message;
+          problems.push(`${host} ${why}`);
+          console.warn(`[areaPlaces] Overpass ${host} ${why} – asking the next server`);
+          askNext();
+        })
+        .finally(() => {
+          clearTimeout(timer);
+          running--;
+          if (!done && running === 0 && started >= OVERPASS_URLS.length) {
+            finish();
+            reject(new Error(`no Overpass server answered (${problems.join("; ")})`));
+          }
+        });
+    };
+    const hedge = setInterval(askNext, HEDGE_MS);
+    askNext();
+  });
 }
 
 /** Distance in metres. */
@@ -195,7 +246,34 @@ async function listAreaPlaces(category, city, neighborhood = "") {
   const key = `${category}|${city}|${neighborhood}`;
   const known = cache.get(key);
   if (known && Date.now() - known.at < DAY_MS) return known.value;
+  // Already being fetched (e.g. in the background): wait for that instead of asking again.
+  if (inFlight.has(key)) return inFlight.get(key);
+  const run = fetchAreaPlaces(category, city, neighborhood, key).finally(() => inFlight.delete(key));
+  inFlight.set(key, run);
+  const value = await run;
+  warmUp(category, city, neighborhood);
+  return value;
+}
 
+/** The other kinds of places of the same area, one after the other, in the background. */
+function warmUp(category, city, neighborhood) {
+  const others = Object.keys(CATEGORIES).filter((c) => c !== category && !fresh(`${c}|${city}|${neighborhood}`));
+  if (!others.length) return;
+  (async () => {
+    for (const c of others) {
+      await listAreaPlacesQuietly(c, city, neighborhood);
+    }
+  })();
+}
+async function listAreaPlacesQuietly(category, city, neighborhood) {
+  const key = `${category}|${city}|${neighborhood}`;
+  if (fresh(key) || inFlight.has(key)) return;
+  const run = fetchAreaPlaces(category, city, neighborhood, key).finally(() => inFlight.delete(key));
+  inFlight.set(key, run);
+  await run.catch(() => {});
+}
+
+async function fetchAreaPlaces(category, city, neighborhood, key) {
   let area = neighborhood ? await findArea(city, neighborhood) : null;
   const inNeighborhood = !!area;
   if (!area) area = await findArea(city, "");
