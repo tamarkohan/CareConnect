@@ -19,6 +19,8 @@ type Strings = {
     errWait: string;           // {time}, e.g. 4:59
     resendIn: string;          // {time} – the "send a new code" button while waiting
     codeResent: string;
+    slowWait1: string;         // an answer takes long: after a few seconds
+    slowWait2: string;         // …and after longer
     errUnavailable: string;
     errNetwork: string;
     testModeHint: string;      // {code}
@@ -112,6 +114,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "Please wait {time} before asking for a new code.",
         resendIn: "Send a new code in {time}",
         codeResent: "✓ A new code was sent. Use the newest one.",
+        slowWait1: "Sorry for the wait – the answer will be ready in a few seconds…",
+        slowWait2: "Still working on it – thank you for your patience…",
         errUnavailable: "Signing in this way isn't available yet.",
         errNetwork: "Could not reach the server. Please check your connection.",
         testModeHint: "Test mode: the code is {code}",
@@ -215,6 +219,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "Maghintay ng {time} bago humingi ng bagong code.",
         resendIn: "Bagong code pagkalipas ng {time}",
         codeResent: "✓ May bagong code na naipadala. Gamitin ang pinakabago.",
+        slowWait1: "Pasensya sa paghihintay – handa na ang sagot sa ilang segundo…",
+        slowWait2: "Ginagawa pa rin – salamat sa iyong pasensya…",
         errUnavailable: "Hindi pa available ang ganitong pag-sign in.",
         errNetwork: "Hindi maabot ang server. Pakisuri ang iyong koneksyon.",
         testModeHint: "Test mode: ang code ay {code}",
@@ -318,6 +324,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "പുതിയ കോഡ് ചോദിക്കുന്നതിന് മുമ്പ് {time} കാത്തിരിക്കുക.",
         resendIn: "{time} കഴിഞ്ഞ് പുതിയ കോഡ് അയയ്ക്കാം",
         codeResent: "✓ പുതിയ കോഡ് അയച്ചു. ഏറ്റവും പുതിയത് ഉപയോഗിക്കുക.",
+        slowWait1: "കാത്തിരിപ്പിന് ക്ഷമിക്കണം – ഏതാനും സെക്കൻഡിനുള്ളിൽ ഉത്തരം തയ്യാറാകും…",
+        slowWait2: "ഇപ്പോഴും തയ്യാറാക്കുന്നു – ക്ഷമയ്ക്ക് നന്ദി…",
         errUnavailable: "ഈ രീതിയിലുള്ള സൈൻ ഇൻ ഇപ്പോൾ ലഭ്യമല്ല.",
         errNetwork: "സെർവറിൽ എത്താനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക.",
         testModeHint: "ടെസ്റ്റ് മോഡ്: കോഡ് {code} ആണ്",
@@ -421,6 +429,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "Подождите {time}, прежде чем запросить новый код.",
         resendIn: "Новый код можно запросить через {time}",
         codeResent: "✓ Новый код отправлен. Используйте последний.",
+        slowWait1: "Извините за ожидание – ответ будет готов через несколько секунд…",
+        slowWait2: "Всё ещё готовим ответ – спасибо за терпение…",
         errUnavailable: "Вход этим способом пока недоступен.",
         errNetwork: "Нет связи с сервером. Проверьте подключение.",
         testModeHint: "Тестовый режим: код {code}",
@@ -524,6 +534,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "नया कोड मांगने से पहले {time} रुकें।",
         resendIn: "{time} बाद नया कोड भेज सकते हैं",
         codeResent: "✓ नया कोड भेज दिया गया है। सबसे नया कोड इस्तेमाल करें।",
+        slowWait1: "इंतज़ार के लिए माफ़ कीजिए – जवाब कुछ ही सेकंड में तैयार होगा…",
+        slowWait2: "अभी भी तैयार हो रहा है – धैर्य के लिए धन्यवाद…",
         errUnavailable: "इस तरह साइन इन करना अभी उपलब्ध नहीं है।",
         errNetwork: "सर्वर तक नहीं पहुँच सके। कृपया अपना इंटरनेट जाँचें।",
         testModeHint: "टेस्ट मोड: कोड है {code}",
@@ -627,6 +639,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         errWait: "புதிய குறியீடு கேட்கும் முன் {time} காத்திருங்கள்.",
         resendIn: "{time} பிறகு புதிய குறியீட்டை அனுப்பலாம்",
         codeResent: "✓ புதிய குறியீடு அனுப்பப்பட்டது. சமீபத்தியதைப் பயன்படுத்தவும்.",
+        slowWait1: "காத்திருப்புக்கு மன்னிக்கவும் – சில விநாடிகளில் பதில் தயாராகும்…",
+        slowWait2: "இன்னும் தயாராகிறது – பொறுமைக்கு நன்றி…",
         errUnavailable: "இந்த வழியில் உள்நுழைவது இன்னும் கிடைக்கவில்லை.",
         errNetwork: "சர்வரை அடைய முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.",
         testModeHint: "சோதனை முறை: குறியீடு {code}",

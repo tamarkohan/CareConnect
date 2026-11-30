@@ -417,7 +417,7 @@ const s = themedStyles({
     scrollContent: {
         paddingHorizontal: 16,
         paddingTop: 20,
-        paddingBottom: 24,
+        paddingBottom: 40,
         gap: 16,
     },
     heading: { fontSize: 22, fontWeight: "700", color: Color.blackPearl },

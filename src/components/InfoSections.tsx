@@ -4,7 +4,8 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import TopBar from "./TopBar";
+import { useRoute } from "@react-navigation/native";
+import TopBar, { reopenMenuOnReturn } from "./TopBar";
 import { useLang } from "../AppContext";
 import { InfoSection } from "../infoPages";
 import { Faq } from "../infoFaq";
@@ -28,13 +29,20 @@ export const PageColor = themedColors({
 export function PageFrame({ title, navigation, children }: { title: string; navigation: any; children: React.ReactNode }) {
     const insets = useSafeAreaInsets();
     const { lang } = useLang();
+    const route: any = useRoute();
+    const back = () => {
+        // Settings and Profile opened from the menu: back to the menu, still open.
+        if (route.params?.fromMenu) reopenMenuOnReturn();
+        if (navigation.canGoBack()) navigation.goBack();
+        else navigation.navigate("Home");
+    };
     return (
         <View style={[s.root, { paddingTop: insets.top }]}>
             <TopBar title={title} navigation={navigation} />
             {/* Outside the scrolling part, so it's always in the same place to tap. */}
             <View style={s.backBar}>
                 <Pressable
-                    onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Home"))}
+                    onPress={back}
                     style={s.back}
                     accessibilityRole="button"
                 >

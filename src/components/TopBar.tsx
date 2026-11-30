@@ -13,9 +13,11 @@ import {
     TouchableWithoutFeedback,
     ScrollView,
 } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { useLang } from "../AppContext";
 import { LANGUAGES, T } from "../translations";
 import { BOT_T } from "../botStrings";
+import { MENU_T } from "../menuStrings";
 import { themedColors, themedStyles } from "../theme";
 
 const Color = themedColors({
@@ -34,6 +36,20 @@ type Props = {
     navigation?: any;
 };
 
+// Coming back from what was opened from the menu (Settings, Profile, the App Guide)
+// shows the menu again, so the user is where they were.
+let menuOnReturn = false;
+const menuListeners = new Set<() => void>();
+/** Leaving a page opened from the menu: the page underneath opens its menu when it shows. */
+export const reopenMenuOnReturn = () => {
+    menuOnReturn = true;
+};
+/** The App Guide (opened from the menu) was closed: open the menu on this page again. */
+export const reopenMenuNow = () => {
+    menuOnReturn = true;
+    menuListeners.forEach((l) => l());
+};
+
 export default function TopBar({ title, navigation }: Props) {
     const { lang, setLang, signOut, user, setGuideOpen } = useLang();
     const b = BOT_T[lang];
@@ -46,6 +62,24 @@ export default function TopBar({ title, navigation }: Props) {
         : [b.guestAccount];
     const [showMenu, setShowMenu] = React.useState(false);
     const [showLangs, setShowLangs] = React.useState(false);
+    const [confirmLogout, setConfirmLogout] = React.useState(false);
+    const m = MENU_T[lang];
+
+    // Only the page on screen opens its menu again (see reopenMenuOnReturn).
+    const focused = useIsFocused();
+    React.useEffect(() => {
+        if (!focused) return;
+        const takeMenu = () => {
+            if (!menuOnReturn) return;
+            menuOnReturn = false;
+            setShowMenu(true);
+        };
+        takeMenu();
+        menuListeners.add(takeMenu);
+        return () => {
+            menuListeners.delete(takeMenu);
+        };
+    }, [focused]);
 
     const t = T[lang];
     const currentLang = LANGUAGES.find((l) => l.code === lang)!;
@@ -97,7 +131,7 @@ export default function TopBar({ title, navigation }: Props) {
                                     style={s.menuItem}
                                     onPress={() => {
                                         setShowMenu(false);
-                                        navigation?.navigate("Settings");
+                                        navigation?.navigate("Settings", { fromMenu: true });
                                     }}
                                 >
                                     <Text style={s.menuItemIcon}>⚙</Text>
@@ -108,7 +142,7 @@ export default function TopBar({ title, navigation }: Props) {
                                     style={s.menuItem}
                                     onPress={() => {
                                         setShowMenu(false);
-                                        navigation?.navigate("Profile");
+                                        navigation?.navigate("Profile", { fromMenu: true });
                                     }}
                                 >
                                     <Text style={s.menuItemIcon}>👤</Text>
@@ -133,13 +167,44 @@ export default function TopBar({ title, navigation }: Props) {
                                     style={s.menuItem}
                                     onPress={async () => {
                                         setShowMenu(false);
-                                        // App.tsx goes back to the login screen by itself.
-                                        await signOut();
+                                        // Signed in: ask first. (App.tsx shows the login screen after signing out.)
+                                        if (user) setConfirmLogout(true);
+                                        else await signOut();
                                     }}
                                 >
                                     <Text style={[s.menuItemIcon, s.logoutIcon]}>↩</Text>
                                     <Text style={[s.menuItemText, s.logoutText]}>{user ? t.logout : b.signInMenu}</Text>
                                 </Pressable>
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
+
+            {/* ── "Log out?" ── */}
+            <Modal visible={confirmLogout} transparent animationType="fade" onRequestClose={() => setConfirmLogout(false)}>
+                <TouchableWithoutFeedback onPress={() => { setConfirmLogout(false); setShowMenu(true); }}>
+                    <View style={[s.overlay, s.centered]}>
+                        <TouchableWithoutFeedback>
+                            <View style={s.confirmCard}>
+                                <Text style={s.confirmTitle}>{m.logoutTitle}</Text>
+                                <Text style={s.confirmText}>{m.logoutText}</Text>
+                                <View style={s.confirmButtons}>
+                                    <Pressable
+                                        style={s.confirmCancel}
+                                        onPress={() => { setConfirmLogout(false); setShowMenu(true); }}
+                                        accessibilityRole="button"
+                                    >
+                                        <Text style={s.confirmCancelText}>{b.cancel}</Text>
+                                    </Pressable>
+                                    <Pressable
+                                        style={s.confirmYes}
+                                        onPress={async () => { setConfirmLogout(false); await signOut(); }}
+                                        accessibilityRole="button"
+                                    >
+                                        <Text style={s.confirmYesText}>{m.logoutYes}</Text>
+                                    </Pressable>
+                                </View>
                             </View>
                         </TouchableWithoutFeedback>
                     </View>
@@ -237,6 +302,16 @@ const s = themedStyles({
         paddingVertical: 14,
     },
     menuTitle: { fontSize: 18, fontWeight: "700", color: Color.endeavour },
+    // "Log out?"
+    centered: { alignItems: "center", justifyContent: "center", padding: 24 },
+    confirmCard: { width: "100%", maxWidth: 360, backgroundColor: Color.white, borderRadius: 16, padding: 20, gap: 10 },
+    confirmTitle: { fontSize: 18, fontWeight: "700", color: Color.blackPearl },
+    confirmText: { fontSize: 14, color: Color.mako, lineHeight: 20 },
+    confirmButtons: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginTop: 6 },
+    confirmCancel: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 },
+    confirmCancelText: { fontSize: 15, fontWeight: "600", color: Color.mako },
+    confirmYes: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: Color.red },
+    confirmYesText: { fontSize: 15, fontWeight: "700", color: Color.white },
     closeBtn: { padding: 4 },
     closeIcon: { fontSize: 16, color: Color.mako },
     menuDivider: {

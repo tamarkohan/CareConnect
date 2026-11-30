@@ -295,7 +295,7 @@ export default function CommunityScreen({ navigation }: Props) {
 const s = themedStyles({
     root: { flex: 1, backgroundColor: Color.aliceBlue },
     scroll: { flex: 1 },
-    scrollContent: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
+    scrollContent: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40, gap: 12 },
     subheading: { fontSize: 13, color: Color.mako },
     searchRow: { flexDirection: "row", gap: 8, alignItems: "center" },
     searchInput: {

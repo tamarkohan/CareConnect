@@ -106,7 +106,7 @@ export type GuidePage = "home" | "translator" | "assistant" | "community" | "tas
 export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     en: {
         home: [
-            "Tap 101, 100 or 102 at the top to call an ambulance, the police or firefighters at once.",
+            "Tap 101, 100 or 102 at the bottom of Home to call an ambulance, the police or firefighters at once.",
             "A new Hebrew word every day, with its meaning.",
             "My Agency: your agency's phone and the emergency numbers in one place.",
             "Payments: upload a payslip (photo, PDF or Excel) and see every line explained in your language.",
@@ -146,7 +146,7 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     },
     tl: {
         home: [
-            "Pindutin ang 101, 100 o 102 sa itaas para tumawag agad sa ambulansya, pulis o bumbero.",
+            "Pindutin ang 101, 100 o 102 sa ibaba ng Home para tumawag agad sa ambulansya, pulis o bumbero.",
             "Bagong salitang Hebrew araw-araw, kasama ang kahulugan nito.",
             "Aking Ahensya: ang phone ng agency mo at ang mga emergency number sa iisang lugar.",
             "Sahod at Bayad: i-upload ang payslip (litrato, PDF o Excel) at makita ang paliwanag ng bawat linya sa sarili mong wika.",
@@ -186,7 +186,7 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     },
     ml: {
         home: [
-            "ആംബുലൻസ്, പോലീസ്, അഗ്നിശമന സേന എന്നിവയെ ഉടൻ വിളിക്കാൻ മുകളിലുള്ള 101, 100, 102 അമർത്തുക.",
+            "ആംബുലൻസ്, പോലീസ്, അഗ്നിശമന സേന എന്നിവയെ ഉടൻ വിളിക്കാൻ ഹോമിന്റെ താഴെയുള്ള 101, 100, 102 അമർത്തുക.",
             "ദിവസവും ഒരു പുതിയ ഹീബ്രു വാക്ക്, അതിന്റെ അർത്ഥത്തോടൊപ്പം.",
             "എന്റെ ഏജൻസി: നിങ്ങളുടെ ഏജൻസിയുടെ ഫോണും അടിയന്തര നമ്പറുകളും ഒരിടത്ത്.",
             "പേയ്‌മെന്റുകൾ: ശമ്പള സ്ലിപ്പ് (ഫോട്ടോ, PDF അല്ലെങ്കിൽ Excel) അപ്‌ലോഡ് ചെയ്യൂ, ഓരോ വരിയുടെയും വിശദീകരണം നിങ്ങളുടെ ഭാഷയിൽ കാണാം.",
@@ -226,7 +226,7 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     },
     ru: {
         home: [
-            "Нажмите 101, 100 или 102 вверху, чтобы сразу вызвать скорую, полицию или пожарных.",
+            "Нажмите 101, 100 или 102 внизу главной страницы, чтобы сразу вызвать скорую, полицию или пожарных.",
             "Каждый день – новое слово на иврите с переводом.",
             "Моё агентство: телефон вашего агентства и экстренные номера в одном месте.",
             "Оплата: загрузите расчётный лист (фото, PDF или Excel) – каждая строка будет объяснена на вашем языке.",
@@ -266,7 +266,7 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     },
     hi: {
         home: [
-            "एम्बुलेंस, पुलिस या दमकल को तुरंत बुलाने के लिए ऊपर 101, 100 या 102 दबाएँ।",
+            "एम्बुलेंस, पुलिस या दमकल को तुरंत बुलाने के लिए होम के नीचे 101, 100 या 102 दबाएँ।",
             "हर दिन हिब्रू का एक नया शब्द, उसके मतलब के साथ।",
             "मेरी एजेंसी: आपकी एजेंसी का फ़ोन और इमरजेंसी नंबर एक जगह।",
             "भुगतान: वेतन पर्ची (फ़ोटो, PDF या Excel) अपलोड करें और हर लाइन का मतलब अपनी भाषा में देखें।",
@@ -306,7 +306,7 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
     },
     ta: {
         home: [
-            "ஆம்புலன்ஸ், காவல்துறை அல்லது தீயணைப்பை உடனே அழைக்க மேலே உள்ள 101, 100 அல்லது 102-ஐ அழுத்துங்கள்.",
+            "ஆம்புலன்ஸ், காவல்துறை அல்லது தீயணைப்பை உடனே அழைக்க முகப்பின் கீழே உள்ள 101, 100 அல்லது 102-ஐ அழுத்துங்கள்.",
             "தினமும் ஒரு புதிய ஹீப்ரு சொல், அதன் பொருளுடன்.",
             "என் ஏஜென்சி: உங்கள் ஏஜென்சியின் தொலைபேசியும் அவசர எண்களும் ஒரே இடத்தில்.",
             "கட்டணங்கள்: சம்பளச் சீட்டை (படம், PDF அல்லது Excel) பதிவேற்றி, ஒவ்வொரு வரியின் விளக்கத்தையும் உங்கள் மொழியில் பாருங்கள்.",

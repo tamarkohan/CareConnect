@@ -28,6 +28,9 @@ import {
     clearTranslationHistory,
 } from "../api/client";
 import BottomNav from "../components/BottomNav";
+import ListenButton from "../components/ListenButton";
+import SlowNotice from "../components/SlowNotice";
+import { SPEECH_LANG } from "../speech";
 import { tc, themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -92,6 +95,13 @@ type TranslationEntry = {
     note?: Partial<Record<LangCode, string>> | string;
     /** Other likely meanings when the text was ambiguous. */
     alternatives?: { language: string; meaning: string }[];
+    /** The language it was translated into ("English"…); the examples: the app's language. */
+    targetLanguage?: string;
+};
+
+// The app's languages by name, for reading the examples aloud.
+const APP_LANG_NAME: Record<LangCode, string> = {
+    en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil",
 };
 
 const SEED_TRANSLATIONS: TranslationEntry[] = [
@@ -189,6 +199,7 @@ function toEntry(r: TranslateResponse, fallbackSource: string, inputType = "text
         translated: r.translatedText,
         note: r.note || undefined,
         alternatives: r.alternatives?.length ? r.alternatives : undefined,
+        targetLanguage: targetLanguage || undefined,
     };
 }
 
@@ -547,6 +558,8 @@ export default function TranslatorScreen({ navigation }: Props) {
                         </Text>
                     </Pressable>
                 </View>
+                {/* A photo or a recording taking long: say sorry, and that it's coming */}
+                <SlowNotice active={scanLoading || recordingLoading} style={{ textAlign: "center" }} />
 
                 {/* Target language selector (always visible for scan & voice) */}
                 <View>
@@ -652,7 +665,15 @@ export default function TranslatorScreen({ navigation }: Props) {
                                         <View style={s.translatedRow}>
                                             <Text style={s.translatedIcon}>↪</Text>
                                             <View style={s.translatedContent}>
-                                                <Text style={s.translatedText}>{translated}</Text>
+                                                <View style={s.translatedLine}>
+                                                    <Text style={[s.translatedText, { flex: 1 }]}>{translated}</Text>
+                                                    {/* Hear the translation in its language */}
+                                                    <ListenButton
+                                                        id={`tr-${item.id}`}
+                                                        text={translated}
+                                                        language={SPEECH_LANG[item.targetLanguage ?? APP_LANG_NAME[lang]] ?? "en-US"}
+                                                    />
+                                                </View>
                                                 {note ? (
                                                     <Text style={s.translatedNote}>{note}</Text>
                                                 ) : null}
@@ -747,6 +768,7 @@ export default function TranslatorScreen({ navigation }: Props) {
                                 </View>
                             )}
 
+                            <SlowNotice active={loading} style={{ textAlign: "center" }} />
                             <View style={s.modalButtons}>
                                 <Pressable style={s.cancelBtn} onPress={closeModal}>
                                     <Text style={s.cancelText}>{b.cancel}</Text>
@@ -901,6 +923,7 @@ const s = themedStyles({
     translatedIcon: { fontSize: 14, color: Color.endeavour, marginTop: 2 },
     translatedContent: { flex: 1, gap: 2 },
     translatedText: { fontSize: 13, color: Color.endeavour, fontWeight: "500", lineHeight: 18 },
+    translatedLine: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
     translatedNote: { fontSize: 11, color: Color.mako, fontStyle: "italic" },
     emptyState: { alignItems: "center", paddingVertical: 32, gap: 10 },
     emptyEmoji: { fontSize: 40 },
