@@ -38,6 +38,19 @@ const handle = (fn) => async (req, res) => {
     res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };
+// Joining the list, seeing and contacting people, "I want to go": only with a checked
+// work contract whose name matches the profile (services/contractCheck.js).
+const { communityAccess } = require("../services/contractCheck");
+function requireContract(req, res, next) {
+  const access = communityAccess(req.user);
+  if (access.ok) return next();
+  res.status(403).json({
+    error: "Add your work contract in the Assistant to meet other caregivers.",
+    code: "contractNeeded",
+    reason: access.reason,
+  });
+}
+
 const validId = (id) => /^\d+$/.test(String(id || ""));
 const validUuid = (id) => /^[0-9a-f-]{36}$/i.test(String(id || ""));
 
@@ -66,7 +79,7 @@ router.get("/me", handle(async (req, res) => {
   res.json({ profile, requests });
 }));
 
-router.post("/profile", handle(async (req, res) => {
+router.post("/profile", requireContract, handle(async (req, res) => {
   res.json({ profile: await community.saveProfile(req.user.id, req.body || {}) });
 }));
 
@@ -75,25 +88,25 @@ router.post("/leave", handle(async (req, res) => {
   res.json({ success: true });
 }));
 
-router.get("/people", handle(async (req, res) => {
+router.get("/people", requireContract, handle(async (req, res) => {
   res.json({ people: await community.listPeople(req.user.id, req.query.city, req.query.neighborhood) });
 }));
 
-router.post("/request", handle(async (req, res) => {
+router.post("/request", requireContract, handle(async (req, res) => {
   const { to, messageKey, placeId } = req.body || {};
   if (!validUuid(to)) return res.status(400).json({ error: "Missing person." });
   await community.sendRequest(req.user.id, to, messageKey, placeId || null);
   res.json({ success: true });
 }));
 
-router.post("/respond", handle(async (req, res) => {
+router.post("/respond", requireContract, handle(async (req, res) => {
   const { requestId, action } = req.body || {};
   if (!validId(requestId)) return res.status(400).json({ error: "Missing request." });
   await community.respond(req.user.id, String(requestId), action);
   res.json({ success: true });
 }));
 
-router.post("/share-phone", handle(async (req, res) => {
+router.post("/share-phone", requireContract, handle(async (req, res) => {
   const { requestId, phone } = req.body || {};
   if (!validId(requestId)) return res.status(400).json({ error: "Missing request." });
   await community.sharePhone(req.user.id, String(requestId), phone);
@@ -104,13 +117,13 @@ router.get("/places", handle(async (req, res) => {
   res.json(await community.placeSummary(req.user.id));
 }));
 
-router.post("/places/interest", handle(async (req, res) => {
+router.post("/places/interest", requireContract, handle(async (req, res) => {
   const { placeId, interested } = req.body || {};
   await community.setPlaceInterest(req.user.id, placeId, interested === true);
   res.json({ success: true });
 }));
 
-router.get("/places/people", handle(async (req, res) => {
+router.get("/places/people", requireContract, handle(async (req, res) => {
   res.json({ people: await community.placePeople(req.user.id, req.query.placeId) });
 }));
 

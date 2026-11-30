@@ -20,6 +20,8 @@
  */
 
 const db = require("./db");
+// Only caregivers with a checked work contract appear to others (contractCheck.js).
+const { VERIFIED_SQL } = require("./contractCheck");
 const { encrypt, decrypt } = require("./crypto");
 const names = require("./names");
 
@@ -104,7 +106,7 @@ async function listPeople(userId, city, neighborhood) {
      JOIN users u ON u.id = p.user_id
      LEFT JOIN contact_requests r
        ON (r.from_user = $1 AND r.to_user = p.user_id) OR (r.to_user = $1 AND r.from_user = p.user_id)
-     WHERE p.city = $2 AND p.user_id <> $1 AND p.listed
+     WHERE p.city = $2 AND p.user_id <> $1 AND p.listed AND ${VERIFIED_SQL}
        AND (r.status IS NULL OR r.status <> 'blocked')
      ORDER BY (p.neighborhood IS NOT DISTINCT FROM $3) DESC, p.updated_at DESC
      LIMIT $4`,
@@ -142,6 +144,8 @@ async function placeSummary(userId) {
             ))::int AS n,
             bool_or(i.user_id = $1) AS mine
      FROM place_interests i JOIN community_profiles p ON p.user_id = i.user_id AND p.listed
+     JOIN users u ON u.id = i.user_id
+     WHERE i.user_id = $1 OR ${VERIFIED_SQL}
      GROUP BY i.place_id`,
     [userId]
   );
@@ -176,7 +180,7 @@ async function placePeople(userId, placeId) {
      JOIN users u ON u.id = p.user_id
      LEFT JOIN contact_requests r
        ON (r.from_user = $1 AND r.to_user = p.user_id) OR (r.to_user = $1 AND r.from_user = p.user_id)
-     WHERE i.place_id = $2 AND i.user_id <> $1
+     WHERE i.place_id = $2 AND i.user_id <> $1 AND ${VERIFIED_SQL}
        AND (r.status IS NULL OR r.status <> 'blocked')
      ORDER BY i.created_at DESC
      LIMIT $3`,
@@ -196,8 +200,8 @@ async function sendRequest(userId, toPublicId, messageKey, placeId = null) {
 
   // "Visit together" goes only to someone who wants to go to that place.
   const { rows: [target] } = await db.query(
-    `SELECT p.user_id FROM community_profiles p
-     WHERE p.public_id = $1 AND p.listed AND ($2::text IS NULL OR EXISTS (
+    `SELECT p.user_id FROM community_profiles p JOIN users u ON u.id = p.user_id
+     WHERE p.public_id = $1 AND p.listed AND ${VERIFIED_SQL} AND ($2::text IS NULL OR EXISTS (
        SELECT 1 FROM place_interests i WHERE i.user_id = p.user_id AND i.place_id = $2))`,
     [toPublicId, visit ? placeId : null]
   );

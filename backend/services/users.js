@@ -73,6 +73,8 @@ function publicUser(row) {
     // First name as typed, and spelled in every app language's letters (see names.js).
     displayName: row.display_name || null,
     displayNames: row.display_name_i18n || null,
+    // Meeting other caregivers needs a checked work contract (see contractCheck.js).
+    communityAccess: require("./contractCheck").communityAccess(row),
   };
 }
 
@@ -99,6 +101,11 @@ async function createSession(userId) {
   return token;
 }
 
+async function userById(id) {
+  const { rows } = await db.query("SELECT * FROM users WHERE id = $1", [id]);
+  return rows[0] ?? null;
+}
+
 async function userForToken(token) {
   if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   // Sliding expiry: each use keeps the session alive.
@@ -119,7 +126,11 @@ async function deleteSession(token) {
 }
 
 async function updateUser(userId, { disclaimerVersion, displayName, guideSeen }) {
-  if (displayName !== undefined) await require("./names").setDisplayName(userId, displayName);
+  if (displayName !== undefined) {
+    await require("./names").setDisplayName(userId, displayName);
+    // A new name must still be the one on the user's checked contract.
+    await require("./contractCheck").recheckName(userId);
+  }
   // A query of its own: if db/schema.sql wasn't run yet, only this fails, not the other changes.
   if (guideSeen === true) {
     await db.query("UPDATE users SET guide_seen_at = COALESCE(guide_seen_at, now()) WHERE id = $1", [userId]);
@@ -198,7 +209,7 @@ function requireAuth(req, res, next) {
 
 module.exports = {
   normaliseIdentifier, isDemoIdentifier, publicUser,
-  findOrCreateUser, createSession, userForToken, deleteSession, updateUser,
+  findOrCreateUser, createSession, userForToken, userById, deleteSession, updateUser,
   linkIdentifier, findUserByIdentifier, deleteUser,
   purgeExpiredSessions, optionalAuth, requireAuth, DEMO_PHONE,
 };

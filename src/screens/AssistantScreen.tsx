@@ -40,6 +40,7 @@ import {
     ContractFile,
     LegalAskResponse,
     LegalMessage,
+    UploadContractResponse,
     LegalSource,
     SUMMARY_FIELDS,
 } from "../api/client";
@@ -47,6 +48,7 @@ import { loadContractToken, saveContractToken, clearContractToken } from "../api
 import { getItem, setItem } from "../api/storage";
 import BottomNav from "../components/BottomNav";
 import SlowNotice from "../components/SlowNotice";
+import { CHECK_T, fillCheck } from "../contractCheckStrings";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -91,7 +93,9 @@ type Message = {
     /** Language it was written in ("English"…); null/undefined = unknown. */
     lang?: string | null;
     /** App notices ("contract saved"…) are shown from botStrings in the current language. */
-    noticeKey?: "contractReady" | "contractDeleted" | "noAnswer";
+    noticeKey?: "contractReady" | "contractDeleted" | "noAnswer" | CheckNotice;
+    /** Names to put into a notice ({name}, {contractName}). */
+    noticeVars?: Record<string, string>;
 };
 
 /**
@@ -125,6 +129,16 @@ const requestedTranslations = new Set<string>();
 const translationCache: Record<string, string> = {};
 
 const approxBytes = (base64: string) => Math.floor((base64.length * 3) / 4);
+
+// Notices after a contract was added: what the check for the Community found.
+type CheckNotice = "checkOpen" | "checkNameSet" | "checkNotContract" | "checkNameMismatch" | "checkNoName";
+const CHECK_NOTICE: Record<CheckNotice, "open" | "nameSet" | "notContract" | "nameMismatch" | "noName"> = {
+    checkOpen: "open",
+    checkNameSet: "nameSet",
+    checkNotContract: "notContract",
+    checkNameMismatch: "nameMismatch",
+    checkNoName: "noName",
+};
 
 // ── The chat, kept outside the screen ────────────────────────────────
 // Each visit to the Assistant from the bottom bar opens a new copy of this screen.
@@ -256,8 +270,8 @@ export default function AssistantScreen({ navigation }: Props) {
         setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), delay);
     const addBotMessage = (text: string, isError = false) =>
         setMessages((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, role: "assistant", text, isError }]);
-    const addNotice = (noticeKey: Message["noticeKey"]) =>
-        setMessages((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, role: "assistant", text: "", noticeKey }]);
+    const addNotice = (noticeKey: Message["noticeKey"], noticeVars?: Record<string, string>) =>
+        setMessages((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, role: "assistant", text: "", noticeKey, noticeVars }]);
 
     // Load the saved contract and chat (signed in) or the guest's contract token.
     // The chat is loaded from the server once; coming back to the page shows it as it
@@ -371,7 +385,10 @@ export default function AssistantScreen({ navigation }: Props) {
 
     /** The text to show for a message in the current language. */
     const displayText = (m: Message) => {
-        if (m.noticeKey) return b[m.noticeKey];
+        if (m.noticeKey && m.noticeKey in CHECK_NOTICE) {
+            return fillCheck(CHECK_T[lang][CHECK_NOTICE[m.noticeKey as CheckNotice]], m.noticeVars ?? {});
+        }
+        if (m.noticeKey) return b[m.noticeKey as "contractReady" | "contractDeleted" | "noAnswer"];
         if (showOriginal.has(m.id)) return m.text;
         return translations[`${m.id}|${responseLang}`] ?? m.text;
     };
@@ -490,7 +507,7 @@ export default function AssistantScreen({ navigation }: Props) {
     }, []);
 
     // ── Upload contract ───────────────────────────────────────────────
-    const onUploaded = async (res: { contractToken: string | null; contract: ContractInfo }) => {
+    const onUploaded = async (res: UploadContractResponse) => {
         if (user) {
             setContract(res.contract);
         } else if (res.contractToken) {
@@ -500,6 +517,22 @@ export default function AssistantScreen({ navigation }: Props) {
         }
         setShowSummary(true);
         addNotice("contractReady");
+        // Signed in: what the check for the Community found (and the name, if it was set from the contract).
+        if (res.user) setUser(res.user);
+        const check = res.communityCheck;
+        if (check?.ok) {
+            addNotice("checkOpen");
+            if (check.nameFilled) addNotice("checkNameSet", { name: check.nameFilled });
+        } else if (check?.reason === "notCaregiverContract") {
+            addNotice("checkNotContract");
+        } else if (check?.reason === "nameMismatch") {
+            addNotice("checkNameMismatch", {
+                name: res.user?.displayName ?? "",
+                contractName: res.user?.communityAccess?.contractName ?? "",
+            });
+        } else if (check?.reason === "noName") {
+            addNotice("checkNoName");
+        }
         scrollToEnd();
     };
 
@@ -874,6 +907,8 @@ export default function AssistantScreen({ navigation }: Props) {
                             </View>
                             <Text style={s.uploadTitle}>{t.uploadTitle}</Text>
                             <Text style={s.uploadDesc}>{t.uploadDesc}</Text>
+                            {/* A checked contract opens the Community's people features */}
+                            {user && <Text style={[s.uploadDesc, s.uploadCommunity]}>{CHECK_T[lang].uploadOpensCommunity}</Text>}
                         </Pressable>
                     )}
 
@@ -1322,6 +1357,7 @@ const s = themedStyles({
     uploadIconEmoji: { fontSize: 24 },
     uploadTitle: { fontSize: 16, fontWeight: "700", color: Color.blackPearl, textAlign: "center" },
     uploadDesc: { fontSize: 13, color: Color.mako, textAlign: "center", lineHeight: 18 },
+    uploadCommunity: { color: Color.endeavour, fontWeight: "600", marginTop: 4 },
     uploadedBadge: {
         backgroundColor: "#e8f5e9",
         borderRadius: 8,

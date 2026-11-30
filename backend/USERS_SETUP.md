@@ -234,6 +234,31 @@ there. Screen texts like buttons are in `src/pageStrings.ts`.
 
 Run `db/schema.sql` again once to add `community_profiles` and `contact_requests`.
 
+**Only caregivers with a checked work contract meet others.** Joining the caregivers list,
+showing a name, seeing and contacting people, and "I want to go" need a contract added in the
+Assistant (`services/contractCheck.js`). **Run `db/schema.sql` again once** (it adds the
+`contract_*` columns to `users`). The maps and the place lists stay open to everyone.
+
+- When a signed-in user adds a contract, the AI checks – next to the summary, so it's not slower –
+  that it's a filled-in employment contract of a caregiver in Israel (employer and worker named,
+  work terms) and reads the worker's name. A shopping list, a blank template, a payslip or an
+  article doesn't pass.
+- The profile name must be that worker's name: the same, or another spelling or alphabet (the AI
+  compares "מריה" with "MARIA SANTOS"). With no name yet, the contract's first name becomes the
+  profile name. Changing the name later checks again: a different name closes the people features
+  (the user disappears from others' lists) until the name matches again.
+- The Community shows why it's closed and what to do ("Add my contract", "Change my name"); the
+  Assistant says what the check found right after the upload.
+- Kept: only the result and the worker's name, encrypted, on the user – also after the contract
+  itself is deleted (e.g. after 90 days without use), so nobody is locked out by that.
+- The demo account (123) always has access, for showing the app.
+
+**What it can't do:** prove that a contract is genuine. An AI reading a document can't tell a real
+signed contract from a convincing one someone typed up. It stops casual misuse – no contract, an
+unrelated file, someone else's name. Stronger options, if needed later: an admin approves each new
+member (a list of checked users to look at); the agency confirms the worker; or asking for a photo
+of the signed page and the visa (B1 caregiver visa) – each costs more work or privacy.
+
 **Places of the chosen area (Clinics, Taxis, ATMs & banks, Religious places):** under the map, a
 list of the real places in the city – or the neighborhood – chosen in "Where are you now?",
 nearest first, with Call, Map and Website buttons (`src/components/AreaPlaces.tsx`). They come
