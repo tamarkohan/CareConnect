@@ -59,8 +59,9 @@ function Screens() {
             <Stack.Screen name="Translator" component={TranslatorScreen} />
             <Stack.Screen name="Assistant" component={AssistantScreen} />
             <Stack.Screen name="Community" component={CommunityScreen} />
-            <Stack.Screen name="Tasks" component={TasksScreen} />
-            <Stack.Screen name="Journal" component={JournalScreen} />
+            {/* Personal: Tasks and Journal, switched like tabs (no slide between them) */}
+            <Stack.Screen name="Tasks" component={TasksScreen} options={{ animation: "none" }} />
+            <Stack.Screen name="Journal" component={JournalScreen} options={{ animation: "none" }} />
             <Stack.Screen name="Info" component={InfoScreen} />
             <Stack.Screen name="Remittance" component={RemittanceScreen} />
             <Stack.Screen name="Payslips" component={PayslipsScreen} />

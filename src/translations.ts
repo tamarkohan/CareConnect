@@ -154,6 +154,7 @@ export const T: Record<LangCode, {
     navCommunity: string;
     navTasks: string;
     navJournal: string;
+    navPersonal: string;      // Tasks + Journal together
 
     // ── Home ──
     goodMorning: string;      // the user's name is added after it (Home)
@@ -291,6 +292,7 @@ export const T: Record<LangCode, {
         navCommunity: "Community",
         navTasks: "Tasks",
         navJournal: "Journal",
+        navPersonal: "Personal",
         goodMorning: "Good morning",
         essentialTools: "Essential Tools",
         myAgency: "My Agency",
@@ -415,6 +417,7 @@ export const T: Record<LangCode, {
         navCommunity: "Komunidad",
         navTasks: "Gawain",
         navJournal: "Talaarawan",
+        navPersonal: "Personal",
         goodMorning: "Magandang umaga",
         essentialTools: "Mahahalagang Kagamitan",
         myAgency: "Aking Ahensya",
@@ -539,6 +542,7 @@ export const T: Record<LangCode, {
         navCommunity: "കമ്മ്യൂണിറ്റി",
         navTasks: "ടാസ്ക്കുകൾ",
         navJournal: "ജേർണൽ",
+        navPersonal: "വ്യക്തിപരം",
         goodMorning: "സുപ്രഭാതം",
         essentialTools: "അത്യാവശ്യ ഉപകരണങ്ങൾ",
         myAgency: "എന്റെ ഏജൻസി",
@@ -663,6 +667,7 @@ export const T: Record<LangCode, {
         navCommunity: "Сообщество",
         navTasks: "Задачи",
         navJournal: "Дневник",
+        navPersonal: "Личное",
         goodMorning: "Доброе утро",
         essentialTools: "Основные инструменты",
         myAgency: "Моё агентство",
@@ -786,6 +791,7 @@ export const T: Record<LangCode, {
         navCommunity: "समुदाय",
         navTasks: "काम",
         navJournal: "डायरी",
+        navPersonal: "निजी",
         goodMorning: "सुप्रभात",
         essentialTools: "ज़रूरी टूल",
         myAgency: "मेरी एजेंसी",
@@ -909,6 +915,7 @@ export const T: Record<LangCode, {
         navCommunity: "சமூகம்",
         navTasks: "பணிகள்",
         navJournal: "நாட்குறிப்பு",
+        navPersonal: "தனிப்பட்டவை",
         goodMorning: "காலை வணக்கம்",
         essentialTools: "முக்கிய கருவிகள்",
         myAgency: "என் ஏஜென்சி",

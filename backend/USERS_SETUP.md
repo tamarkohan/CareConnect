@@ -320,6 +320,12 @@ or "moshav" are ignored, since the list doesn't say which places are kibbutzim.
 
 ## Tasks and journal
 
+**One page, "Personal":** the bottom bar has five buttons – Translator, Assistant, Home (in the
+middle, bigger), Community and Personal (`src/components/BottomNav.tsx`, the same on every main
+page). Personal shows Tasks or Journal, chosen with the switch at the top
+(`src/components/PersonalTabs.tsx`); it opens the one used last. They are still two screens
+("Tasks", "Journal"), shown without a slide between them.
+
 Both pages save to the server, per account, encrypted (`services/tasks.js`,
 `services/journal.js`), so they're the same on every device and survive a reload.
 
