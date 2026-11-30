@@ -1040,11 +1040,14 @@ export type SupportNetwork = {
     typeKey: "networkTypeWhatsapp" | "networkTypeCommunity";
     emoji: string;
     bg: string;
+    /** The real link (WhatsApp group, page…); empty = shown as an example ("Demo"). */
+    url?: string;
 };
 
 export const SUPPORT_NETWORKS: SupportNetwork[] = [
-    { id: "1", name: "Haifa Filipino\nCaregivers", typeKey: "networkTypeWhatsapp", emoji: "💬", bg: "#e8f5e9" },
-    { id: "2", name: "St. Joseph\nParish Events", typeKey: "networkTypeCommunity", emoji: "⛪", bg: "#fff8e1" },
+    // Put the real link in url (e.g. "https://chat.whatsapp.com/…") and the card opens it.
+    { id: "1", name: "Haifa Filipino\nCaregivers", typeKey: "networkTypeWhatsapp", emoji: "💬", bg: "#e8f5e9", url: "" },
+    { id: "2", name: "St. Joseph\nParish Events", typeKey: "networkTypeCommunity", emoji: "⛪", bg: "#fff8e1", url: "" },
 ];
 
 export type Influencer = {
@@ -1052,6 +1055,8 @@ export type Influencer = {
     title: Record<LangCode, string>;
     author: string;
     platform: string;
+    /** The real link (YouTube, TikTok…); empty = shown as an example ("Demo"). */
+    url?: string;
 };
 
 export const INFLUENCERS: Influencer[] = [
@@ -1067,6 +1072,7 @@ export const INFLUENCERS: Influencer[] = [
         },
         author: "Shyni Babu",
         platform: "YouTube",
+        url: "",   // the video link, e.g. "https://www.youtube.com/watch?v=…"
     },
     {
         id: "2",
@@ -1080,6 +1086,7 @@ export const INFLUENCERS: Influencer[] = [
         },
         author: "Maria Santos",
         platform: "TikTok",
+        url: "",   // the video link, e.g. "https://www.tiktok.com/@…/video/…"
     },
 ];
 

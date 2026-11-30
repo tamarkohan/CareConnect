@@ -14,12 +14,17 @@
  * POST /api/community/places/interest    Body: { placeId, interested: boolean } → { success: true }   (needs the list)
  * GET  /api/community/places/people?placeId=  → { people: [...] }   (any city)
  * POST /api/community/request            also takes placeId with messageKey "visitTogether"
+ *
+ * GET  /api/community/area-places?category=clinics|taxis|atms|religious&city=&neighborhood=
+ *                                        → { area, places: [{ id, name, localName, kind, address, phone, website, … }] }
+ *                                          real places from OpenStreetMap (services/areaPlaces.js)
  */
 
 const express = require("express");
 const router = express.Router();
 const { requireAuth } = require("../services/users");
 const community = require("../services/community");
+const { listAreaPlaces, CATEGORIES: AREA_CATEGORIES } = require("../services/areaPlaces");
 
 router.use(requireAuth);
 
@@ -35,6 +40,23 @@ const handle = (fn) => async (req, res) => {
 };
 const validId = (id) => /^\d+$/.test(String(id || ""));
 const validUuid = (id) => /^[0-9a-f-]{36}$/i.test(String(id || ""));
+
+// Real places in the chosen area (OpenStreetMap), for the clinics / taxis / ATMs / religious lists.
+router.get("/area-places", handle(async (req, res) => {
+  const category = String(req.query.category || "");
+  const city = String(req.query.city || "").trim().slice(0, 80);
+  const neighborhood = String(req.query.neighborhood || "").trim().slice(0, 80);
+  if (!AREA_CATEGORIES[category] || !city) {
+    return res.status(400).json({ error: "category and city are required." });
+  }
+  try {
+    res.json(await listAreaPlaces(category, city, neighborhood));
+  } catch (err) {
+    if (err.expose) throw err;
+    console.error("[community/area-places] OpenStreetMap failed:", err.message);
+    res.status(502).json({ error: "Couldn't load the list of places.", code: "unavailable" });
+  }
+}));
 
 router.get("/me", handle(async (req, res) => {
   const [profile, requests] = await Promise.all([

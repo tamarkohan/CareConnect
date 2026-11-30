@@ -14,6 +14,7 @@ import CommunityMap, { mapsSearchUrl, mapsDirectionsUrl } from "../components/Co
 import CaregiversPanel from "../components/CaregiversPanel";
 import PlacePhoto from "../components/PlacePhoto";
 import PlaceInterest from "../components/PlaceInterest";
+import AreaPlaces from "../components/AreaPlaces";
 import { getPlaceSummary } from "../api/client";
 import { COMMUNITY_T } from "../communityStrings";
 import { showAlert } from "../api/platform";
@@ -85,6 +86,8 @@ export default function CommunityScreen({ navigation }: Props) {
         if (q) Linking.openURL(mapsSearchUrl(where ? `${q} near ${where}` : `${q}, Israel`));
     };
     const demo = () => showAlert(c.demo, c.demoNoLink);
+    // A card with its real link opens it; one without is still an example.
+    const openOrDemo = (url?: string) => (url ? Linking.openURL(url) : demo());
 
     // "I want to go" counts per place (one request for all places).
     const [places, setPlaces] = React.useState<{ counts: Record<string, number>; mine: string[] }>({ counts: {}, mine: [] });
@@ -179,6 +182,11 @@ export default function CommunityScreen({ navigation }: Props) {
                     </View>
                 )}
 
+                {/* Clinics, taxis, ATMs, religious places: the real places of the chosen area (OpenStreetMap) */}
+                {(activeFilter === "clinics" || activeFilter === "taxis" || activeFilter === "atms" || activeFilter === "religious") && (
+                    <AreaPlaces category={activeFilter} categoryLabel={categoryLabel(activeFilter)} location={location} />
+                )}
+
                 {/* Caregivers: join the list, contact requests (no chat, no location) */}
                 {activeFilter === "caregivers" && (
                     <View onLayout={(e) => { panelY.current = e.nativeEvent.layout.y; }}>
@@ -249,8 +257,13 @@ export default function CommunityScreen({ navigation }: Props) {
                         <Text style={s.sectionTitle}>{t.localNetworks}</Text>
                         <View style={s.networkRow}>
                             {SUPPORT_NETWORKS.map((n) => (
-                                <Pressable key={n.id} style={[s.networkCard, s.demoCard, { backgroundColor: tc(n.bg) }]} onPress={demo}>
-                                    <Text style={s.demoBadge}>{c.demo}</Text>
+                                <Pressable
+                                    key={n.id}
+                                    style={[s.networkCard, !n.url && s.demoCard, { backgroundColor: tc(n.bg) }]}
+                                    onPress={() => openOrDemo(n.url)}
+                                    accessibilityRole={n.url ? "link" : "button"}
+                                >
+                                    {!n.url && <Text style={s.demoBadge}>{c.demo}</Text>}
                                     <Text style={s.networkEmoji}>{n.emoji}</Text>
                                     <Text style={s.networkName}>{n.name}</Text>
                                     <Text style={s.networkType} numberOfLines={2}>{t[n.typeKey]}</Text>
@@ -264,8 +277,13 @@ export default function CommunityScreen({ navigation }: Props) {
                         <Text style={s.sectionTitle}>{t.learnInfluencers}</Text>
                         <View style={s.influencerRow}>
                             {INFLUENCERS.map((item) => (
-                                <Pressable key={item.id} style={[s.influencerCard, s.demoCard]} onPress={demo}>
-                                    <Text style={s.demoBadge}>{c.demo}</Text>
+                                <Pressable
+                                    key={item.id}
+                                    style={[s.influencerCard, !item.url && s.demoCard]}
+                                    onPress={() => openOrDemo(item.url)}
+                                    accessibilityRole={item.url ? "link" : "button"}
+                                >
+                                    {!item.url && <Text style={s.demoBadge}>{c.demo}</Text>}
                                     <View style={s.influencerThumb}>
                                         <View style={s.playCircle}>
                                             <Text style={s.playIcon}>▶</Text>

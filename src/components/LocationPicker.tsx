@@ -15,7 +15,8 @@ import { AREAS, searchPlaces } from "../data/placeSearch";
 import { getItem, setItem, removeItem } from "../api/storage";
 import { themedStyles } from "../theme";
 
-export type UserLocation = { city: string; neighborhood: string };
+/** wholeCity: "Whole city" was chosen (neighborhood stays ""; nothing chosen yet looks the same otherwise). */
+export type UserLocation = { city: string; neighborhood: string; wholeCity?: boolean };
 // Before, one location was shared by every account on the device; it's dropped.
 const OLD_KEY = "careconnect.location";
 /** "All of Israel – I'd rather not say": the map shows Israel; others see no city. */
@@ -84,8 +85,8 @@ export default function LocationPicker({ value, onChange }: { value: UserLocatio
                     neighborhoods.length ? (
                         <Pressable style={s.select} onPress={() => setPicking("neighborhood")} accessibilityRole="button">
                             <Text style={s.selectLabel}>{t.neighborhood}</Text>
-                            <Text style={[s.selectValue, !value.neighborhood && s.placeholder]} numberOfLines={1}>
-                                {value.neighborhood || t.chooseNeighborhood}
+                            <Text style={[s.selectValue, !value.neighborhood && !value.wholeCity && s.placeholder]} numberOfLines={1}>
+                                {value.neighborhood || (value.wholeCity ? t.whole : t.chooseNeighborhood)}
                             </Text>
                             <Text style={s.caret}>▾</Text>
                         </Pressable>
@@ -126,7 +127,10 @@ export default function LocationPicker({ value, onChange }: { value: UserLocatio
                 search={t.search}
                 cancel={t.cancel}
                 find={(q) => [t.whole, ...neighborhoods].filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((label) => ({ label }))}
-                onChoose={(n) => { onChange({ city: value!.city, neighborhood: n === t.whole ? "" : n }); setPicking(null); }}
+                onChoose={(n) => {
+                    onChange(n === t.whole ? { city: value!.city, neighborhood: "", wholeCity: true } : { city: value!.city, neighborhood: n });
+                    setPicking(null);
+                }}
                 onClose={() => setPicking(null)}
             />
         </View>
