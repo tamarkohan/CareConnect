@@ -234,6 +234,23 @@ there. Screen texts like buttons are in `src/pageStrings.ts`.
 
 Run `db/schema.sql` again once to add `community_profiles` and `contact_requests`.
 
+**Places of the chosen area (Clinics, Taxis, ATMs & banks, Religious places):** under the map, a
+list of the real places in the city – or the neighborhood – chosen in "Where are you now?",
+nearest first, with Call, Map and Website buttons (`src/components/AreaPlaces.tsx`). They come
+from OpenStreetMap, free and without a key (`services/areaPlaces.js`): Nominatim finds the area,
+Overpass lists its places; answers are kept a day on the server. Religious places are churches,
+mosques and Hindu, Buddhist and Sikh temples (not synagogues); the famous places with "I want to
+go" stay below them. OpenStreetMap is good for ATMs, banks, clinics and places of worship, less
+complete for taxi companies, and some names are only in Hebrew. Optional settings:
+`NOMINATIM_URL`, `OVERPASS_URL` (other OpenStreetMap servers).
+
+**Social networks:** the group and video cards open their real link once it's filled in –
+`url` in `SUPPORT_NETWORKS` and `INFLUENCERS` (`src/translations.ts`); a card without one is
+still marked "Demo".
+
+- "Whole city" stays shown in the neighborhood field once chosen. People already in "My
+  connections" (or waiting in Requests) aren't listed again below.
+
 - Joining the list is optional. Others see only a first name (letters only, no numbers or links)
   and the city / neighborhood the user chose. No location, photos or chat.
 - A contact request carries one of five fixed messages (`MESSAGE_KEYS` in

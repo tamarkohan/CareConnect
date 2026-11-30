@@ -532,3 +532,87 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
 
 export const fillC = (text: string, values: Record<string, string>) =>
     text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
+
+// ── Lists of real places in the chosen area (OpenStreetMap) ───────────
+export type PlaceKind = "hospital" | "clinic" | "doctors" | "taxi" | "atm" | "bank" | "church" | "mosque" | "hindu" | "buddhist" | "sikh" | "worship" | "other";
+type AreaStrings = {
+    listTitle: string;        // {what}, {area}
+    religiousTitle: string;   // {area}
+    loading: string;
+    none: string;
+    failed: string;
+    chooseCity: string;
+    call: string;
+    map: string;
+    website: string;
+    source: string;
+    kinds: Record<PlaceKind, string>;
+};
+export const AREA_T: Record<LangCode, AreaStrings> = {
+    en: {
+        listTitle: "{what} in {area}",
+        religiousTitle: "Churches, temples and mosques in {area}",
+        loading: "Finding places…",
+        none: "No places of this kind were found here on OpenStreetMap. Try the whole city, or the map above.",
+        failed: "Couldn't load the list. Please try again.",
+        chooseCity: "Choose your city (and neighborhood) above to see a list of places.",
+        call: "Call", map: "Map", website: "Website",
+        source: "Places: © OpenStreetMap contributors",
+        kinds: { hospital: "Hospital", clinic: "Clinic", doctors: "Doctor", taxi: "Taxi", atm: "ATM", bank: "Bank", church: "Church", mosque: "Mosque", hindu: "Hindu temple", buddhist: "Buddhist temple", sikh: "Sikh temple (gurdwara)", worship: "Place of worship", other: "Place" },
+    },
+    tl: {
+        listTitle: "{what} sa {area}",
+        religiousTitle: "Mga simbahan, templo at moske sa {area}",
+        loading: "Hinahanap ang mga lugar…",
+        none: "Walang nakitang ganitong lugar dito sa OpenStreetMap. Subukan ang buong lungsod, o ang mapa sa itaas.",
+        failed: "Hindi ma-load ang listahan. Pakisubukan ulit.",
+        chooseCity: "Piliin ang lungsod mo (at lugar) sa itaas para makita ang listahan ng mga lugar.",
+        call: "Tawagan", map: "Mapa", website: "Website",
+        source: "Mga lugar: © mga nag-ambag sa OpenStreetMap",
+        kinds: { hospital: "Ospital", clinic: "Klinika", doctors: "Doktor", taxi: "Taxi", atm: "ATM", bank: "Bangko", church: "Simbahan", mosque: "Moske", hindu: "Templong Hindu", buddhist: "Templong Buddhist", sikh: "Templong Sikh (gurdwara)", worship: "Bahay-dalanginan", other: "Lugar" },
+    },
+    ml: {
+        listTitle: "{area}-ലെ {what}",
+        religiousTitle: "{area}-ലെ പള്ളികൾ, ക്ഷേത്രങ്ങൾ, മസ്ജിദുകൾ",
+        loading: "സ്ഥലങ്ങൾ തിരയുന്നു…",
+        none: "ഈ തരത്തിലുള്ള സ്ഥലങ്ങൾ ഇവിടെ OpenStreetMap-ൽ കണ്ടെത്തിയില്ല. മുഴുവൻ നഗരമോ മുകളിലെ മാപ്പോ നോക്കുക.",
+        failed: "പട്ടിക ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+        chooseCity: "സ്ഥലങ്ങളുടെ പട്ടിക കാണാൻ മുകളിൽ നിങ്ങളുടെ നഗരം (പ്രദേശവും) തിരഞ്ഞെടുക്കുക.",
+        call: "വിളിക്കുക", map: "മാപ്പ്", website: "വെബ്സൈറ്റ്",
+        source: "സ്ഥലങ്ങൾ: © OpenStreetMap സംഭാവകർ",
+        kinds: { hospital: "ആശുപത്രി", clinic: "ക്ലിനിക്", doctors: "ഡോക്ടർ", taxi: "ടാക്സി", atm: "എടിഎം", bank: "ബാങ്ക്", church: "പള്ളി", mosque: "മസ്ജിദ്", hindu: "ഹിന്ദു ക്ഷേത്രം", buddhist: "ബുദ്ധ ക്ഷേത്രം", sikh: "സിഖ് ഗുരുദ്വാര", worship: "ആരാധനാലയം", other: "സ്ഥലം" },
+    },
+    ru: {
+        listTitle: "{what}: {area}",
+        religiousTitle: "Церкви, храмы и мечети: {area}",
+        loading: "Ищем места…",
+        none: "В OpenStreetMap здесь не нашлось мест такого типа. Попробуйте весь город или карту выше.",
+        failed: "Не удалось загрузить список. Попробуйте ещё раз.",
+        chooseCity: "Выберите город (и район) выше, чтобы увидеть список мест.",
+        call: "Позвонить", map: "Карта", website: "Сайт",
+        source: "Места: © участники OpenStreetMap",
+        kinds: { hospital: "Больница", clinic: "Клиника", doctors: "Врач", taxi: "Такси", atm: "Банкомат", bank: "Банк", church: "Церковь", mosque: "Мечеть", hindu: "Индуистский храм", buddhist: "Буддийский храм", sikh: "Сикхский храм (гурдвара)", worship: "Место поклонения", other: "Место" },
+    },
+    hi: {
+        listTitle: "{area} में {what}",
+        religiousTitle: "{area} में चर्च, मंदिर और मस्जिद",
+        loading: "जगहें खोज रहे हैं…",
+        none: "OpenStreetMap पर यहाँ इस तरह की कोई जगह नहीं मिली। पूरा शहर या ऊपर का नक्शा देखें।",
+        failed: "सूची लोड नहीं हो सकी। कृपया फिर से कोशिश करें।",
+        chooseCity: "जगहों की सूची देखने के लिए ऊपर अपना शहर (और इलाका) चुनें।",
+        call: "कॉल करें", map: "नक्शा", website: "वेबसाइट",
+        source: "जगहें: © OpenStreetMap योगदानकर्ता",
+        kinds: { hospital: "अस्पताल", clinic: "क्लिनिक", doctors: "डॉक्टर", taxi: "टैक्सी", atm: "एटीएम", bank: "बैंक", church: "चर्च", mosque: "मस्जिद", hindu: "हिंदू मंदिर", buddhist: "बौद्ध मंदिर", sikh: "गुरुद्वारा", worship: "पूजा स्थल", other: "जगह" },
+    },
+    ta: {
+        listTitle: "{area} இல் {what}",
+        religiousTitle: "{area} இல் தேவாலயங்கள், கோயில்கள், மசூதிகள்",
+        loading: "இடங்களைத் தேடுகிறோம்…",
+        none: "OpenStreetMap இல் இங்கு இந்த வகை இடங்கள் கிடைக்கவில்லை. முழு நகரத்தையோ மேலே உள்ள வரைபடத்தையோ பாருங்கள்.",
+        failed: "பட்டியலை ஏற்ற முடியவில்லை. மீண்டும் முயலுங்கள்.",
+        chooseCity: "இடங்களின் பட்டியலைப் பார்க்க மேலே உங்கள் நகரத்தை (பகுதியையும்) தேர்வு செய்யுங்கள்.",
+        call: "அழை", map: "வரைபடம்", website: "இணையதளம்",
+        source: "இடங்கள்: © OpenStreetMap பங்களிப்பாளர்கள்",
+        kinds: { hospital: "மருத்துவமனை", clinic: "கிளினிக்", doctors: "மருத்துவர்", taxi: "டாக்ஸி", atm: "ஏடிஎம்", bank: "வங்கி", church: "தேவாலயம்", mosque: "மசூதி", hindu: "இந்துக் கோயில்", buddhist: "பௌத்த கோயில்", sikh: "சீக்கிய குருத்வாரா", worship: "வழிபாட்டுத் தலம்", other: "இடம்" },
+    },
+};

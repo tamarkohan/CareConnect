@@ -348,6 +348,25 @@ export const getCommunityPeople = (city: string, neighborhood?: string) =>
     );
 export const sendContactRequest = (to: string, messageKey: string, placeId?: string) =>
     apiFetch<{ success: true }>("/api/community/request", { to, messageKey, placeId });
+/** A real place near the chosen area, from OpenStreetMap (backend/services/areaPlaces.js). */
+export type AreaPlace = {
+    id: string;
+    name: string;
+    localName: string | null;    // e.g. the Hebrew name, when the name shown is another
+    kind: import("../communityStrings").PlaceKind;
+    denomination: string | null;
+    address: string | null;
+    phone: string | null;
+    website: string | null;
+    openingHours: string | null;
+    lat: number;
+    lon: number;
+    distance: number | null;
+};
+export const getAreaPlaces = (category: "clinics" | "taxis" | "atms" | "religious", city: string, neighborhood: string) =>
+    apiFetch<{ area: string; places: AreaPlace[] }>(
+        `/api/community/area-places?category=${category}&city=${encodeURIComponent(city)}&neighborhood=${encodeURIComponent(neighborhood)}`
+    );
 export const getPlaceSummary = () =>
     apiFetch<{ counts: Record<string, number>; mine: string[] }>("/api/community/places");
 export const setPlaceInterest = (placeId: string, interested: boolean) =>

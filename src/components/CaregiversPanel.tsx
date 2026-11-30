@@ -166,6 +166,8 @@ export default function CaregiversPanel({ location, onProfileLocation, focus, on
 
     const incoming = requests.filter((r) => r.direction === "received" && r.status === "pending");
     const connections = requests.filter((r) => r.status === "accepted");
+    // The list shows only people not already above: not connections, not requests to answer.
+    const others = Array.isArray(people) ? people.filter((p) => p.status !== "accepted" && p.status !== "received") : people;
 
     return (
         <View style={s.wrap}>
@@ -231,15 +233,15 @@ export default function CaregiversPanel({ location, onProfileLocation, focus, on
                     </Text>
                     {!city ? (
                         <Text style={s.small}>{t.noCityNote}</Text>
-                    ) : people === null ? null : people === "failed" ? (
+                    ) : others === null ? null : others === "failed" ? (
                         <View style={s.actions}>
                             <Text style={[s.small, { flex: 1 }]}>{t.loadFailed}</Text>
                             <Btn label={t.retry} onPress={loadPeople} />
                         </View>
-                    ) : people.length === 0 ? (
+                    ) : others.length === 0 ? (
                         <Text style={s.body}>{t.noPeople}</Text>
                     ) : (
-                        people.map((p) => (
+                        others.map((p) => (
                             <View key={p.id} style={s.person}>
                                 <View style={s.avatar}><Text style={s.avatarText}>{nameIn(p, lang).charAt(0).toUpperCase()}</Text></View>
                                 <View style={{ flex: 1 }}>
