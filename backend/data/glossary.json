@@ -21,6 +21,8 @@
     { "category": "medical", "he": ["הפניה", "הפנייה"], "en": "referral (to a specialist or test)" },
     { "category": "medical", "he": ["טופס 17", "התחייבות"], "en": "Form 17 (health fund payment approval)" },
     { "category": "medical", "he": ["מד סוכר"], "en": "blood glucose meter" },
+    { "category": "medical", "he": ["לבדוק סוכר", "בדיקת סוכר", "סוכר בדם"], "en": "check blood sugar (glucose)", "note": "The diabetes check with a glucose meter; caregivers say \"sugar\"." },
+    { "category": "medical", "he": ["טבלה", "בטבלה", "לטבלה"], "en": "chart / log sheet", "note": "A table on paper where measurements or times are written down; not a piece of furniture (that is שולחן)." },
     { "category": "medical", "he": ["לחץ דם"], "en": "blood pressure" },
     { "category": "medical", "he": ["טיטול", "חיתול"], "en": "adult diaper" },
     { "category": "medical", "he": ["מנוף"], "en": "patient lift (hoist)", "note": "Caregiving equipment, not a construction crane." },
@@ -46,6 +48,8 @@
     { "category": "slang", "he": ["תכלס"], "en": "basically / in practice" },
     { "category": "slang", "he": ["בקטנה"], "en": "no big deal" },
     { "category": "slang", "he": ["חבל על הזמן"], "en": "amazing (lit. a waste of time)", "note": "Usually positive." },
-    { "category": "slang", "he": ["שבת"], "en": "Shabbat (Friday evening to Saturday evening)", "note": "Often the caregiver's weekly rest day." }
+    { "category": "slang", "he": ["שבת"], "en": "Shabbat (Friday evening to Saturday evening)", "note": "Often the caregiver's weekly rest day." },
+    { "category": "family", "he": ["סבתא"], "en": "grandma", "note": "A family word, not a name (סבא = grandpa)." },
+    { "category": "family", "he": ["סבא"], "en": "grandpa", "note": "A family word, not a name (סבתא = grandma)." }
   ]
 }
