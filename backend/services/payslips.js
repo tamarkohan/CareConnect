@@ -16,6 +16,7 @@ const MAX_KEPT = 60;            // five years of monthly payslips
 const LANG_NAMES_ALL = {
   en: "English", tl: "Tagalog (everyday Taglish caregivers use)", ml: "Malayalam (Malayalam script)",
   ru: "Russian", hi: "Hindi (Devanagari script)", ta: "Tamil (Tamil script)",
+  es: "Spanish (neutral, understood in Latin America and Spain)",
 };
 const LANGS = Object.keys(LANG_NAMES_ALL);
 const context = (userId) => `payslip:${userId}`;

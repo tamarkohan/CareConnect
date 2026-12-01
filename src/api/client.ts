@@ -203,7 +203,7 @@ export type ContractSummaryLang = Record<SummaryField, string | null> & { concer
 /** One summary per app language, so switching language never needs the AI again. */
 // English is always there; other languages may be missing in summaries made
 // before that language was added (show English then).
-export type ContractSummary = { en: ContractSummaryLang } & Partial<Record<"tl" | "ml" | "ru" | "hi" | "ta", ContractSummaryLang>>;
+export type ContractSummary = { en: ContractSummaryLang } & Partial<Record<"tl" | "ml" | "ru" | "hi" | "ta" | "es", ContractSummaryLang>>;
 
 export type ContractInfo = {
     fileName: string | null;
@@ -311,7 +311,7 @@ export type PayslipExplanation = {
     items: { original: string; meaning: string; amount: string }[];
     checks: string[];
 };
-export type Payslip = { en: PayslipExplanation } & Partial<Record<"tl" | "ml" | "ru" | "hi" | "ta", PayslipExplanation>> & {
+export type Payslip = { en: PayslipExplanation } & Partial<Record<"tl" | "ml" | "ru" | "hi" | "ta" | "es", PayslipExplanation>> & {
     id: string;
     fileName: string;
     period: string | null;       // "2026-08"

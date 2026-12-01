@@ -45,6 +45,7 @@ const LANGUAGES = [
     { code: "ru", label: "Russian", nativeLabel: "Русский" },
     { code: "hi", label: "Hindi", nativeLabel: "हिन्दी" },
     { code: "ta", label: "Tamil", nativeLabel: "தமிழ்" },
+    { code: "es", label: "Spanish", nativeLabel: "Español" },
 ];
 
 // ── Translations ─────────────────────────────────────────────────────
@@ -138,6 +139,21 @@ const T: Record<string, Record<string, string>> = {
         termsLink: "சேவை விதிமுறைகள்",
         and: " மற்றும் ",
         privLink: "தனியுரிமைக் கொள்கை",
+    },
+    es: {
+        appName: "CareConnect Israel",
+        tagline: "Tu compañía de apoyo en Israel.",
+        phone: "Teléfono",
+        email: "Correo",
+        phoneLabel: "Número de teléfono",
+        emailLabel: "Correo electrónico",
+        emailPh: "cuenta@ejemplo.com",
+        hint: "Te enviaremos un código seguro para confirmar que eres tú. No necesitas contraseña.",
+        cta: "Continuar →",
+        terms: "Al continuar, aceptas nuestros ",
+        termsLink: "Términos del servicio",
+        and: " y nuestra ",
+        privLink: "Política de privacidad",
     },
 };
 

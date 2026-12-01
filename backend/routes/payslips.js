@@ -63,7 +63,7 @@ router.post("/explain-line", async (req, res) => {
     if (!validId(id) || typeof line !== "string" || !line.trim() || line.length > 200) {
       return res.status(400).json({ error: "Missing payslip line." });
     }
-    const text = await payslips.explainLine(req.user.id, String(id), line, ["en", "tl", "ml", "ru", "hi", "ta"].includes(language) ? language : "en");
+    const text = await payslips.explainLine(req.user.id, String(id), line, ["en", "tl", "ml", "ru", "hi", "ta", "es"].includes(language) ? language : "en");
     if (text === null) return res.status(404).json({ error: "Payslip not found." });
     res.json({ text });
   } catch (err) {

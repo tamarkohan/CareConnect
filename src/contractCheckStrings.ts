@@ -123,6 +123,23 @@ export const CHECK_T: Record<LangCode, Strings> = {
         nameMismatch: "⚠ உங்கள் ஒப்பந்தத்தில் உள்ள பெயர் ({contractName}) உங்கள் பெயரிலிருந்து ({name}) வேறுபட்டது. சமூகத்தைத் திறக்க, சுயவிவரத்தில் பெயரை ஒப்பந்தத்தில் உள்ளதாக மாற்றவும்.",
         noName: "⚠ சமூகத்தைத் திறக்க, சுயவிவரத்தில் உங்கள் பெயரை (ஒப்பந்தத்தில் உள்ளதை) சேர்க்கவும்.",
     },
+    es: {
+        lock: {
+            noContract: "🔒 Conocer a otras cuidadoras es para quienes agregaron su contrato de trabajo. Agrega el tuyo en el Asistente: verificamos que sea un contrato real de cuidadora a tu nombre. Tu contrato se mantiene privado – nadie más lo ve.",
+            notCaregiverContract: "🔒 No se pudo confirmar que tu contrato sea un contrato de trabajo de cuidadora, así que todavía no puedes conocer a otras cuidadoras. Vuelve a agregar tu contrato en el Asistente – todas las páginas, que se lean bien.",
+            noName: "🔒 Agrega tu nombre – el que aparece en tu contrato – para conocer a otras cuidadoras.",
+            nameMismatch: "🔒 Tu nombre ({name}) no es el nombre de tu contrato ({contractName}). Cambia tu nombre por el que aparece en tu contrato para conocer a otras cuidadoras.",
+        },
+        addContract: "📄 Agregar mi contrato",
+        changeName: "✎ Cambiar mi nombre",
+        placeLock: "🔒 Agrega tu contrato de trabajo en el Asistente para planear visitas a lugares con otras cuidadoras.",
+        uploadOpensCommunity: "🤝 Al agregar tu contrato también se abre la Comunidad: conoce a otras cuidadoras cerca de ti.",
+        open: "🤝 Revisamos tu contrato – la Comunidad ya está abierta para ti: únete a la lista de cuidadoras y conoce a quienes están cerca de ti.",
+        nameSet: "Tu nombre quedó como {name}, según tu contrato. Puedes cambiarlo en Perfil – tiene que seguir siendo el nombre de tu contrato.",
+        notContract: "⚠ No pudimos confirmar que este sea un contrato de trabajo de cuidadora, así que la Comunidad sigue cerrada. Aun así, puedes hacer preguntas sobre él aquí.",
+        nameMismatch: "⚠ El nombre de tu contrato ({contractName}) es diferente de tu nombre ({name}). Cambia tu nombre en Perfil por el de tu contrato para abrir la Comunidad.",
+        noName: "⚠ Agrega tu nombre (el que aparece en tu contrato) en Perfil para abrir la Comunidad.",
+    },
 };
 
 export const fillCheck = (text: string, values: Record<string, string | null | undefined>) =>

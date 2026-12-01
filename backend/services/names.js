@@ -20,11 +20,13 @@ const LANGS = {
   ru: "Cyrillic (Russian spelling)",
   hi: "Devanagari (Hindi spelling)",
   ta: "Tamil script",
+  es: "Latin letters (Spanish spelling)",
 };
 // The alphabet of each app language.
 const SCRIPTS = {
   en: /\p{Script=Latin}/u, tl: /\p{Script=Latin}/u, ml: /\p{Script=Malayalam}/u,
   ru: /\p{Script=Cyrillic}/u, hi: /\p{Script=Devanagari}/u, ta: /\p{Script=Tamil}/u,
+  es: /\p{Script=Latin}/u,
 };
 // Letters (any alphabet), spaces, - and ' only: no numbers (so no phone
 // numbers in names), links or emojis. Max 30, e.g. a first and last name.
@@ -51,8 +53,12 @@ const sameAlphabet = (name) => {
   return Object.keys(LANGS).filter((l) => letters.every((ch) => SCRIPTS[l].test(ch)));
 };
 
-/** Saved spellings are missing, or change the name in its own alphabet (made before that rule). */
-const needsSpelling = (name, spellings) => !spellings || sameAlphabet(name).some((l) => spellings[l] !== name);
+/**
+ * Saved spellings are missing, lack an app language (made before it was added,
+ * e.g. Spanish), or change the name in its own alphabet (made before that rule).
+ */
+const needsSpelling = (name, spellings) =>
+  !spellings || Object.keys(LANGS).some((l) => !spellings[l]) || sameAlphabet(name).some((l) => spellings[l] !== name);
 
 async function spellInEveryAlphabet(name) {
   const fallback = Object.fromEntries(Object.keys(LANGS).map((l) => [l, name]));

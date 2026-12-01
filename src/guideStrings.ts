@@ -99,6 +99,19 @@ export const GUIDE_T: Record<LangCode, Strings> = {
         more: "மேலும் ▾",
         less: "குறைவாக ▴",
     },
+    es: {
+        title: "¡Te damos la bienvenida a CareConnect! 👋",
+        intro: "Cinco ayudantes pensados para ti – toca un botón en la parte de abajo de la pantalla cuando quieras:",
+        home: "Tus herramientas de todos los días: llamadas de emergencia con un solo toque, una palabra nueva en hebreo cada día, guías fáciles, tus recibos de sueldo explicados en tu idioma y un conversor de moneda para enviar dinero a casa.",
+        translator: "Escribe, habla o toma una foto de una carta o de una caja de medicamentos – en segundos lo tendrás en tu idioma, con la pronunciación en hebreo para que puedas decirlo en voz alta.",
+        assistant: "Haz cualquier pregunta sobre tus derechos en el trabajo en un chat hecho solo para ti. Sube tu propio contrato y recibe un resumen claro y recomendaciones, basados en fuentes israelíes confiables.",
+        community: "Conoce a otras cuidadoras de tu ciudad, organiza viajes en grupo a lugares santos y encuentra clínicas, taxis, bancos y lugares de oración cerca de ti.",
+        tasks: "Organiza tu día fácilmente: agrega tareas con hora, repítelas los días que elijas, márcalas al terminar y mira todo lo que has hecho.",
+        journal: "Tu rincón privado: desahógate de un día difícil en el Libro de cargas y guarda tus momentos felices en el Libro de gratitud – seguro y solo para ti.",
+        gotIt: "¡Empecemos!",
+        more: "Más ▾",
+        less: "Menos ▴",
+    },
 };
 
 // Deeper explanations: a few tips for each page, opened with "More" in the guide.
@@ -342,6 +355,46 @@ export const GUIDE_DETAILS: Record<LangCode, Record<GuidePage, string[]>> = {
             "உங்கள் மனநிலையைத் தேர்ந்தெடுத்து, எழுதி, சேமியுங்கள் – பின்னர் திருத்தலாம் அல்லது நீக்கலாம்.",
             "“எல்லாப் பதிவுகளும்” இரண்டு புத்தகங்களையும் ஒன்றாக, புதியது முதலில் காட்டும்.",
             "உங்கள் நாட்குறிப்பு தனிப்பட்டது, மறையாக்கம் செய்து சேமிக்கப்படுகிறது.",
+        ],
+    },
+    es: {
+        home: [
+            "Toca 101, 100 o 102 en la parte de abajo de Inicio para llamar de inmediato a una ambulancia, a la policía o a los bomberos.",
+            "Una palabra nueva en hebreo cada día, con su significado.",
+            "Mi agencia: el teléfono de tu agencia y los números de emergencia en un solo lugar.",
+            "Pagos: sube un recibo de sueldo (foto, PDF o Excel) y mira cada línea explicada en tu idioma.",
+            "Guías para tus primeras semanas, seguridad y refugios, migración, transporte y envío de dinero a casa – con el tipo de cambio de hoy.",
+        ],
+        translator: [
+            "Escribe, habla 🎤 o toma una foto 📷 de una carta, un letrero o una caja de medicamentos.",
+            "Junto al hebreo verás cómo se pronuncia, escrito en tu alfabeto.",
+            "Si una palabra puede significar dos cosas, la app también muestra el otro significado.",
+            "Tus traducciones recientes se guardan, así puedes volver a encontrarlas.",
+        ],
+        assistant: [
+            "Pregunta con tus propias palabras y en tu idioma – por ejemplo: “¿Cuántos días de vacaciones me corresponden?”.",
+            "Sube tu contrato (PDF, Word o fotos) para recibir un resumen y respuestas sobre tu propio contrato.",
+            "Las respuestas muestran las fuentes confiables de donde vienen.",
+            "Copia o comparte una respuesta, por ejemplo por WhatsApp.",
+            "Es información, no asesoría legal: para tu caso concreto, habla con Kav LaOved o con un abogado.",
+        ],
+        community: [
+            "Elige tu ciudad en “¿Dónde estás ahora?” para ver en el mapa lo que hay a tu alrededor.",
+            "Únete a la lista de cuidadoras para conocer a cuidadoras de tu ciudad – otras personas solo ven tu nombre y tu ciudad.",
+            "En “Buscar:”, escribe lo que buscas o elige una categoría: clínicas, taxis, cajeros automáticos y bancos, lugares religiosos o redes sociales.",
+            "Toca “Quiero ir” en un lugar santo para encontrar a otras personas que también quieren ir, e invítalas.",
+        ],
+        tasks: [
+            "Toca “+ Agregar tarea”, escribe lo que hay que hacer y elige una hora de la lista.",
+            "Usa Repetir para que una tarea se repita todos los días o los días que elijas.",
+            "Marca una tarea cuando esté hecha – la encontrarás en Tareas completadas.",
+            "Activa los recordatorios en Ajustes (menú ☰) para recibir una notificación a la hora de la tarea, en la app del teléfono.",
+        ],
+        journal: [
+            "Elige el Libro de cargas para sacar lo que te pesa, o el Libro de gratitud para los buenos momentos.",
+            "Elige cómo te sientes, escribe y guarda – después puedes editar o eliminar una entrada.",
+            "“Todas las entradas” muestra los dos libros juntos, las más recientes primero.",
+            "Tu diario es privado y se guarda cifrado.",
         ],
     },
 };

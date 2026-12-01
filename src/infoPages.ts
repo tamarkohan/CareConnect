@@ -2,8 +2,8 @@
 // Content of the information pages opened from the home screen, in every app
 // language. Each page is a list of sections; a section can have text, bullet
 // points, phone numbers (tap to call) and links. Edit freely: the screens
-// render whatever is here. Tagalog, Malayalam and Russian should be checked by
-// native speakers. Phone numbers and links were checked in October 2026.
+// render whatever is here. Tagalog, Malayalam, Russian and Spanish should be
+// checked by native speakers. Phone numbers and links were checked in October 2026.
 import { LangCode } from "./translations";
 import { more, moreList } from "./i18n/moreLanguages";
 import { MENU_T } from "./menuStrings";
@@ -22,11 +22,11 @@ export type InfoSection = {
 };
 export type InfoPage = { title: Txt; icon: string; intro?: Txt; sections: InfoSection[] };
 
-// Hindi and Tamil come from the dictionaries in src/i18n (looked up by the English text).
+// Hindi, Tamil and Spanish come from the dictionaries in src/i18n (looked up by the English text).
 const t = (en: string, tl: string, ml: string, ru: string): Txt => ({ en, tl, ml, ru, ...more(en) });
 const list = (en: string[], tl: string[], ml: string[], ru: string[]) => ({ en, tl, ml, ru, ...moreList(en) });
 // Texts that already exist in every language elsewhere (page titles, the legal disclaimer).
-const LANGS: LangCode[] = ["en", "tl", "ml", "ru", "hi", "ta"];
+const LANGS: LangCode[] = ["en", "tl", "ml", "ru", "hi", "ta", "es"];
 const fromMenu = (key: "privacy" | "terms" | "disclaimer"): Txt => Object.fromEntries(LANGS.map((l) => [l, MENU_T[l][key]])) as Txt;
 const fromBot = (key: "disclaimerTitle" | "disclaimerBody"): Txt => Object.fromEntries(LANGS.map((l) => [l, BOT_T[l][key]])) as Txt;
 

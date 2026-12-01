@@ -101,7 +101,7 @@ type TranslationEntry = {
 
 // The app's languages by name, for reading the examples aloud.
 const APP_LANG_NAME: Record<LangCode, string> = {
-    en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil",
+    en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil", es: "Spanish",
 };
 
 const SEED_TRANSLATIONS: TranslationEntry[] = [
@@ -117,6 +117,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Лакахат паамаим баём ахарей аохель",
             hi: "लकाखत पामइम बयोम अखरेई हाओखेल",
             ta: "லகாஹத் பஅமாயிம் பயோம் அஹரேய் ஹாஒஹெல்",
+            es: "Lakajat pa'amaim bayom ajarei ha'ojel",
         },
         translated: {
             en: "Take twice a day after meals.",
@@ -125,6 +126,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Принимайте два раза в день после еды.",
             hi: "खाने के बाद दिन में दो बार लें।",
             ta: "உணவுக்குப் பிறகு நாளுக்கு இரண்டு முறை எடுத்துக்கொள்ளவும்.",
+            es: "Tomar dos veces al día después de comer.",
         },
     },
     {
@@ -139,6 +141,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Ху хайом ктцат сахут",
             hi: "हू हयोम क्त्सत सखूत",
             ta: "ஹு ஹயோம் க்ட்ஸத் சஹூத்",
+            es: "Ju hayom ktsat sajut",
         },
         translated: {
             en: "He's a bit exhausted today.",
@@ -147,6 +150,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Он сегодня немного вымотан.",
             hi: "वह आज थोड़ा थका हुआ है।",
             ta: "அவர் இன்று கொஞ்சம் சோர்வாக இருக்கிறார்.",
+            es: "Hoy está un poco agotado.",
         },
         note: {
             en: "(Lit: he is wrung out)",
@@ -155,6 +159,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "(Букв.: он выжат)",
             hi: "(शब्दशः: वह निचोड़ा हुआ है)",
             ta: "(நேரடிப் பொருள்: அவர் பிழியப்பட்டவர்)",
+            es: "(Literalmente: está exprimido)",
         },
     },
     {
@@ -169,6 +174,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Тахана Мерказит",
             hi: "तखाना मर्कज़ीत",
             ta: "தஹானா மெர்காசித்",
+            es: "Tajana Merkazit",
         },
         translated: {
             en: "Central Station",
@@ -177,12 +183,13 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
             ru: "Центральная станция",
             hi: "केंद्रीय बस स्टेशन",
             ta: "மத்திய பேருந்து நிலையம்",
+            es: "Estación central",
         },
     },
 ];
 
 // ── Language options (must match what backend supports) ──────────────
-const TARGET_LANGS = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil"];
+const TARGET_LANGS = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil", "Spanish"];
 
 
 /** A translation from the server (or just made) → a card in the list. */

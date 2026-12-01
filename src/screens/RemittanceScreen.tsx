@@ -1,8 +1,9 @@
 // ── RemittanceScreen.tsx ─────────────────────────────────────────────
 // Currency converter (today's rates, from the backend) + information about
 // remittance apps. The first currencies depend on the app language: Tagalog
-// starts with Philippine pesos, Malayalam / Hindi / Tamil with Indian rupees; English and
-// Russian start with dollars and shekels. Every row can be changed.
+// starts with Philippine pesos, Malayalam / Hindi / Tamil with Indian rupees; English,
+// Russian and Spanish start with dollars and shekels: Russian and Spanish speakers come
+// from many countries, so the list has the currencies of all of them. Every row can be changed.
 import * as React from "react";
 import { View, Text, TextInput, Pressable, Modal, FlatList, StyleSheet, ActivityIndicator, Linking } from "react-native";
 import { useLang } from "../AppContext";
@@ -16,7 +17,7 @@ import { themedStyles } from "../theme";
 
 // "country" is shown and searched, so people find their currency by country.
 const CURRENCIES: { code: string; flag: string; name: string; country: string }[] = [
-    { code: "USD", flag: "🇺🇸", name: "US dollar", country: "United States" },
+    { code: "USD", flag: "🇺🇸", name: "US dollar", country: "United States, Ecuador, El Salvador, Puerto Rico" },
     { code: "ILS", flag: "🇮🇱", name: "Israeli shekel", country: "Israel" },
     { code: "PHP", flag: "🇵🇭", name: "Philippine peso", country: "Philippines" },
     { code: "INR", flag: "🇮🇳", name: "Indian rupee", country: "India" },
@@ -39,7 +40,24 @@ const CURRENCIES: { code: string; flag: string; name: string; country: string }[
     { code: "TMT", flag: "🇹🇲", name: "Turkmen manat", country: "Turkmenistan" },
     { code: "PKR", flag: "🇵🇰", name: "Pakistani rupee", country: "Pakistan" },
     { code: "AFN", flag: "🇦🇫", name: "Afghan afghani", country: "Afghanistan" },
-    { code: "EUR", flag: "🇪🇺", name: "Euro", country: "Estonia, Latvia, Lithuania, Europe" },
+    // Spanish-speaking countries (Ecuador, El Salvador and Puerto Rico use the US dollar; Spain the euro).
+    { code: "MXN", flag: "🇲🇽", name: "Mexican peso", country: "Mexico" },
+    { code: "COP", flag: "🇨🇴", name: "Colombian peso", country: "Colombia" },
+    { code: "ARS", flag: "🇦🇷", name: "Argentine peso", country: "Argentina" },
+    { code: "PEN", flag: "🇵🇪", name: "Peruvian sol", country: "Peru" },
+    { code: "VES", flag: "🇻🇪", name: "Venezuelan bolívar", country: "Venezuela" },
+    { code: "CLP", flag: "🇨🇱", name: "Chilean peso", country: "Chile" },
+    { code: "GTQ", flag: "🇬🇹", name: "Guatemalan quetzal", country: "Guatemala" },
+    { code: "CUP", flag: "🇨🇺", name: "Cuban peso", country: "Cuba" },
+    { code: "BOB", flag: "🇧🇴", name: "Bolivian boliviano", country: "Bolivia" },
+    { code: "DOP", flag: "🇩🇴", name: "Dominican peso", country: "Dominican Republic" },
+    { code: "HNL", flag: "🇭🇳", name: "Honduran lempira", country: "Honduras" },
+    { code: "PYG", flag: "🇵🇾", name: "Paraguayan guaraní", country: "Paraguay" },
+    { code: "NIO", flag: "🇳🇮", name: "Nicaraguan córdoba", country: "Nicaragua" },
+    { code: "CRC", flag: "🇨🇷", name: "Costa Rican colón", country: "Costa Rica" },
+    { code: "PAB", flag: "🇵🇦", name: "Panamanian balboa", country: "Panama" },
+    { code: "UYU", flag: "🇺🇾", name: "Uruguayan peso", country: "Uruguay" },
+    { code: "EUR", flag: "🇪🇺", name: "Euro", country: "Spain, Estonia, Latvia, Lithuania, Europe" },
 ];
 const byCode = Object.fromEntries(CURRENCIES.map((c) => [c.code, c]));
 
@@ -50,6 +68,7 @@ const DEFAULTS: Record<LangCode, string[]> = {
     ru: ["USD", "ILS"],
     hi: ["INR", "USD", "ILS"],
     ta: ["INR", "USD", "ILS"],
+    es: ["USD", "ILS"],
 };
 const MAX_ROWS = 5;
 
@@ -63,6 +82,14 @@ function format(n: number): string {
     return trimmed ? `${grouped}.${trimmed}` : grouped;
 }
 const parse = (text: string) => parseFloat(text.replace(/,/g, ""));
+/** For searching: lowercase, without accents ("México" → "mexico"). */
+const plain = (text: string) => {
+    try {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    } catch {
+        return text.toLowerCase(); // an engine without normalize (see translations.ts about Hermes)
+    }
+};
 
 export default function RemittanceScreen({ navigation }: any) {
     const { lang } = useLang();
@@ -202,9 +229,9 @@ function CurrencyPicker({ visible, title, searchPlaceholder, cancel, exclude, av
 }) {
     const [query, setQuery] = React.useState("");
     React.useEffect(() => { if (visible) setQuery(""); }, [visible]);
-    const q = query.trim().toLowerCase();
+    const q = plain(query.trim());
     const items = CURRENCIES.filter((cur) => !exclude.includes(cur.code) && available.includes(cur.code))
-        .filter((cur) => !q || [cur.code, cur.name, cur.country].some((v) => v.toLowerCase().includes(q)));
+        .filter((cur) => !q || [cur.code, cur.name, cur.country].some((v) => plain(v).includes(q)));
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

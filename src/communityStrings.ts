@@ -1,6 +1,6 @@
 // ── communityStrings.ts ──────────────────────────────────────────────
 // Texts of the community page (map, caregivers list, contact requests) in
-// every app language. Tagalog, Malayalam, Russian, Hindi and Tamil should be
+// every app language. Tagalog, Malayalam, Russian, Hindi, Tamil and Spanish should be
 // checked by native speakers. The fixed contact messages are in MESSAGES: people can
 // only send one of these, never their own text.
 import { LangCode } from "./translations";
@@ -473,6 +473,72 @@ export const COMMUNITY_T: Record<LangCode, Strings> = {
         loadFailed: "இந்தப் பட்டியலை ஏற்ற முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
         retry: "மீண்டும் முயற்சி",
     },
+    es: {
+        openMap: "Abrir en Google Maps",
+        searchOnMap: "Buscar en el mapa",
+        pickCityFirst: "Elige tu ciudad abajo para ver el mapa.",
+        mapCategory: { clinics: "clinic", taxis: "taxi station", atms: "ATM or bank", religious: "place of worship" },
+        findTitle: "Buscar:",
+        religious: "Lugares religiosos",
+        social: "Redes sociales",
+        joinTitle: "Conoce a cuidadoras de tu ciudad",
+        joinBody: "Únete a la lista para que otras cuidadoras puedan pedirte contacto – en tu ciudad y en los lugares que quieres visitar. Los demás solo ven tu nombre y la ciudad y el barrio que elegiste – nunca tu ubicación, tu teléfono ni tu foto.",
+        firstName: "Tu nombre",
+        join: "Unirse a la lista",
+        leave: "Salir de la lista",
+        leaveConfirm: "¿Salir de la lista de cuidadoras? Los demás ya no te verán, y se borrarán tus contactos y los números de teléfono que compartiste.",
+        youAppearAs: "Los demás te ven así: {name} · {place}",
+        noPeople: "Todavía no hay otras cuidadoras en la lista en esta ciudad.",
+        askToConnect: "Pedir contacto",
+        chooseMessage: "Elige un mensaje",
+        send: "Enviar",
+        cancel: "Cancelar",
+        statusSent: "Solicitud enviada",
+        statusAccepted: "En contacto",
+        statusDeclined: "No aceptada",
+        statusReceived: "Quiere contactarte",
+        requestsTitle: "Solicitudes para ti",
+        wantsToConnect: "{name} quiere contactarte:",
+        accept: "Aceptar",
+        decline: "Rechazar",
+        block: "Bloquear",
+        blockConfirm: "¿Bloquear a esta persona? Ya no podrán verse, y se borrarán los números de teléfono compartidos.",
+        contactsTitle: "Mis contactos",
+        closeAll: "Cerrar todo",
+        sharePhone: "Compartir mi número de teléfono",
+        sharePhoneHint: "Solo esta persona lo verá. Escribe solo dígitos, p. ej. 0501234567 (o + y el código del país).",
+        phonePlaceholder: "Tu número de teléfono",
+        shared: "Compartiste: {phone}",
+        theirPhone: "Número de {name}:",
+        waitingForPhone: "{name} todavía no ha compartido su número.",
+        call: "Llamar",
+        whatsapp: "WhatsApp",
+        demo: "Ejemplo",
+        demoNoLink: "Esto es un ejemplo – todavía no tiene el enlace real.",
+        directions: "Cómo llegar (autobús / tren)",
+        saved: "Guardado",
+        save: "Guardar",
+        privacy: "Por tu seguridad no hay chat ni fotos: solo mensajes fijos, y un número de teléfono solo si decides compartirlo después de aceptar.",
+        wantToGo: "🙋 Quiero ir",
+        youWantToGo: "✓ Quieres ir (toca para quitar)",
+        peopleWantToGo: "{n} cuidadoras quieren ir",
+        oneWantsToGo: "1 cuidadora quiere ir",
+        nobodyYet: "Nadie todavía – puedes empezar tú.",
+        showWho: "Ver quiénes",
+        hideWho: "Ocultar",
+        invite: "Invitar",
+        inviteConfirm: "¿Invitar a {name} a visitar {place} contigo?",
+        placeVisible: "Otras personas que quieren ir verán tu nombre (y tu ciudad, si elegiste una).",
+        joinForPlaces: "“Quiero ir” y las invitaciones son para las cuidadoras de la lista. Únete con tu nombre – tú decides si compartes tu ciudad:",
+        noCityJoin: "No elegiste ciudad: los demás solo verán tu nombre. Puedes elegir una ciudad en “¿Dónde estás ahora?” cuando quieras.",
+        noCityNote: "No elegiste ciudad, así que los demás solo ven tu nombre. Para conocer a cuidadoras cerca de ti, elige tu ciudad arriba.",
+        cityHidden: "ciudad oculta",
+        chooseCity: "Elegir ciudad",
+        openConnection: "Abrir contacto ›",
+        inviteSays: "Toca “{invite}” para enviarle:",
+        loadFailed: "No se pudo cargar esta lista. Revisa tu conexión a internet e inténtalo de nuevo.",
+        retry: "Intentar de nuevo",
+    },
 };
 
 /**
@@ -487,6 +553,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Привет! Я сиделка из вашего района. Давайте познакомимся?",
         hi: "नमस्ते! मैं आपके इलाके की केयरगिवर हूँ। क्या हम संपर्क में रहें?",
         ta: "வணக்கம்! நான் உங்கள் பகுதியில் உள்ள பராமரிப்பாளர். நாம் தொடர்பில் இருக்கலாமா?",
+        es: "¡Hola! Trabajo cuidando a una persona en tu zona. ¿Te gustaría estar en contacto?",
     },
     newInArea: {
         en: "I'm new in this area. Could you give me some tips?",
@@ -495,6 +562,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Я недавно в этом районе. Можете подсказать что-нибудь полезное?",
         hi: "मैं इस इलाके में नई हूँ। क्या आप मुझे कुछ सुझाव दे सकती हैं?",
         ta: "நான் இந்தப் பகுதிக்குப் புதியவர். சில குறிப்புகள் தர முடியுமா?",
+        es: "Acabo de llegar a esta zona. ¿Me podrías dar algunos consejos?",
     },
     dayOff: {
         en: "Would you like to meet on our day off?",
@@ -503,6 +571,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Хотите встретиться в выходной?",
         hi: "क्या आप हमारी छुट्टी के दिन मिलना चाहेंगी?",
         ta: "நம் விடுமுறை நாளில் சந்திக்கலாமா?",
+        es: "¿Quieres que nos veamos en nuestro día libre?",
     },
     sameLanguage: {
         en: "I'm looking for someone who speaks my language.",
@@ -511,6 +580,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Ищу человека, который говорит на моём языке.",
         hi: "मुझे कोई ऐसा चाहिए जो मेरी भाषा बोलता हो।",
         ta: "என் மொழி பேசும் ஒருவரைத் தேடுகிறேன்.",
+        es: "Busco a alguien que hable mi idioma.",
     },
     visitTogether: {
         en: "Would you like to visit {place} together?",
@@ -519,6 +589,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Хотите вместе посетить {place}?",
         hi: "क्या आप साथ में {place} चलना चाहेंगी?",
         ta: "நாம் சேர்ந்து {place} செல்லலாமா?",
+        es: "¿Te gustaría visitar {place} conmigo?",
     },
     advice: {
         en: "Can I ask you for advice about caregiving work?",
@@ -527,6 +598,7 @@ export const MESSAGES: Record<string, Record<LangCode, string>> = {
         ru: "Можно спросить у вас совета о работе сиделки?",
         hi: "क्या मैं आपसे देखभाल के काम के बारे में सलाह ले सकती हूँ?",
         ta: "பராமரிப்பு வேலை பற்றி உங்களிடம் ஆலோசனை கேட்கலாமா?",
+        es: "¿Puedo pedirte un consejo sobre el trabajo de cuidado de personas?",
     },
 };
 
@@ -628,5 +700,18 @@ export const AREA_T: Record<LangCode, AreaStrings> = {
         call: "அழை", map: "வரைபடம்", website: "இணையதளம்",
         source: "இடங்கள்: © OpenStreetMap பங்களிப்பாளர்கள்",
         kinds: { hospital: "மருத்துவமனை", clinic: "கிளினிக்", doctors: "மருத்துவர்", taxi: "டாக்ஸி", atm: "ஏடிஎம்", bank: "வங்கி", church: "தேவாலயம்", mosque: "மசூதி", hindu: "இந்துக் கோயில்", buddhist: "பௌத்த கோயில்", sikh: "சீக்கிய குருத்வாரா", worship: "வழிபாட்டுத் தலம்", other: "இடம்" },
+    },
+    es: {
+        listTitle: "{what} en {area}",
+        religiousTitle: "Iglesias, templos y mezquitas en {area}",
+        loading: "Buscando lugares…",
+        firstTime: "La primera búsqueda en una zona puede tardar hasta medio minuto – después es inmediata.",
+        stillSearching: "Seguimos buscando – los servidores de mapas gratuitos están ocupados en este momento. Gracias por esperar…",
+        none: "No se encontraron lugares de este tipo aquí en OpenStreetMap. Prueba con toda la ciudad o con el mapa de arriba.",
+        failed: "No se pudo cargar la lista. Inténtalo de nuevo.",
+        chooseCity: "Elige tu ciudad (y tu barrio) arriba para ver una lista de lugares.",
+        call: "Llamar", map: "Mapa", website: "Sitio web",
+        source: "Lugares: © colaboradores de OpenStreetMap",
+        kinds: { hospital: "Hospital", clinic: "Clínica", doctors: "Consultorio médico", taxi: "Taxi", atm: "Cajero automático", bank: "Banco", church: "Iglesia", mosque: "Mezquita", hindu: "Templo hindú", buddhist: "Templo budista", sikh: "Templo sij (gurdwara)", worship: "Lugar de culto", other: "Lugar" },
     },
 };
