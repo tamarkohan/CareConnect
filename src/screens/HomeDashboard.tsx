@@ -14,6 +14,7 @@ import { T } from "../translations";
 import { NAME_T, nameIn } from "../nameStrings";
 import BottomNav from "../components/BottomNav";
 import ListenButton from "../components/ListenButton";
+import { APP_SPEECH_LANG } from "../speech";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Colour & style tokens (from your GlobalStyles) ──────────────────
@@ -85,10 +86,17 @@ export default function HomeDashboard({ navigation }: any) {
                         <Text style={s.wordLabel} numberOfLines={2}>{t.wordOfDay}</Text>
                         <Text style={s.hebrewWord}>תודה</Text>
                         <Text style={s.phonetic}>Toda</Text>
-                        {/* The meaning, and 🔊 to hear it said in Hebrew (on one line, to keep the card small) */}
+                        {/* The meaning, and 🔊 to hear it said in Hebrew (on one line, to keep the card small).
+                            A phone without a Hebrew voice reads "Toda" in the app language's voice. */}
                         <View style={s.translationRow}>
                             <Text style={s.translation} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.thankYou}</Text>
-                            <ListenButton id="word-of-the-day" text="תודה" language="he-IL" style={s.speakerBtn} />
+                            <ListenButton
+                                id="word-of-the-day"
+                                text="תודה"
+                                language="he-IL"
+                                fallback={{ text: "Toda", language: APP_SPEECH_LANG[lang] }}
+                                style={s.speakerBtn}
+                            />
                         </View>
                     </View>
                 </View>
