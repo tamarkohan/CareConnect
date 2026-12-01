@@ -8,6 +8,7 @@
 import * as React from "react";
 import { Platform } from "react-native";
 import * as Speech from "expo-speech";
+import { Audio } from "expo-av";
 import { LangCode } from "./translations";
 import { showAlert } from "./api/platform";
 
@@ -67,6 +68,20 @@ export const APP_SPEECH_LANG: Record<LangCode, string> = {
 
 /** When the device can't read the text in its language: another text and language to read instead. */
 export type SpeechFallback = { text: string; language: string };
+
+// An iPhone mutes the app's sound while its side switch is on silent, unless the
+// app says it plays sound the person asked for (as a video does). Set once; the
+// microphone code only changes whether recording is allowed.
+let soundOnSilent = false;
+async function allowSoundOnSilent() {
+    if (Platform.OS !== "ios" || soundOnSilent) return;
+    try {
+        await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
+        soundOnSilent = true;
+    } catch {
+        // speak anyway
+    }
+}
 
 /** Does the device have a voice for this language? (Phones and the installed app.) */
 async function hasVoice(language: string): Promise<boolean> {
@@ -192,6 +207,7 @@ export async function speak(key: string, text: string, language: string, appLang
 
     Speech.stop();
     setSpeaking(null);
+    await allowSoundOnSilent();
     let say = text;
     let lang = language;
     if (!(await hasVoice(language))) {
