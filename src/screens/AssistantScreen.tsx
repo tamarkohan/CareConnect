@@ -248,6 +248,13 @@ export default function AssistantScreen({ navigation }: Props) {
 
     // ── Disclaimer (shown once, then a small line under the input) ────
     const [disclaimerVisible, setDisclaimerVisible] = React.useState(false);
+    // "Contract uploaded ✓ – the summary is at the top", after an upload.
+    const [uploadedPopup, setUploadedPopup] = React.useState(false);
+    const seeSummary = () => {
+        setUploadedPopup(false);
+        setShowSummary(true);
+        setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 50);
+    };
 
     // ── Voice recording state ─────────────────────────────────────────
     const [isRecording, setIsRecording] = React.useState(false);
@@ -518,6 +525,8 @@ export default function AssistantScreen({ navigation }: Props) {
         }
         setShowSummary(true);
         addNotice("contractReady");
+        // After the paste sheet has closed (on an iPhone a window can't open while another is closing).
+        setTimeout(() => setUploadedPopup(true), 600);
         // Signed in: what the check for the Community found (and the name, if it was set from the contract).
         if (res.user) setUser(res.user);
         const check = res.communityCheck;
@@ -537,9 +546,14 @@ export default function AssistantScreen({ navigation }: Props) {
         scrollToEnd();
     };
 
+    // Always in the app's language (the server's own messages are in English).
     const uploadErrorText = (err: any) => {
         if (err?.code === "tooLarge" || err?.status === 413) return b.errTooLarge;
-        return err?.status ? err.message : b.errUpload;
+        if (err?.code === "tooMany") return b.errTooManyPhotos;
+        if (err?.code === "notDocument") return b.errNotDocument;
+        if (err?.code === "unsupported" || err?.code === "mixed") return b.errFileType;
+        if (err?.code === "noText") return b.errNoText;
+        return b.errUpload;
     };
 
     const sendFiles = async (files: ContractFile[]) => {
@@ -553,6 +567,7 @@ export default function AssistantScreen({ navigation }: Props) {
             await onUploaded(await uploadContractFile(files, guestToken ?? undefined));
         } catch (err: any) {
             addBotMessage(`⚠ ${uploadErrorText(err)}`, true);
+            scrollToEnd(300); // to the message, also when the chat was scrolled up (e.g. to the summary)
         } finally {
             setIsUploading(false);
         }
@@ -1306,6 +1321,24 @@ export default function AssistantScreen({ navigation }: Props) {
                         </Pressable>
                     </View>
                 </View>
+            </Modal>
+
+            {/* ── After an upload: it worked, and where the summary is ── */}
+            <Modal visible={uploadedPopup} transparent animationType="fade" onRequestClose={() => setUploadedPopup(false)}>
+                {/* Tapping outside closes it */}
+                <Pressable style={s.centerOverlay} onPress={() => setUploadedPopup(false)}>
+                    <Pressable style={s.dialog} onPress={() => {}}>
+                        <Text style={s.dialogIcon}>📄</Text>
+                        <Text style={s.modalTitle}>{b.uploadDoneTitle}</Text>
+                        <Text style={s.dialogBody}>{b.uploadDoneBody}</Text>
+                        <Pressable style={s.dialogBtn} onPress={seeSummary} accessibilityRole="button">
+                            <Text style={s.uploadBtnText}>{b.uploadDoneSee}</Text>
+                        </Pressable>
+                        <Pressable onPress={() => setUploadedPopup(false)} hitSlop={8} accessibilityRole="button">
+                            <Text style={s.linkText}>{b.uploadDoneOk}</Text>
+                        </Pressable>
+                    </Pressable>
+                </Pressable>
             </Modal>
 
             {/* ── Disclaimer (first visit, or after its text changed) ── */}
