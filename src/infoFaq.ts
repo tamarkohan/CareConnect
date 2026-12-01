@@ -1,7 +1,7 @@
 // ── infoFaq.ts ───────────────────────────────────────────────────────
 // "Popular questions" shown at the bottom of each home-screen page, in every
-// app language. Add, remove or edit questions freely. Tagalog, Malayalam and
-// Russian should be checked by native speakers; facts should be re-checked
+// app language. Add, remove or edit questions freely. Tagalog, Malayalam, Russian
+// and Spanish should be checked by native speakers; facts should be re-checked
 // from time to time (apps and rules change).
 import { LangCode } from "./translations";
 import { more } from "./i18n/moreLanguages";
@@ -9,7 +9,7 @@ import type { InfoPageId } from "./infoPages";
 
 type Txt = Record<LangCode, string>;
 export type Faq = { q: Txt; a: Txt };
-// [English, Tagalog, Malayalam, Russian]; Hindi and Tamil come from src/i18n.
+// [English, Tagalog, Malayalam, Russian]; Hindi, Tamil and Spanish come from src/i18n.
 const qa = (q: [string, string, string, string], a: [string, string, string, string]): Faq => ({
     q: { en: q[0], tl: q[1], ml: q[2], ru: q[3], ...more(q[0]) },
     a: { en: a[0], tl: a[1], ml: a[2], ru: a[3], ...more(a[0]) },
