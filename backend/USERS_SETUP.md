@@ -314,6 +314,33 @@ Caregivers upload whatever they get for their salary: a payslip (PDF, Word, phot
 `kind` (payslip / hoursSheet / other) and is explained in every app language. The API and
 tables keep the old name `payslips`.
 
+## How fast the AI answers
+
+Every answer's time is in the server log (DigitalOcean → the app → **Runtime Logs**):
+`[gemini] gemini-3.5-flash answered in 3.2 s`, and for the translator
+`[translate] audio → Spanish in 6.1 s (gemini-3.5-flash)`. A model that is too slow shows
+as `[gemini] … took more than 20 s – asking the next model`.
+
+Why it can be slow: the free Gemini tier is shared, and when Google is busy a model answers
+slowly or not at all; the model "thinks" before answering; voice and photos are more work
+than text; a translation with letters the reader can't read is asked for twice.
+
+A model that is too slow is given up and the next one (`GEMINI_FALLBACK_MODELS`) is asked,
+so a translation doesn't wait minutes. To make it faster still, set these environment
+variables (DigitalOcean → Settings → App-Level Environment Variables, scope Run time):
+
+| Variable | Default | For speed | What you give up |
+|---|---|---|---|
+| `TRANSLATE_THINKING_LEVEL` | low | `minimal` | translations a little less careful, e.g. with double meanings and slang |
+| `GEMINI_MODEL` | gemini-3.5-flash | `gemini-3.5-flash-lite` | every bot uses a lighter model: faster, somewhat weaker answers |
+| `TRANSLATE_TIMEOUT_MS` | 20000 | lower, e.g. 12000 | the backup (lighter) model answers more often |
+| `TRANSLATE_MEDIA_TIMEOUT_MS` | 30000 | lower | the same, for voice and photos |
+| `GEMINI_TIMEOUT_MS` | 90000 | – | the other bots (assistant, contract summary – these need longer) |
+
+`GEMINI_THINKING_LEVEL=minimal` would speed up all the bots, but the legal assistant's
+answers get weaker – not recommended. A paid Gemini key (billing on in Google AI Studio)
+doesn't wait behind the free quota; it costs per use (little for a demo).
+
 ## Languages: English, Tagalog, Malayalam, Russian, Hindi, Tamil, Spanish
 
 Gemini already reads and writes Hindi, Tamil and Spanish – no training is needed. What makes a

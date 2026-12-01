@@ -13,12 +13,16 @@
  *   GEMINI_FALLBACK_MODELS  comma-separated backups (default below)
  *   GEMINI_THINKING_LEVEL   how much the model "thinks" before answering:
  *                           minimal | low (default) | medium | high | off
+ *   GEMINI_TIMEOUT_MS       how long to wait for one model before trying the next
+ *                           (default 90000; a call can ask for less, e.g. the translator)
  *
  * Speed: by default the newer models think at length before every answer, which
  * makes a translation or a legal answer take many seconds. Translating, and
  * answering from the sources we give, needs little of that, so we ask for "low".
  * A model that doesn't accept the setting (400) is asked again without it, and
  * remembered. Each answer's time is logged ("[gemini] … answered in 2.3 s").
+ * A model that is very slow (busy at Google) is given up after the timeout and the
+ * next one is asked, instead of waiting a minute or more.
  */
 
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -49,6 +53,10 @@ const THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || "low").trim().toLow
 /** Models that refused the thinking setting: asked without it from then on. */
 const noThinkingSetting = new Set();
 const refusedThinking = (err) => err?.status === 400 && /thinking/i.test(String(err?.message || ""));
+
+const DEFAULT_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 90_000;
+/** The wait for a model was given up (requestOptions.timeout). */
+const isTimeout = (err) => !err?.status && (err?.name === "AbortError" || /aborted|timed? ?out/i.test(String(err?.message || "")));
 
 const RETRIES_PER_MODEL = 2;        // attempts per model for temporary errors
 const RETRY_DELAYS_MS = [800, 2000];
@@ -91,24 +99,28 @@ function isModelUnavailable(err) {
  * @param {string|Array} opts.contents  Prompt string, or array of parts
  *                                 (strings / { inlineData }).
  * @param {boolean} [opts.json]   Ask Gemini to answer with JSON only.
+ * @param {number}  [opts.timeoutMs]      Give up on a model after this long and ask the next one.
+ * @param {string}  [opts.thinkingLevel]  This call's thinking level (default GEMINI_THINKING_LEVEL).
  * @returns {Promise<{ text: string, model: string }>}
  */
-async function generate({ system, contents, json = false }) {
+async function generate({ system, contents, json = false, timeoutMs, thinkingLevel }) {
   let lastErr;
+  const level = String(thinkingLevel || THINKING_LEVEL).trim().toLowerCase();
+  const timeout = timeoutMs || DEFAULT_TIMEOUT_MS;
 
   for (const modelName of MODELS) {
     if ((exhaustedUntil.get(modelName) || 0) > Date.now()) continue;
     for (let attempt = 0; attempt < RETRIES_PER_MODEL; attempt++) {
-      const thinking = THINKING_LEVEL !== "off" && !noThinkingSetting.has(modelName);
+      const thinking = level !== "off" && !noThinkingSetting.has(modelName);
       const generationConfig = {
         ...(json ? { responseMimeType: "application/json" } : {}),
-        ...(thinking ? { thinkingConfig: { thinkingLevel: THINKING_LEVEL } } : {}),
+        ...(thinking ? { thinkingConfig: { thinkingLevel: level } } : {}),
       };
       const model = genAI.getGenerativeModel({
         model: modelName,
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         ...(Object.keys(generationConfig).length ? { generationConfig } : {}),
-      });
+      }, { timeout });
       const started = Date.now();
       try {
         const result = await model.generateContent(contents);
@@ -121,9 +133,14 @@ async function generate({ system, contents, json = false }) {
         if (thinking && refusedThinking(err)) {
           // This model doesn't take the thinking setting: ask again without it.
           noThinkingSetting.add(modelName);
-          console.warn(`[gemini] ${modelName} doesn't accept thinkingLevel "${THINKING_LEVEL}" – asking without it`);
+          console.warn(`[gemini] ${modelName} doesn't accept thinkingLevel "${level}" – asking without it`);
           attempt--;
           continue;
+        }
+        if (isTimeout(err)) {
+          // Busy at Google: the next model answers sooner than waiting longer for this one.
+          console.warn(`[gemini] ${modelName} took more than ${Math.round(timeout / 1000)} s – asking the next model`);
+          break;
         }
         const quotaDelay = dailyQuotaDelay(err);
         if (quotaDelay) {

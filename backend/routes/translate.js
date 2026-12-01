@@ -44,6 +44,14 @@ const { optionalAuth, requireAuth } = require("../services/users");
 router.use(optionalAuth);
 
 const LANGUAGES = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil", "Spanish"];
+
+// Speed (backend/USERS_SETUP.md, "How fast the AI answers"):
+// - a model that takes longer than this is given up and the next one asked;
+// - TRANSLATE_THINKING_LEVEL=minimal makes translations faster, a little less careful
+//   (e.g. with double meanings); unset, the translator thinks like the other bots ("low").
+const TEXT_TIMEOUT_MS = Number(process.env.TRANSLATE_TIMEOUT_MS) || 20_000;
+const MEDIA_TIMEOUT_MS = Number(process.env.TRANSLATE_MEDIA_TIMEOUT_MS) || 30_000; // voice and photos
+const THINKING = process.env.TRANSLATE_THINKING_LEVEL || undefined;
 const MAX_TEXT_CHARS = 5_000;
 
 // ── System prompt ─────────────────────────────────────────────────────────────
@@ -236,15 +244,20 @@ Then translate that extracted text.\n${instructions}`,
     // If there's still no usable answer, ask once more rather than showing raw text.
     let parsed = null;
     let usedModel = null;
+    const started = Date.now();
+    const timeoutMs = inputType === "text" ? TEXT_TIMEOUT_MS : MEDIA_TIMEOUT_MS;
     for (let attempt = 0; attempt < 2 && !parsed?.translatedText; attempt++) {
-      const { text: raw, model } = await generate({ system: TRANSLATOR_SYSTEM_PROMPT, contents, json: true });
+      const { text: raw, model } = await generate({ system: TRANSLATOR_SYSTEM_PROMPT, contents, json: true, timeoutMs, thinkingLevel: THINKING });
       usedModel = model;
       parsed = parseJsonReply(raw);
       if (!parsed?.translatedText) console.warn(`[translate] unreadable reply (attempt ${attempt + 1}): ${raw.slice(0, 120)}`);
     }
     if (!parsed?.translatedText) throw new Error("Unreadable reply from Gemini");
-    await fixStrayLetters(parsed, { targetLanguage, context, reader, text });
+    const fixed = await fixStrayLetters(parsed, { targetLanguage, context, reader, text });
     const result = normaliseResult(parsed, { text, context });
+    // How long it took (to see what is slow: the model, a second try, voice / photos).
+    console.log(`[translate] ${inputType} → ${targetLanguage} in ${((Date.now() - started) / 1000).toFixed(1)} s ` +
+      `(${usedModel}${fixed ? ", asked twice for stray letters" : ""})`);
 
     if (req.user && save !== false) {
       const saved = await translations.addTranslation(req.user.id, { inputType, targetLanguage, ...result });
@@ -303,11 +316,11 @@ function strayFields(r, { targetLanguage, reader }) {
   return fields;
 }
 
-/** Asks once more for the fields with stray letters, and keeps the new ones only if they are clean. */
+/** Asks once more for the fields with stray letters, and keeps the new ones only if they are clean. @returns true if it asked */
 async function fixStrayLetters(parsed, { targetLanguage, context, reader: readerLanguage, text }) {
   const reader = LANGUAGES.includes(readerLanguage) && readerLanguage !== "Hebrew" ? readerLanguage : "English";
   const fields = strayFields(parsed, { targetLanguage, reader });
-  if (!fields.length) return;
+  if (!fields.length) return false;
   const original = String(text || parsed.sourceText || "");
   const script = READER_SCRIPTS[reader] || "Latin letters";
   const asks = {
@@ -329,6 +342,8 @@ async function fixStrayLetters(parsed, { targetLanguage, context, reader: reader
         `Answer ONLY with JSON: {"translatedText":"…","phonetic":"…"}`,
       ].join("\n\n"),
       json: true,
+      timeoutMs: TEXT_TIMEOUT_MS,
+      thinkingLevel: THINKING,
     });
     fix = parseJsonReply(raw);
   } catch (err) {
@@ -341,6 +356,7 @@ async function fixStrayLetters(parsed, { targetLanguage, context, reader: reader
     else if (field === "phonetic") parsed.phonetic = ""; // better none than one the reader can't read
     // A translation that is still mixed is kept: better than none.
   }
+  return true;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

@@ -13,20 +13,23 @@ const Color = themedColors({ muted: "#414752" });
 const FIRST_AFTER_MS = 6000;
 const SECOND_AFTER_MS = 20000;
 
-export default function SlowNotice({ active, style }: { active: boolean; style?: StyleProp<TextStyle> }) {
+/** since: when the wait began (e.g. before the user left the page and came back); default now. */
+export default function SlowNotice({ active, since, style }: { active: boolean; since?: number; style?: StyleProp<TextStyle> }) {
     const { lang } = useLang();
     const b = BOT_T[lang];
     const [stage, setStage] = React.useState(0);
     React.useEffect(() => {
-        setStage(0);
-        if (!active) return;
-        const first = setTimeout(() => setStage(1), FIRST_AFTER_MS);
-        const second = setTimeout(() => setStage(2), SECOND_AFTER_MS);
-        return () => {
-            clearTimeout(first);
-            clearTimeout(second);
-        };
-    }, [active]);
+        if (!active) {
+            setStage(0);
+            return;
+        }
+        const waited = since ? Date.now() - since : 0;
+        setStage(waited >= SECOND_AFTER_MS ? 2 : waited >= FIRST_AFTER_MS ? 1 : 0);
+        const timers: ReturnType<typeof setTimeout>[] = [];
+        if (waited < FIRST_AFTER_MS) timers.push(setTimeout(() => setStage(1), FIRST_AFTER_MS - waited));
+        if (waited < SECOND_AFTER_MS) timers.push(setTimeout(() => setStage(2), SECOND_AFTER_MS - waited));
+        return () => timers.forEach(clearTimeout);
+    }, [active, since]);
     if (!active || !stage) return null;
     return (
         <Text style={[s.text, style]} accessibilityLiveRegion="polite" aria-live="polite">
