@@ -393,8 +393,9 @@ export default function LoginScreen({ navigation }: Props) {
                         {/* Input row */}
                         <View style={s.inputRow}>
                             {tab === "phone" ? (
-                                // Country codes to choose from (+972, +63, +91…); any other can be typed.
+                                // The code comes by SMS, which only reaches Israeli numbers: no country list.
                                 <PhoneInput
+                                    israeli
                                     style={s.input}
                                     lang={lang as LangCode}
                                     placeholderTextColor={Color.silver}
