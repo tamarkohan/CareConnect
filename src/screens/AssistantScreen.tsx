@@ -120,6 +120,7 @@ const LANG_NAMES: Record<string, string> = {
     ru: "Russian",
     hi: "Hindi",
     ta: "Tamil",
+    es: "Spanish",
 };
 
 // Chat messages already sent for translation, `${id}|${language}`. Kept outside
@@ -842,7 +843,7 @@ export default function AssistantScreen({ navigation }: Props) {
         if (src) Linking.openURL(src.url);
     };
 
-    const summary = contract?.summary?.[lang] ?? contract?.summary?.en ?? null;   // older summaries have no Hindi / Tamil
+    const summary = contract?.summary?.[lang] ?? contract?.summary?.en ?? null;   // older summaries have no Hindi / Tamil / Spanish
     const summaryRows = summary ? SUMMARY_FIELDS.filter((f) => summary[f]) : [];
 
     return (

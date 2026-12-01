@@ -12,7 +12,7 @@
  *     audioBase64?:  string   – base64-encoded audio; Gemini transcribes
  *                               then translates the spoken content
  *     audioMimeType?: string  – MIME type of the audio (e.g. "audio/m4a")
- *     targetLanguage: string  – "Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil"
+ *     targetLanguage: string  – "Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil", "Spanish"
  *     context?:      string   – optional hint: "medical", "transit", "slang"; by
  *                               default the model decides (and returns `category`)
  *     readerLanguage?: string – the app language of the user (e.g. "Tagalog"),
@@ -43,12 +43,12 @@ const { optionalAuth, requireAuth } = require("../services/users");
 
 router.use(optionalAuth);
 
-const LANGUAGES = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil"];
+const LANGUAGES = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hindi", "Tamil", "Spanish"];
 const MAX_TEXT_CHARS = 5_000;
 
 // ── System prompt ─────────────────────────────────────────────────────────────
 const TRANSLATOR_SYSTEM_PROMPT = `You are a professional translator for foreign live-in caregivers in Israel,
-with deep expertise in Hebrew, English, Tagalog, Malayalam, Russian, Hindi and Tamil.
+with deep expertise in Hebrew, English, Tagalog, Malayalam, Russian, Hindi, Tamil and Spanish.
 The users care for elderly people. They read Israeli medical letters, pill boxes, messages from the family,
 bus signs and official letters, and they need to be understood by Israelis.
 
@@ -89,7 +89,7 @@ or unrelated words. A literal, word-by-word meaning of the same words is NOT ano
 "synagogue", not also "house of gathering").
 
 Scripts: Malayalam in Malayalam script, Russian in Cyrillic, Hindi in Devanagari, Tamil in Tamil script,
-Hebrew in Hebrew letters, Tagalog and English in Latin letters. A translation into another language never contains
+Hebrew in Hebrew letters, Tagalog, English and Spanish in Latin letters. A translation into another language never contains
 Hebrew letters: translate every Hebrew word, or write it as it sounds in that language's alphabet.
 
 Respond ONLY with valid JSON in this exact shape (no extra text, no markdown fences):
@@ -114,9 +114,13 @@ const CONTEXT_HINTS = {
   slang: "The user says this is spoken language / slang.",
 };
 
-const READER_LANGS = { en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil" };
+const READER_LANGS = { en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil", es: "Spanish" };
 // The alphabet "phonetic" (how to read the Hebrew aloud) is written in, per reader language.
-const READER_SCRIPTS = { Malayalam: "Malayalam script", Russian: "Cyrillic", Hindi: "Devanagari", Tamil: "Tamil script" };
+const READER_SCRIPTS = {
+  Malayalam: "Malayalam script", Russian: "Cyrillic", Hindi: "Devanagari", Tamil: "Tamil script",
+  // Latin letters as a Spanish speaker reads them: ח / כ as j ("ajarei ha'ojel").
+  Spanish: "Latin letters spelled the Spanish way (j for ח and כ, as in \"ajarei ha'ojel\")",
+};
 
 /**
  * Short inputs are where double meanings happen, and the general rule in the

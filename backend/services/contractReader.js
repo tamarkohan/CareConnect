@@ -183,6 +183,7 @@ const SUMMARY_FIELDS = [
 const SUMMARY_LANGS = {
   en: "English", tl: "Tagalog", ml: "Malayalam (Malayalam script)", ru: "Russian",
   hi: "Hindi (Devanagari script)", ta: "Tamil (Tamil script)",
+  es: "Spanish (neutral, understood in Latin America and Spain)",
 };
 
 const SUMMARY_PROMPT = `You summarise employment contracts of foreign caregivers in Israel.

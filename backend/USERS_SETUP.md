@@ -314,9 +314,9 @@ Caregivers upload whatever they get for their salary: a payslip (PDF, Word, phot
 `kind` (payslip / hoursSheet / other) and is explained in every app language. The API and
 tables keep the old name `payslips`.
 
-## Languages: English, Tagalog, Malayalam, Russian, Hindi, Tamil
+## Languages: English, Tagalog, Malayalam, Russian, Hindi, Tamil, Spanish
 
-Gemini already reads and writes Hindi and Tamil – no training is needed. What makes a
+Gemini already reads and writes Hindi, Tamil and Spanish – no training is needed. What makes a
 language "full" in CareConnect:
 
 1. **App texts** – `src/translations.ts`, `src/botStrings.ts`, `src/pageStrings.ts`,
@@ -331,6 +331,12 @@ language "full" in CareConnect:
    the legal assistant then follow them. See [LANGUAGE_TEST.md](LANGUAGE_TEST.md).
 
 Summaries and payment explanations made before a language was added show in English.
+
+**Spanish** (`es`) has no caregivers' language test: the app's author speaks it. Spanish
+speakers come from many countries, so – like Russian – the currency converter starts with
+dollars and shekels and lists the currencies of the Spanish-speaking countries, and the
+remittance texts are general (not about one country). Names are spelled in Latin letters;
+names typed in another alphabet get a Spanish spelling the next time the user signs in.
 
 ## "I want to go" (community places)
 

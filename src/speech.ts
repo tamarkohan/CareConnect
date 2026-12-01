@@ -17,6 +17,7 @@ export const SPEECH_LANG: Record<string, string> = {
     Russian: "ru-RU",
     Hindi: "hi-IN",
     Tamil: "ta-IN",
+    Spanish: "es-US", // Latin American Spanish; any Spanish voice on the device is used if this one is missing
 };
 
 const SPEECH_T: Record<LangCode, { listen: string; stop: string; noVoice: string }> = {
@@ -26,6 +27,7 @@ const SPEECH_T: Record<LangCode, { listen: string; stop: string; noVoice: string
     ru: { listen: "Прослушать", stop: "Стоп", noVoice: "На этом устройстве пока нет голоса для этого языка. На большинстве телефонов это работает; голоса можно добавить в настройках телефона (Синтез речи)." },
     hi: { listen: "सुनें", stop: "रोकें", noVoice: "इस डिवाइस पर इस भाषा की आवाज़ अभी नहीं है। ज़्यादातर फ़ोन पर यह चलता है; फ़ोन की सेटिंग्स (Text-to-speech) में आवाज़ें जोड़ी जा सकती हैं।" },
     ta: { listen: "கேளுங்கள்", stop: "நிறுத்து", noVoice: "இந்தச் சாதனத்தில் இந்த மொழிக்குக் குரல் இல்லை. பெரும்பாலான தொலைபேசிகளில் இது வேலை செய்யும்; தொலைபேசி அமைப்புகளில் (Text-to-speech) குரல்களைச் சேர்க்கலாம்." },
+    es: { listen: "Escuchar", stop: "Detener", noVoice: "Este dispositivo todavía no tiene una voz para este idioma. En la mayoría de los teléfonos funciona; puedes agregar voces en la configuración del teléfono (Texto a voz)." },
 };
 export const speechText = (lang: LangCode) => SPEECH_T[lang] ?? SPEECH_T.en;
 

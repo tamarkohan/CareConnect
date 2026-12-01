@@ -1,10 +1,10 @@
 // ── translations.ts ─────────────────────────────────────────────────
 // Central translation file for CareConnect Israel
-// Covers all screens in all 6 supported languages (English, Tagalog,
-// Malayalam, Russian, Hindi, Tamil). Hindi and Tamil texts should be checked
-// by native speakers.
+// Covers all screens in all 7 supported languages (English, Tagalog,
+// Malayalam, Russian, Hindi, Tamil, Spanish). Hindi and Tamil texts should be
+// checked by native speakers.
 
-export type LangCode = "en" | "tl" | "ml" | "ru" | "hi" | "ta";
+export type LangCode = "en" | "tl" | "ml" | "ru" | "hi" | "ta" | "es";
 
 export const LANGUAGES: { code: LangCode; label: string; nativeLabel: string }[] = [
     { code: "en", label: "English", nativeLabel: "English" },
@@ -13,6 +13,7 @@ export const LANGUAGES: { code: LangCode; label: string; nativeLabel: string }[]
     { code: "ru", label: "Russian", nativeLabel: "Русский" },
     { code: "hi", label: "Hindi", nativeLabel: "हिन्दी" },
     { code: "ta", label: "Tamil", nativeLabel: "தமிழ்" },
+    { code: "es", label: "Spanish", nativeLabel: "Español" },
 ];
 
 // ── Manual date/time formatting ────────────────────────────────────
@@ -30,6 +31,7 @@ const MONTHS_SHORT: Record<LangCode, string[]> = {
     ru: ["янв", "февр", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "нояб", "дек"],
     hi: ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"],
     ta: ["ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்", "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச"],
+    es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
 };
 
 const MONTHS_FULL: Record<LangCode, string[]> = {
@@ -39,6 +41,7 @@ const MONTHS_FULL: Record<LangCode, string[]> = {
     ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
     hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
     ta: ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"],
+    es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
 };
 
 const WEEKDAYS_FULL: Record<LangCode, string[]> = {
@@ -48,6 +51,7 @@ const WEEKDAYS_FULL: Record<LangCode, string[]> = {
     ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
     hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
     ta: ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"],
+    es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
 };
 
 /** Short day names, Sunday first (the Israeli week), e.g. for the days a task repeats on. */
@@ -58,6 +62,7 @@ export const WEEKDAYS_SHORT: Record<LangCode, string[]> = {
     ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
     hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
     ta: ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"],
+    es: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
 };
 
 function pluralRu(n: number, one: string, few: string, many: string): string {
@@ -81,7 +86,7 @@ export function formatRelativeTime(date: Date, lang: LangCode): string {
     const diffDay = Math.round(diffHour / 24);
 
     if (diffSec < 60) {
-        return { en: "Just now", tl: "Ngayon lang", ml: "ഇപ്പോൾ", ru: "Только что", hi: "अभी", ta: "இப்போது" }[lang];
+        return { en: "Just now", tl: "Ngayon lang", ml: "ഇപ്പോൾ", ru: "Только что", hi: "अभी", ta: "இப்போது", es: "Hace un momento" }[lang];
     }
     if (diffMin < 60) {
         if (lang === "en") return `${diffMin} minute${diffMin === 1 ? "" : "s"} ago`;
@@ -89,6 +94,7 @@ export function formatRelativeTime(date: Date, lang: LangCode): string {
         if (lang === "ml") return `${diffMin} മിനിറ്റ് മുമ്പ്`;
         if (lang === "hi") return `${diffMin} मिनट पहले`;
         if (lang === "ta") return `${diffMin} நிமிடங்களுக்கு முன்`;
+        if (lang === "es") return `Hace ${diffMin} minuto${diffMin === 1 ? "" : "s"}`;
         return `${diffMin} ${pluralRu(diffMin, "минуту", "минуты", "минут")} назад`;
     }
     if (diffHour < 24) {
@@ -97,43 +103,47 @@ export function formatRelativeTime(date: Date, lang: LangCode): string {
         if (lang === "ml") return `${diffHour} മണിക്കൂർ മുമ്പ്`;
         if (lang === "hi") return `${diffHour} घंटे पहले`;
         if (lang === "ta") return `${diffHour} மணி நேரத்திற்கு முன்`;
+        if (lang === "es") return `Hace ${diffHour} hora${diffHour === 1 ? "" : "s"}`;
         return `${diffHour} ${pluralRu(diffHour, "час", "часа", "часов")} назад`;
     }
     if (diffDay === 1) {
-        return { en: "Yesterday", tl: "Kahapon", ml: "ഇന്നലെ", ru: "Вчера", hi: "कल", ta: "நேற்று" }[lang];
+        return { en: "Yesterday", tl: "Kahapon", ml: "ഇന്നലെ", ru: "Вчера", hi: "कल", ta: "நேற்று", es: "Ayer" }[lang];
     }
     if (lang === "en") return `${diffDay} days ago`;
     if (lang === "tl") return `${diffDay} araw ang nakalipas`;
     if (lang === "ml") return `${diffDay} ദിവസം മുമ്പ്`;
     if (lang === "hi") return `${diffDay} दिन पहले`;
     if (lang === "ta") return `${diffDay} நாட்களுக்கு முன்`;
+    if (lang === "es") return `Hace ${diffDay} días`;
     return `${diffDay} ${pluralRu(diffDay, "день", "дня", "дней")} назад`;
 }
 
 /**
- * "Oct 24 · 8:30 PM" (or "24 окт · 20:30" for Russian), localized to `lang`.
+ * "Oct 24 · 8:30 PM" (or "24 окт · 20:30" for Russian, "24 oct · 20:30" for
+ * Spanish), localized to `lang`.
  */
 export function formatEntryDateTime(date: Date, lang: LangCode): string {
     const month = MONTHS_SHORT[lang][date.getMonth()];
     const day = date.getDate();
-    const datePart = lang === "ru" ? `${day} ${month}` : `${month} ${day}`;
+    const datePart = lang === "ru" || lang === "es" ? `${day} ${month}` : `${month} ${day}`;
     return `${datePart} · ${formatTime(date.getHours(), date.getMinutes(), lang)}`;
 }
 
-/** "8:30 PM" (or "20:30" for Russian), localized to `lang`. */
+/** "8:30 PM" (or "20:30" for Russian and Spanish), localized to `lang`. */
 export function formatTime(hours24: number, minutes: number, lang: LangCode): string {
     const mm = minutes.toString().padStart(2, "0");
-    if (lang === "ru") return `${hours24.toString().padStart(2, "0")}:${mm}`;
+    if (lang === "ru" || lang === "es") return `${hours24.toString().padStart(2, "0")}:${mm}`;
     const period = hours24 >= 12 ? "PM" : "AM";
     const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
     return `${hours12}:${mm} ${period}`;
 }
 
-/** "Tuesday, May 5" style heading, localized to `lang`. */
+/** "Tuesday, May 5" style heading ("martes, 5 de mayo" in Spanish), localized to `lang`. */
 export function formatLongDate(date: Date, lang: LangCode): string {
     const weekday = WEEKDAYS_FULL[lang][date.getDay()];
     const month = MONTHS_FULL[lang][date.getMonth()];
     const day = date.getDate();
+    if (lang === "es") return `${weekday}, ${day} de ${month}`;
     return lang === "ru" ? `${weekday}, ${day} ${month}` : `${weekday}, ${month} ${day}`;
 }
 // ── Per-screen translation maps ──────────────────────────────────────
@@ -1026,6 +1036,130 @@ export const T: Record<LangCode, {
         task4: "நடைப்பயிற்சி",
         task5: "மதிய மருந்து கொடுக்க",
     },
+    es: {
+        menu: "Menú",
+        settings: "Ajustes",
+        profile: "Perfil",
+        appGuide: "Guía de la app",
+        logout: "Cerrar sesión",
+        appTitle: "CareConnect Israel",
+        navHome: "Inicio",
+        navTranslator: "Traductor",
+        navAssistant: "Asistente",
+        navCommunity: "Comunidad",
+        navTasks: "Tareas",
+        navJournal: "Diario",
+        navPersonal: "Personal",
+        goodMorning: "Buenos días",
+        essentialTools: "Herramientas esenciales",
+        myAgency: "Mi agencia",
+        arrivalGuides: "Guías de llegada",
+        safetyShelters: "Seguridad y refugios",
+        migrationSupport: "Visa y migración (PIBA)",
+        publicTransport: "Usar el transporte público",
+        remittanceApps: "Apps para enviar dinero",
+        faqElderly: "Preguntas sobre el cuidado\nde personas mayores",
+        aboutUs: "Quiénes somos",
+        payslips: "Pagos",
+        wordOfDay: "PALABRA DEL DÍA",
+        thankYou: "Gracias",
+        tagline: "Tu apoyo de confianza en Israel.",
+        phone: "Teléfono",
+        email: "Correo",
+        phoneLabel: "Número de teléfono",
+        emailLabel: "Correo electrónico",
+        phonePh: "50-123-4567",
+        emailPh: "account@example.com",
+        hint: "Te enviaremos un código seguro para confirmar que eres tú. No necesitas contraseña.",
+        cta: "Continuar →",
+        terms: "Al continuar, aceptas nuestros ",
+        termsLink: "Términos del servicio",
+        and: " y ",
+        privLink: "Política de privacidad",
+        translatorHeading: "Traductor con contexto",
+        translatorSub: "Hecho especialmente para ti.",
+        infoCardText: "A diferencia de otras apps, nuestra IA entiende el contexto. Ideal para la jerga israelí, términos médicos difíciles y notas escritas a mano.",
+        infoCardHighlight: "AUDIO DE ALTA CALIDAD EN MALAYALAM, HINDI Y TAGALO",
+        speakTranslate: "Habla para traducir",
+        writeAny: "Escribe en cualquier idioma",
+        scanPhoto: "Escanea o toma una foto",
+        speakShort: "Hablar",
+        writeShort: "Escribir",
+        scanShort: "Escanear / Foto",
+        recentTranslations: "Traducciones recientes",
+        catMedical: "Medicina",
+        catSlang: "Jerga",
+        catTransit: "Transporte",
+        assistantHeading: "Bot legal y de contratos",
+        assistantSub: "Pregúntame lo que quieras sobre tus derechos.",
+        uploadTitle: "Sube o escanea tu\ncontrato de trabajo",
+        uploadDesc: "Escanea tu contrato en privado y pregúntale a la IA sobre tus derechos, tus días de descanso semanal y lo que tu empleador puede o no puede pedirte. Tus datos son totalmente confidenciales.",
+        contractUploaded: "✓ Contrato subido",
+        contractStoredNote: "🔒 Tu contrato se guarda cifrado y se borra automáticamente después de 90 días.",
+        removeContract: "Eliminar mi contrato",
+        sourcesLabel: "Fuentes",
+        typeMessage: "Escribe un mensaje...",
+        communityHeading: "Conecta con otras personas y descubre lugares importantes.",
+        communitySearch: "Buscar lugares (sitios religiosos, transporte)...",
+        localNetworks: "Redes de apoyo locales",
+        learnInfluencers: "Aprende de influencers",
+        nearYou: "Cerca de ti:",
+        seeMore: "Ver más...",
+        popularReligious: "Lugares religiosos populares",
+        locationEnabled: "La ubicación está activada para ver cuidadoras, atención médica, paradas de taxi y más cerca de ti.",
+        goToChats: "Ver todos los chats",
+        goToClinics: "Ver todas las clínicas",
+        goToTransport: "Ver toda la información de transporte",
+        mapView: "Mapa",
+        caregivers: "Cuidadoras",
+        clinics: "Clínicas",
+        taxis: "Taxis",
+        atms: "Cajeros y bancos",
+        actionChat: "Chatear",
+        actionInfo: "Info y cómo llegar",
+        dist100m: "A 100 m",
+        dist500m: "A 500 m",
+        dist1km: "A 1 km",
+        religiousSiteTag: "Lugar religioso",
+        moovitLabel: "Moovit/Google Maps",
+        networkTypeWhatsapp: "Grupo de WhatsApp",
+        networkTypeCommunity: "Centro comunitario",
+        districtNorthern: "Distrito Norte",
+        districtHaifa: "Distrito de Haifa",
+        districtJerusalem: "Distrito de Jerusalén",
+        taxiStopLabel: "Parada de taxi",
+        tasksHeading: "Tareas de hoy",
+        tasksSub: "martes, 5 de mayo",
+        reminder: "Recordatorio: ",
+        reminderBody: "Llevas 4 horas trabajando. Si tu paciente está descansando, intenta descansar 10 minutos o dar un paseo corto.",
+        manageTasks: "Administrar tareas",
+        pending: "por hacer",
+        journalHeading: "Diario digital",
+        journalSub: "Un espacio privado para soltar el estrés y guardar momentos de gratitud.",
+        burdenBook: "Libro de cargas",
+        burdenBookSub: "(Desahógate y suelta)",
+        gratitudeBook: "Libro de gratitud",
+        gratitudeBookSub: "(Momentos positivos)",
+        howFeeling: "¿CÓMO TE SIENTES?",
+        wantRelease: "Quiero soltar...",
+        gratefulFor: "Doy gracias por...",
+        saveEntry: "Guardar entrada",
+        recentEntries: "Entradas recientes",
+        burdenBookLabel: "Libro de cargas",
+        gratitudeBookLabel: "Libro de gratitud",
+        initUserMsg: "¿Mi empleador puede pedirme que limpie toda la casa de la familia?",
+        initBotText: "Según las leyes laborales de Israel y el contrato que subiste, ",
+        initBotHighlight: "solo tienes que limpiar lo relacionado con tu paciente",
+        initBotSuffix: ", no toda la casa.",
+        botReply: "Estoy revisando tu pregunta según las leyes laborales de Israel. Ten en cuenta que soy un asistente de IA y esto no es asesoría legal. Para tu caso concreto, te recomiendo consultar a un abogado laboral con licencia.",
+        journalEntry1: "Hoy fue un día muy difícil. La barrera del idioma hizo que una simple visita al médico fuera muy estresante.",
+        journalEntry2: "Doy gracias por una mañana tranquila y porque Mr. Cohen terminó su rutina de fisioterapia sin nada de dolor.",
+        task1: "Dar la medicación de la mañana",
+        task2: "Desayuno",
+        task3: "Llamar al empleador para cambiar el horario",
+        task4: "Salir a caminar",
+        task5: "Dar la medicación de la tarde",
+    },
 };
 
 // ── Community catalog content ──────────────────────────────────────
@@ -1069,6 +1203,7 @@ export const INFLUENCERS: Influencer[] = [
             ru: "Основы иврита\nдля сиделок",
             hi: "केयरगिवर के लिए\nहिब्रू की शुरुआत",
             ta: "பராமரிப்பாளர்களுக்கான\nஹீப்ரு அடிப்படைகள்",
+            es: "Hebreo básico\npara cuidadoras",
         },
         author: "Shyni Babu",
         platform: "YouTube",
@@ -1083,6 +1218,7 @@ export const INFLUENCERS: Influencer[] = [
             ru: "Ориентация в транспорте",
             hi: "परिवहन का इस्तेमाल",
             ta: "போக்குவரத்தைப் பயன்படுத்துதல்",
+            es: "Cómo moverse en transporte",
         },
         author: "Maria Santos",
         platform: "TikTok",
@@ -1145,6 +1281,7 @@ export const RELIGIOUS_PLACES: ReligiousPlace[] = [
             ru: "Крупный центр паломничества с базиликой Благовещения. Доступен на прямых автобусах из Хайфы и Тель-Авива.",
             hi: "बड़ा तीर्थ स्थल, जहाँ बेसिलिका ऑफ़ द एनाउंसिएशन है। हाइफ़ा और तेल अवीव से सीधी बसें जाती हैं।",
             ta: "அறிவிப்புப் பேராலயம் (Basilica of the Annunciation) உள்ள முக்கிய புனிதப் பயணத் தலம். ஹைஃபா மற்றும் டெல் அவிவிலிருந்து நேரடிப் பேருந்துகள் உள்ளன.",
+            es: "Un importante centro de peregrinación donde se encuentra la Basílica de la Anunciación. Se llega en autobuses directos desde Haifa y Tel Aviv.",
         },
     },
     {
@@ -1160,6 +1297,7 @@ export const RELIGIOUS_PLACES: ReligiousPlace[] = [
             ru: "Кармелитский монастырь XIX века, расположенный на склонах горы Кармель в Хайфе, с прекрасным панорамным видом на Средиземное море.",
             hi: "हाइफ़ा में कार्मेल पर्वत की ढलान पर 19वीं सदी का कार्मेलाइट मठ, जहाँ से भूमध्य सागर का सुंदर नज़ारा दिखता है।",
             ta: "ஹைஃபாவில் கார்மேல் மலைச் சரிவில் உள்ள 19ஆம் நூற்றாண்டு கார்மலைட் மடம்; மத்தியதரைக் கடலின் அழகிய காட்சி தெரியும்.",
+            es: "Monasterio carmelita del siglo XIX en las laderas del monte Carmelo, en Haifa, con hermosas vistas panorámicas del mar Mediterráneo.",
         },
     },
     {
@@ -1175,6 +1313,7 @@ export const RELIGIOUS_PLACES: ReligiousPlace[] = [
             ru: "Расположена в Христианском квартале Старого города Иерусалима и считается одним из самых святых мест христианства.",
             hi: "यरूशलम के पुराने शहर के ईसाई क्वार्टर में स्थित, इसे ईसाई धर्म के सबसे पवित्र स्थानों में से एक माना जाता है।",
             ta: "ஜெருசலேம் பழைய நகரின் கிறிஸ்தவப் பகுதியில் உள்ளது; கிறிஸ்தவத்தின் மிகப் புனிதமான தலங்களில் ஒன்றாகக் கருதப்படுகிறது.",
+            es: "Está en el Barrio Cristiano de la Ciudad Vieja de Jerusalén y se considera uno de los lugares más sagrados del cristianismo.",
         },
     },
 ];

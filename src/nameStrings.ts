@@ -18,9 +18,17 @@ export const nameInput = (text: string) => text.replace(/[^\p{L}\p{M} .'-]/gu, "
 export const nameError = (err: any, lang: LangCode): string =>
     err?.code === "nameTaken" ? NAME_T[lang].nameTaken : err?.message ?? "Error";
 
+/** App languages the server may have no spelling for, and the language with the
+ *  same letters to use instead: Spanish is written in Latin letters, like English. */
+const SAME_LETTERS: Partial<Record<LangCode, LangCode>> = { es: "en" };
+
 /** The name in the letters of the app language (falls back to the name as typed). */
-export const nameIn = (p: Named | null | undefined, lang: LangCode): string =>
-    p?.displayNames?.[lang] || p?.names?.[lang] || p?.displayName || "";
+export const nameIn = (p: Named | null | undefined, lang: LangCode): string => {
+    const alike = SAME_LETTERS[lang];
+    return p?.displayNames?.[lang] || p?.names?.[lang]
+        || (alike && (p?.displayNames?.[alike] || p?.names?.[alike]))
+        || p?.displayName || "";
+};
 
 type Strings = {
     addName: string;
@@ -114,5 +122,18 @@ export const NAME_T: Record<LangCode, Strings> = {
         nameTaken: "இந்தப் பெயர் ஏற்கனவே பயன்பாட்டில் உள்ளது. ஒரு எழுத்து, உங்கள் குடும்பப் பெயர் அல்லது புனைப்பெயரைச் சேர்க்கவும்.",
         save: "சேமி",
         cancel: "ரத்து",
+    },
+    es: {
+        addName: "Agrega tu nombre",
+        changeName: "Cambiar nombre",
+        title: "Tu nombre",
+        explain: "La app te saluda con este nombre. Si te unes a la lista de cuidadoras (página {community}), otras cuidadoras también ven este nombre – cada una en las letras del idioma de su app, por ejemplo Rohit, रोहित o ரோஹித்.",
+        placeholder: "Tu nombre",
+        lettersOnly: "Nombre, nombre completo o apodo – cualquiera está bien. Solo letras: sin números ni emojis.",
+        othersSee: "En cada idioma de la app:",
+        othersLetters: "Cada persona ve tu nombre en las letras del idioma de su app.",
+        nameTaken: "Este nombre ya está en uso. Agrega una letra, tu apellido o un apodo.",
+        save: "Guardar",
+        cancel: "Cancelar",
     },
 };

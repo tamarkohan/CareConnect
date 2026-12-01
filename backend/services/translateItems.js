@@ -13,7 +13,7 @@
 const { generate } = require("./geminiService");
 const { parseJsonReply } = require("./jsonReply");
 
-const LANG_NAMES = { en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil" };
+const LANG_NAMES = { en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil", es: "Spanish" };
 const MAX_ITEMS = 40;          // per Gemini call
 const MAX_CHARS = 8000;        // per Gemini call
 

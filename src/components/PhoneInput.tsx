@@ -23,15 +23,15 @@ type Country = { code: string; flag: string; name: Record<LangCode, string> };
 
 /** In this order. Keep the codes in sync with KNOWN_CODES in backend/services/users.js. */
 export const COUNTRIES: Country[] = [
-    { code: "972", flag: "🇮🇱", name: { en: "Israel", tl: "Israel", ml: "ഇസ്രായേൽ", ru: "Израиль", hi: "इज़राइल", ta: "இஸ்ரேல்" } },
-    { code: "63", flag: "🇵🇭", name: { en: "Philippines", tl: "Pilipinas", ml: "ഫിലിപ്പീൻസ്", ru: "Филиппины", hi: "फ़िलीपींस", ta: "பிலிப்பைன்ஸ்" } },
-    { code: "91", flag: "🇮🇳", name: { en: "India", tl: "India", ml: "ഇന്ത്യ", ru: "Индия", hi: "भारत", ta: "இந்தியா" } },
-    { code: "94", flag: "🇱🇰", name: { en: "Sri Lanka", tl: "Sri Lanka", ml: "ശ്രീലങ്ക", ru: "Шри-Ланка", hi: "श्रीलंका", ta: "இலங்கை" } },
-    { code: "977", flag: "🇳🇵", name: { en: "Nepal", tl: "Nepal", ml: "നേപ്പാൾ", ru: "Непал", hi: "नेपाल", ta: "நேபாளம்" } },
-    { code: "373", flag: "🇲🇩", name: { en: "Moldova", tl: "Moldova", ml: "മോൾഡോവ", ru: "Молдова", hi: "मोल्डोवा", ta: "மால்டோவா" } },
-    { code: "998", flag: "🇺🇿", name: { en: "Uzbekistan", tl: "Uzbekistan", ml: "ഉസ്ബെക്കിസ്ഥാൻ", ru: "Узбекистан", hi: "उज़्बेकिस्तान", ta: "உஸ்பெகிஸ்தான்" } },
-    { code: "380", flag: "🇺🇦", name: { en: "Ukraine", tl: "Ukraine", ml: "യുക്രെയ്ൻ", ru: "Украина", hi: "यूक्रेन", ta: "உக்ரைன்" } },
-    { code: "7", flag: "🇷🇺", name: { en: "Russia", tl: "Russia", ml: "റഷ്യ", ru: "Россия", hi: "रूस", ta: "ரஷ்யா" } },
+    { code: "972", flag: "🇮🇱", name: { en: "Israel", tl: "Israel", ml: "ഇസ്രായേൽ", ru: "Израиль", hi: "इज़राइल", ta: "இஸ்ரேல்", es: "Israel" } },
+    { code: "63", flag: "🇵🇭", name: { en: "Philippines", tl: "Pilipinas", ml: "ഫിലിപ്പീൻസ്", ru: "Филиппины", hi: "फ़िलीपींस", ta: "பிலிப்பைன்ஸ்", es: "Filipinas" } },
+    { code: "91", flag: "🇮🇳", name: { en: "India", tl: "India", ml: "ഇന്ത്യ", ru: "Индия", hi: "भारत", ta: "இந்தியா", es: "India" } },
+    { code: "94", flag: "🇱🇰", name: { en: "Sri Lanka", tl: "Sri Lanka", ml: "ശ്രീലങ്ക", ru: "Шри-Ланка", hi: "श्रीलंका", ta: "இலங்கை", es: "Sri Lanka" } },
+    { code: "977", flag: "🇳🇵", name: { en: "Nepal", tl: "Nepal", ml: "നേപ്പാൾ", ru: "Непал", hi: "नेपाल", ta: "நேபாளம்", es: "Nepal" } },
+    { code: "373", flag: "🇲🇩", name: { en: "Moldova", tl: "Moldova", ml: "മോൾഡോവ", ru: "Молдова", hi: "मोल्डोवा", ta: "மால்டோவா", es: "Moldavia" } },
+    { code: "998", flag: "🇺🇿", name: { en: "Uzbekistan", tl: "Uzbekistan", ml: "ഉസ്ബെക്കിസ്ഥാൻ", ru: "Узбекистан", hi: "उज़्बेकिस्तान", ta: "உஸ்பெகிஸ்தான்", es: "Uzbekistán" } },
+    { code: "380", flag: "🇺🇦", name: { en: "Ukraine", tl: "Ukraine", ml: "യുക്രെയ്ൻ", ru: "Украина", hi: "यूक्रेन", ta: "உக்ரைன்", es: "Ucrania" } },
+    { code: "7", flag: "🇷🇺", name: { en: "Russia", tl: "Russia", ml: "റഷ്യ", ru: "Россия", hi: "रूस", ta: "ரஷ்யா", es: "Rusia" } },
 ];
 
 export const PHONE_T: Record<LangCode, { placeholder: string; hint: string }> = {
@@ -58,6 +58,10 @@ export const PHONE_T: Record<LangCode, { placeholder: string; hint: string }> = 
     ta: {
         placeholder: "நாட்டுக் குறியீடு + எண்",
         hint: "பட்டியலில் இருந்து நாட்டுக் குறியீட்டைத் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும். இஸ்ரேல் எண் 05 இல் தொடங்கலாம்.",
+    },
+    es: {
+        placeholder: "Código de país + número",
+        hint: "Elige el código de tu país en la lista o escríbelo. Un número israelí también puede empezar con 05.",
     },
 };
 

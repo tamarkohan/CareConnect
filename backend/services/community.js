@@ -30,7 +30,7 @@ const PLACE_RE = /^[a-z0-9-]{2,40}$/;   // place keys from the app, e.g. "nazare
 const validPlace = (id) => typeof id === "string" && PLACE_RE.test(id);
 const MAX_REQUESTS_PER_DAY = 5;
 const MAX_PEOPLE = 40;
-const LANGS = ["en", "tl", "ml", "ru", "hi", "ta"];
+const LANGS = ["en", "tl", "ml", "ru", "hi", "ta", "es"];
 
 /** An error whose message is safe to show to the user. */
 const userError = (message, code, status = 400) => Object.assign(new Error(message), { expose: true, status, code });
