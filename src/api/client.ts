@@ -127,6 +127,8 @@ export const verifyCode = (id: Identifier, code: string) =>
     apiFetch<SignInResponse>("/api/auth/verify-code", { ...id, code });
 
 export const getMe = () => apiFetch<{ user: User }>("/api/auth/me");
+/** A saved contract that was never checked for the Community: check it now. */
+export const checkSavedContract = () => apiFetch<{ checked: boolean; user: User }>("/api/community/check-contract", {});
 
 export const updateMe = (changes: { disclaimerVersion?: number; displayName?: string; guideSeen?: true }) =>
     apiFetch<{ user: User }>("/api/auth/me", changes);

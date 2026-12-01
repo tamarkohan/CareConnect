@@ -142,6 +142,28 @@ function buildPrompt({ question, language, contractText, sources }) {
 
 const contractInfo = (c) => (c ? { fileName: c.fileName, summary: c.summary, updatedAt: c.updatedAt } : null);
 
+/**
+ * After a signed-in user's contract is saved: saves what its Community check found and
+ * returns the updated user. Never fails the upload – the contract is saved already. (It
+ * fails e.g. when db/schema.sql wasn't run again after the contract check was added.)
+ */
+async function saveCommunityCheck(req, check) {
+  if (!req.user) return { communityCheck: null, user: undefined };
+  let communityCheck = null;
+  try {
+    communityCheck = await contractCheck.applyCheck(req.user.id, check);
+  } catch (err) {
+    console.error("[legal] Contract saved, but its Community check wasn't (run db/schema.sql again?):", err.message);
+  }
+  let user;
+  try {
+    user = users.publicUser(await users.userById(req.user.id));
+  } catch (err) {
+    console.error("[legal] Contract saved, but the user couldn't be read again:", err.message);
+  }
+  return { communityCheck, user };
+}
+
 /** Saves contract text for the user (or the guest's token). */
 async function storeContract(req, text, extra) {
   if (req.user) {
@@ -167,8 +189,7 @@ router.post("/upload-contract", async (req, res) => {
     // Signed in: also checked for the Community (a real caregiver contract, the worker's name).
     const [summary, check] = await Promise.all([summariseContract(text), req.user ? contractCheck.checkContract(text) : null]);
     const token = await storeContract(req, text, { fileName: "pasted text", summary });
-    const communityCheck = req.user ? await contractCheck.applyCheck(req.user.id, check) : null;
-    const user = req.user ? users.publicUser(await users.userById(req.user.id)) : undefined;
+    const { communityCheck, user } = await saveCommunityCheck(req, check);
 
     // Never log the contract text or the token.
     console.log(`[legal] Contract stored (${text.length} chars, ${req.user ? "user" : "guest"})`);
@@ -194,8 +215,7 @@ router.post("/upload-contract-file", async (req, res) => {
     // Signed in: also checked for the Community (a real caregiver contract, the worker's name).
     const [summary, check] = await Promise.all([summariseContract(text), req.user ? contractCheck.checkContract(text) : null]);
     const token = await storeContract(req, text, { fileName, summary });
-    const communityCheck = req.user ? await contractCheck.applyCheck(req.user.id, check) : null;
-    const user = req.user ? users.publicUser(await users.userById(req.user.id)) : undefined;
+    const { communityCheck, user } = await saveCommunityCheck(req, check);
 
     console.log(`[legal] Contract file stored (${text.length} chars, ${req.user ? "user" : "guest"})`);
     return res.json({
