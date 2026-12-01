@@ -1,4 +1,4 @@
-# Language tests with caregivers (Tagalog, Hindi, Malayalam)
+# Language tests with caregivers (Tagalog, Hindi, Malayalam, Tamil)
 
 Native speakers rate the real answers of the two bots (translator and legal
 assistant) on a printed sheet, and correct them. Their corrections then go into
@@ -10,14 +10,19 @@ No retraining is needed.
 ```bash
 cd backend
 npm run demo:reset                                  # clean demo account with the fake contract
-npm run language-test -- hi ml https://careconnect-il-app-id9mu.ondigitalocean.app
+npm run language-test -- tl ta https://careconnect-il-app-id9mu.ondigitalocean.app
 ```
 
-- `hi` = Hindi, `ml` = Malayalam, `tl` = Tagalog (the default). One or more codes.
+- `tl` = Tagalog (the default), `hi` = Hindi, `ml` = Malayalam, `ta` = Tamil. One or more codes.
 - Without a URL it uses the local backend (`npm run dev`).
 - If some items fail (Gemini busy), add `--retry-failed` to the same command: only those are redone.
-- Output: `backend/reports/language-test-hindi-<date>.html` and `…-malayalam-<date>.html`.
-  Open them in the browser and print (Ctrl+P). The last page is for you, not the raters.
+- Output, per language, in `backend/reports/`:
+  - `language-test-tamil-<date>.pdf` – the sheet for the raters, ready to print. It is made
+    with Edge (comes with Windows) or Chrome; if neither is found the script says so, and you
+    print the HTML instead. `--no-pdf` skips it.
+  - `language-test-tamil-<date>.html` – the same sheet plus a last page for you (not the
+    raters): the kind of text the app chose and which AI model answered. Open it in the browser.
+  - `language-test-tamil-<date>.json` – the full answers.
 
 ### If it doesn't run
 
@@ -58,15 +63,17 @@ sentences, change `ANSWER_SENTENCES` in `scripts/language-test.js`; to make it
 shorter still, delete questions from `legal`.
 
 Every item shows what it means in English and Hebrew, so you can follow along
-without reading Hindi or Malayalam. The sentences, the questions and the wording
-of the sheet are in [`data/language-test-hi.json`](data/language-test-hi.json) and
-[`data/language-test-ml.json`](data/language-test-ml.json). The Hebrew sentences are
-the same as in the Tagalog test, so you can compare languages.
+without reading the language. The sentences, the questions and the wording of the
+sheet are in `data/language-test-<code>.json` ([tl](data/language-test-tl.json),
+[hi](data/language-test-hi.json), [ml](data/language-test-ml.json),
+[ta](data/language-test-ta.json)). The Hebrew sentences are the same in all of them,
+so you can compare languages.
 
-**Before the first session:** have one Hindi speaker and one Malayalam speaker
-read the sheet's wording and the 10 questions (`sheet` and `legal` in the file)
-and fix anything that sounds odd. The questions should sound like a caregiver
-typing on the phone.
+**Before the first session:** have one speaker of each language read the sheet's
+wording and the 10 questions (`sheet` and `legal` in the file) and fix anything
+that sounds odd. The questions should sound like a caregiver typing on the phone.
+The Tamil questions are written in spoken Tamil as in Tamil Nadu; caregivers from
+Sri Lanka use some other words, so the Tamil sheet asks where the rater is from.
 
 ## 2. At the session
 
@@ -84,7 +91,7 @@ Sort every correction into one of these:
 
 | What the caregiver said | Where it goes |
 |---|---|
-| The meaning of **one word** is wrong (a medicine, an office, a slang word) | [`data/glossary.json`](data/glossary.json): the `hi` or `ml` field of that Hebrew term |
+| The meaning of **one word** is wrong (a medicine, an office, a slang word) | [`data/glossary.json`](data/glossary.json): the `tl`, `hi`, `ml` or `ta` field of that Hebrew term |
 | The meaning is right but **"we don't talk like that"** (too formal, a word nobody uses) | [`data/translation-style.json`](data/translation-style.json): a rule, plus the sentence as a wrong/right example |
 | A **legal answer** uses strange or too formal words | `translation-style.json` too: the legal assistant reads the same rules. In the example, leave out `he` |
 | A legal answer is **wrong or not helpful** (wrong number, wrong law) | Not a language problem: write down which question and what is wrong, and check the sources (`rag/sources.js`) |
@@ -172,10 +179,36 @@ field (or add a new term the same way):
 
 ## 4. Check it worked
 
-After the change is deployed, run the test again (`npm run language-test -- hi ml <url>`)
+After the change is deployed, run the test again (`npm run language-test -- hi ml ta <url>`)
 and compare it with the first sheet. The sentences you used as examples will of
 course come out right now, so judge by the **other** items, or add 3–5 new
 sentences to `data/language-test-<code>.json` for the next round.
 
 You can also give the filled sheets (photos or typed out) to Claude Code and ask
 it to add the corrections. This is how the Tagalog round was done.
+
+## 5. What the Hindi and Malayalam sheets (October 2026) showed
+
+Found by reading the sheets, before any caregiver rated them. The mechanical ones
+are fixed in the translator (`routes/translate.js`); the rest is for the raters.
+
+- **Pronunciation in Hebrew letters.** Several pronunciations were partly or fully
+  copied in Hebrew letters (e.g. Malayalam 1, 8, 16; Hindi 12, 18, 20), once with
+  Russian letters ("холим"). *Fixed:* such an answer is asked for once more; a
+  pronunciation that is still mixed is left out.
+- **Hebrew words left in a translation** (Malayalam 5 "אחרי האוכל", 17, 18). *Fixed* the same way.
+- **`(<Spanish>)` in "Could also mean"** (Hindi 23): the prompt's placeholder was
+  copied. *Fixed:* removed from the answer, and the prompt's example is a real one now.
+- **A second "meaning" that is the same word taken literally** (Malayalam 24, kupat cholim
+  = "fund of the sick"). *Fixed:* for Hebrew typed in Latin letters, another Hebrew
+  reading is not shown.
+- **Wrong words:** סבתא became a name "Saba" (Malayalam 19), סוכר became "Punjab"
+  (Malayalam 2), בטבלה became "on the table" (Malayalam 2). *Added* to the glossary:
+  סבתא / סבא, לבדוק סוכר, טבלה.
+- **Stray letters** (Malayalam 9 "ശ Shabbat", Hindi legal 8 "पह৶ दिन"): rare slips of
+  the AI; let the raters mark them.
+- **Legal answers to check** with Kav LaOved or a lawyer (not language problems): the weekly
+  rest (the answers say 25 hours; Israeli law's general rule is 36), the minimum wage
+  amount (6,443.85 ₪ – check the current figure), and question 7 (the answers say
+  cleaning the house is illegal; caregivers may not work for other family members,
+  but light housework for the person cared for is usually part of the job).

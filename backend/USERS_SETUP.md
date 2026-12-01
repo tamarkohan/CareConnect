@@ -182,19 +182,19 @@ the text, it is added to the prompt. Add the corrections caregivers give you in
 interviews (`tl`, `ml`, `ru`, `hi`, `ta` fields) — that is the best way to improve the
 Asian-language translations.
 
-## Language rating sheets for caregivers (Tagalog, Hindi, Malayalam)
+## Language rating sheets for caregivers (Tagalog, Hindi, Malayalam, Tamil)
 
 ```bash
 cd backend
 npm run demo:reset                     # clean demo account with the fake contract
-npm run language-test -- hi ml https://careconnect-il-app-id9mu.ondigitalocean.app
+npm run language-test -- tl ta https://careconnect-il-app-id9mu.ondigitalocean.app
 ```
 
 Sends the 25 test sentences (5 each: medical, transport, slang, general, double
 meaning) and a 10-question legal conversation to the real bots, in each language
-asked for (`tl` Tagalog – the default, `hi` Hindi, `ml` Malayalam), and writes
-`backend/reports/language-test-<language>-<date>.html`: open it in the browser
-and print it (Ctrl+P). Each item has 1–5 rating boxes and a line for a better
+asked for (`tl` Tagalog – the default, `hi` Hindi, `ml` Malayalam, `ta` Tamil), and writes
+`backend/reports/language-test-<language>-<date>.pdf`, ready to print (made with Edge or
+Chrome), and an `.html` with an extra last page for the interviewer. Each item has 1–5 rating boxes and a line for a better
 translation; of each legal answer only the first 3 sentences are printed (the full
 answers are in the `.json` next to it); the last page is a summary for the interviewer. Without a URL it uses
 the local backend (`npm run dev`). The inputs and the sheet's wording are in
@@ -324,7 +324,7 @@ language "full" in CareConnect:
    the contract summary (`services/contractReader.js`) and payment explanations
    (`services/payslips.js`); the legal assistant answers in whatever language the app sends.
 3. **Native-speaker check** – run a language test (`npm run language-test -- <code>`, with a
-   `data/language-test-<code>.json`; Tagalog, Hindi and Malayalam exist), give the sheet to
+   `data/language-test-<code>.json`; Tagalog, Hindi, Malayalam and Tamil exist), give the sheet to
    caregivers, and put their corrections in `data/translation-style.json` – the translator and
    the legal assistant then follow them. See [LANGUAGE_TEST.md](LANGUAGE_TEST.md).
 

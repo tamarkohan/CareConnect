@@ -16,22 +16,30 @@
  *
  * Usage (from the backend folder):
  *   npm run language-test                    Tagalog, against the local backend (npm run dev)
- *   npm run language-test -- hi ml           Hindi and Malayalam (any codes with a data file)
+ *   npm run language-test -- hi ml           Hindi and Malayalam (any codes with a data file:
+ *                                            tl Tagalog, hi Hindi, ml Malayalam, ta Tamil)
  *   npm run language-test -- hi https://careconnect-il-app-id9mu.ondigitalocean.app
  *                                            against the live site
  *   npm run language-test -- hi --retry-failed
  *                                            only redo the items that failed in
  *                                            today's run (keeps the rest)
+ *   … --no-pdf                               don't make the PDF
  *
- * Output: backend/reports/language-test-<language>-<date>.html  (open it, print it)
+ * Output: backend/reports/language-test-<language>-<date>.pdf   (for the raters, ready to print)
+ *         backend/reports/language-test-<language>-<date>.html  (the same + a last page for the interviewer)
  *         backend/reports/language-test-<language>-<date>.json  (raw answers)
+ * The PDF is printed with Edge or Chrome, whichever is installed (BROWSER_PATH to choose).
  */
 
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { execFileSync } = require("child_process");
+const { pathToFileURL } = require("url");
 
 const args = process.argv.slice(2);
 const RETRY_FAILED = args.includes("--retry-failed");
+const NO_PDF = args.includes("--no-pdf");
 const CODES = args.filter((a) => /^[a-z]{2}$/.test(a));
 const BASE = (args.find((a) => !a.startsWith("--") && !CODES.includes(a)) || process.env.LANGTEST_URL || "http://localhost:3000").replace(/\/+$/, "");
 const OUT_DIR = path.join(__dirname, "../reports");
@@ -155,7 +163,7 @@ const scale = (label) => `
   </div>`;
 const lineField = (label) => `<div class="field"><span class="q">${label}</span><span class="line"></span></div>`;
 
-function buildHtml({ test, translations, legal, contractName, date }) {
+function buildHtml({ test, translations, legal, contractName, date, forRaters = false }) {
   const S = test.sheet;
   let n = 0;
   const trItems = Object.keys(S.groups)
@@ -223,7 +231,8 @@ function buildHtml({ test, translations, legal, contractName, date }) {
 <style>
   :root { --ink:#071e27; --muted:#556; --line:#cfe6f2; --blue:#005dac; --bg:#f3faff; }
   * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Roboto, Arial, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Malayalam", sans-serif; color: var(--ink); margin: 0; background: #fff; line-height: 1.45; }
+  @page { size: A4; margin: 14mm 12mm; }
+  body { font-family: "Segoe UI", Roboto, Arial, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Tamil", "Latha", sans-serif; color: var(--ink); margin: 0; background: #fff; line-height: 1.45; }
   .page { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { color: var(--blue); font-size: 26px; margin: 0 0 4px; }
   h2 { color: var(--blue); font-size: 19px; margin: 28px 0 8px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
@@ -248,8 +257,8 @@ function buildHtml({ test, translations, legal, contractName, date }) {
   .q { font-size: 13px; }
   .boxes { display: inline-flex; gap: 6px; }
   .box { width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
-  .field { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0 2px; }
-  .line { flex: 1; border-bottom: 1px solid var(--ink); min-height: 22px; }
+  .field { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0 2px; }
+  .line { flex: 1 1 180px; border-bottom: 1px solid var(--ink); min-height: 22px; } /* after a long label: on its own line */
   .interviewer { font-size: 13px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
@@ -279,8 +288,8 @@ function buildHtml({ test, translations, legal, contractName, date }) {
   <p class="sub">${esc(fill(S.part2Sub, { contract: contractName || "demo contract" }))}</p>
   ${legalItems}
 
-  <div class="pb interviewer">
-    <h2>Para sa interviewer · For the interviewer (not for raters)</h2>
+  ${forRaters ? "" : `<div class="pb interviewer">
+    <h2>For the interviewer (not for raters)</h2>
     <p>Kind of text the app chose on its own, compared with the group the sentence was written for. Red = different.</p>
     <table><thead><tr><th>#</th><th>Input</th><th>Group</th><th>App chose</th><th>Could also mean</th><th>Model</th></tr></thead>
     <tbody>${summaryRows}</tbody></table>
@@ -290,8 +299,48 @@ function buildHtml({ test, translations, legal, contractName, date }) {
     <p>Server: ${esc(BASE)} · generated ${esc(new Date().toISOString())}</p>
     <p><b>Next:</b> put the caregivers' corrections into the bots (data/translation-style.json and
     data/glossary.json) — see backend/LANGUAGE_TEST.md.</p>
-  </div>
+  </div>`}
 </div></body></html>`;
+}
+
+// ── PDF ──────────────────────────────────────────────────────────────────────
+/** Edge or Chrome on this computer (Edge comes with Windows). */
+function findBrowser() {
+  const win = (dir, rest) => (dir ? path.join(dir, rest) : null);
+  const candidates = process.platform === "win32"
+    ? [
+        win(process.env["ProgramFiles(x86)"], "Microsoft\\Edge\\Application\\msedge.exe"),
+        win(process.env.ProgramFiles, "Microsoft\\Edge\\Application\\msedge.exe"),
+        win(process.env.ProgramFiles, "Google\\Chrome\\Application\\chrome.exe"),
+        win(process.env["ProgramFiles(x86)"], "Google\\Chrome\\Application\\chrome.exe"),
+        win(process.env.LOCALAPPDATA, "Google\\Chrome\\Application\\chrome.exe"),
+      ]
+    : process.platform === "darwin"
+      ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+      : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/microsoft-edge"];
+  return [process.env.BROWSER_PATH, ...candidates].find((p) => p && fs.existsSync(p)) || null;
+}
+
+/** Prints an HTML file to PDF with a headless Edge / Chrome. @returns {string|null} why it didn't work, or null */
+function printPdf(htmlFile, pdfFile) {
+  const browser = findBrowser();
+  if (!browser) return "no Edge or Chrome found (set BROWSER_PATH to the browser's .exe)";
+  // Its own profile, so an open browser window doesn't get in the way.
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "careconnect-langtest-"));
+  try {
+    fs.rmSync(pdfFile, { force: true });
+    execFileSync(browser, [
+      "--headless", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`,
+      ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []), // Linux as root (e.g. a server) needs it
+      "--no-pdf-header-footer", "--print-to-pdf-no-header", // no date / file name on every page (new and old browsers)
+      `--print-to-pdf=${pdfFile}`, pathToFileURL(htmlFile).href,
+    ], { stdio: "ignore", timeout: 120_000 });
+    return fs.existsSync(pdfFile) ? null : "the browser didn't write it";
+  } catch (err) {
+    return String(err.message).split("\n")[0];
+  } finally {
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
 }
 
 // ── Run ──────────────────────────────────────────────────────────────────────
@@ -327,7 +376,9 @@ async function main() {
 
   const retry = `npm.cmd run language-test -- ${[...args.filter((a) => a !== "--retry-failed"), "--retry-failed"].join(" ")}`;
   console.log(`\nDone${failed ? ` (${failed} failed — run again with:  ${retry})` : ""}.`);
-  console.log(`Open ${files.length > 1 ? "these files" : "this file"} in your browser and print:\n  ${files.join("\n  ")}`);
+  const pdfs = files.filter((f) => f.pdf).map((f) => f.pdf);
+  if (pdfs.length) console.log(`For the raters, ready to print:\n  ${pdfs.join("\n  ")}`);
+  console.log(`With the interviewer's last page (open in the browser, print with Ctrl+P):\n  ${files.map((f) => f.html).join("\n  ")}`);
 }
 
 /** Runs one language's test and writes its sheet. @returns {{ file: string, failed: number }} */
@@ -401,9 +452,21 @@ async function runTest(test, contract) {
   }
 
   saveAnswers();
-  fs.writeFileSync(`${base}.html`, buildHtml({ test, translations, legal, contractName: contract?.fileName, date }));
+  const sheet = { test, translations, legal, contractName: contract?.fileName, date };
+  fs.writeFileSync(`${base}.html`, buildHtml(sheet));
 
-  return { file: `${base}.html`, failed: [...translations, ...legal].filter((x) => x.error).length };
+  // The PDF is for the raters: without the interviewer's page.
+  let pdf = null;
+  if (!NO_PDF) {
+    const ratersHtml = `${base}.raters.html`;
+    fs.writeFileSync(ratersHtml, buildHtml({ ...sheet, forRaters: true }));
+    const problem = printPdf(ratersHtml, `${base}.pdf`);
+    fs.rmSync(ratersHtml, { force: true });
+    if (problem) console.log(`(No PDF: ${problem}. Print the HTML from the browser instead.)`);
+    else pdf = `${base}.pdf`;
+  }
+
+  return { file: { html: `${base}.html`, pdf }, failed: [...translations, ...legal].filter((x) => x.error).length };
 }
 
 main().catch((err) => {
