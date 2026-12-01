@@ -179,24 +179,30 @@ that answer is lost: the chat shows "No answer came for this question. Please as
 [`data/glossary.json`](data/glossary.json) lists Israeli institutions, medicine
 brands, care words, places and slang with their meaning. When a term appears in
 the text, it is added to the prompt. Add the corrections caregivers give you in
-interviews (`tl`, `ml`, `ru` fields) — that is the best way to improve the
+interviews (`tl`, `ml`, `ru`, `hi`, `ta` fields) — that is the best way to improve the
 Asian-language translations.
 
-## Tagalog rating sheet for caregivers
+## Language rating sheets for caregivers (Tagalog, Hindi, Malayalam, Tamil)
 
 ```bash
 cd backend
 npm run demo:reset                     # clean demo account with the fake contract
-npm run language-test -- https://careconnect-il-app-id9mu.ondigitalocean.app
+npm run language-test -- all https://careconnect-il-app-id9mu.ondigitalocean.app
 ```
 
 Sends the 25 test sentences (5 each: medical, transport, slang, general, double
-meaning) and a 10-question legal conversation to the real bots, in Tagalog, and
-writes `backend/reports/language-test-tagalog-<date>.html`: open it in the browser
-and print it (Ctrl+P). Each item has 1–5 rating boxes and a line for a better
-translation; the last page is a summary for the interviewer. Without a URL it uses
-the local backend (`npm run dev`). The inputs are in
-[`data/language-test-tl.json`](data/language-test-tl.json) — edit them freely.
+meaning) and a 10-question legal conversation to the real bots, in each language
+asked for (`tl` Tagalog – the default, `hi` Hindi, `ml` Malayalam, `ta` Tamil), and writes
+`backend/reports/language-test-<language>-<date>.pdf`, ready to print (made with Edge or
+Chrome), and an `.html` with an extra last page for the interviewer. With more than one
+language (`all` = Hindi, Malayalam, Tamil and Tagalog) there is also one sheet with all of them
+together, each sentence once with every language's answer under it. Each item has 1–5 rating boxes and a line for a better
+translation; of each legal answer only the first 3 sentences are printed (the full
+answers are in the `.json` next to it); the last page is a summary for the interviewer. Without a URL it uses
+the local backend (`npm run dev`). The inputs and the sheet's wording are in
+[`data/language-tests.json`](data/language-tests.json) (all languages in one file) — edit them freely.
+[LANGUAGE_TEST.md](LANGUAGE_TEST.md) explains how to run the session and how to put
+the caregivers' corrections back into the bots, with Hindi and Malayalam examples.
 
 ## Home-screen pages
 
@@ -319,10 +325,10 @@ language "full" in CareConnect:
 2. **The bots** – the language is listed in `routes/translate.js` (target + reader script),
    the contract summary (`services/contractReader.js`) and payment explanations
    (`services/payslips.js`); the legal assistant answers in whatever language the app sends.
-3. **Native-speaker check** – run a language test like the Tagalog one
-   (`npm run language-test`, with a `data/language-test-<lang>.json`), give the sheet to
-   caregivers, and put their corrections in `data/translation-style.json` – the translator
-   then follows them, as it does for Tagalog.
+3. **Native-speaker check** – run a language test (`npm run language-test -- <code>`, with a
+   an entry in `data/language-tests.json`; Tagalog, Hindi, Malayalam and Tamil exist), give the sheet to
+   caregivers, and put their corrections in `data/translation-style.json` – the translator and
+   the legal assistant then follow them. See [LANGUAGE_TEST.md](LANGUAGE_TEST.md).
 
 Summaries and payment explanations made before a language was added show in English.
 

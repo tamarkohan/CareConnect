@@ -36,6 +36,7 @@ const express = require("express");
 const router = express.Router();
 const { generate } = require("../services/geminiService");
 const { glossaryFor } = require("../services/glossary");
+const { styleGuide } = require("../services/translationStyle");
 const { parseJsonReply } = require("../services/jsonReply");
 const translations = require("../services/translationHistory");
 const { optionalAuth, requireAuth } = require("../services/users");
@@ -82,11 +83,14 @@ most likely meaning for a caregiver in Israel, and list the other real readings 
 3. A word or phrase with several common meanings where the text gives no context (slang vs. literal, a name vs. a word).
 4. A very short text whose language is unclear.
 For each alternative give its language and its meaning in the target language; for a Hebrew reading also add the
-Hebrew word in brackets: "<meaning> (<Hebrew word>)". Max 3. If none of the cases applies, "ambiguous" is false and
-"alternatives" is []. Only list readings of the text you were given — never examples or unrelated words.
+Hebrew word in brackets, e.g. "cup (כוס)" — readings in other languages get no brackets. Max 3. If none of the cases
+applies, "ambiguous" is false and "alternatives" is []. Only list readings of the text you were given — never examples
+or unrelated words. A literal, word-by-word meaning of the same words is NOT another reading (בית כנסת is only
+"synagogue", not also "house of gathering").
 
 Scripts: Malayalam in Malayalam script, Russian in Cyrillic, Hindi in Devanagari, Tamil in Tamil script,
-Hebrew in Hebrew letters, Tagalog and English in Latin letters.
+Hebrew in Hebrew letters, Tagalog and English in Latin letters. A translation into another language never contains
+Hebrew letters: translate every Hebrew word, or write it as it sounds in that language's alphabet.
 
 Respond ONLY with valid JSON in this exact shape (no extra text, no markdown fences):
 {"translatedText":"<translation>",
@@ -99,7 +103,8 @@ Respond ONLY with valid JSON in this exact shape (no extra text, no markdown fen
  "alternatives":[{"language":"<language of that reading, in English>","meaning":"<that meaning, in the target language>"}]}
 
 phonetic: the Hebrew text written as it sounds, in the reader's alphabet, so they can read it aloud.
-If the original is Hebrew, spell the original; if the translation is Hebrew, spell the translation; otherwise "".`;
+If the original is Hebrew, spell the original; if the translation is Hebrew, spell the translation; otherwise "".
+Spell EVERY word in the reader's alphabet, to the end: never copy Hebrew letters into it, not even one word.`;
 
 // Optional hint from the app; normally the model decides the kind of text itself.
 const CONTEXT_HINTS = {
@@ -112,22 +117,6 @@ const CONTEXT_HINTS = {
 const READER_LANGS = { en: "English", tl: "Tagalog", ml: "Malayalam", ru: "Russian", hi: "Hindi", ta: "Tamil" };
 // The alphabet "phonetic" (how to read the Hebrew aloud) is written in, per reader language.
 const READER_SCRIPTS = { Malayalam: "Malayalam script", Russian: "Cyrillic", Hindi: "Devanagari", Tamil: "Tamil script" };
-
-// How caregivers really speak each language (rules + corrected examples from the
-// caregivers' language test). Edit backend/data/translation-style.json to add more.
-const STYLE = require("../data/translation-style.json");
-
-function styleGuide(language) {
-  const style = STYLE[language];
-  if (!style?.rules?.length) return "";
-  const examples = (style.examples || [])
-    .map((e) => `Hebrew: ${e.he}\nNot: ${e.wrong}\nBut: ${e.right}`)
-    .join("\n\n");
-  return `<style language="${language}">\nCaregivers corrected earlier translations. Write ${language} like this:\n` +
-    style.rules.map((r) => `- ${r}`).join("\n") +
-    (examples ? `\nCorrected examples (learn the style, don't copy them into unrelated texts):\n${examples}` : "") +
-    `\n</style>`;
-}
 
 /**
  * Short inputs are where double meanings happen, and the general rule in the
@@ -157,7 +146,7 @@ function buildInstructions({ targetLanguage, context, readerLanguage, glossary, 
   return [
     `Translate into ${targetLanguage}.`,
     ambiguityHint(text),
-    `The reader's language is ${reader}: write "phonetic" in ${READER_SCRIPTS[reader] || "Latin letters"} and "note" in ${reader}.`,
+    `The reader's language is ${reader}: write "phonetic" in ${READER_SCRIPTS[reader] || "Latin letters"} (every word, no Hebrew letters) and "note" in ${reader}.`,
     CONTEXT_HINTS[context] || "",
     // The translation and the note are both read by the caregiver, so the style
     // applies to the target language and to the reader's language.
@@ -250,6 +239,7 @@ Then translate that extracted text.\n${instructions}`,
       if (!parsed?.translatedText) console.warn(`[translate] unreadable reply (attempt ${attempt + 1}): ${raw.slice(0, 120)}`);
     }
     if (!parsed?.translatedText) throw new Error("Unreadable reply from Gemini");
+    await fixStrayLetters(parsed, { targetLanguage, context, reader, text });
     const result = normaliseResult(parsed, { text, context });
 
     if (req.user && save !== false) {
@@ -284,6 +274,71 @@ router.post("/clear-history", requireAuth, async (req, res) => {
   }
 });
 
+// ── Letters the reader can't read ─────────────────────────────────────────────
+// The language tests showed the model sometimes leaves Hebrew words in a
+// translation or in the pronunciation ("ബെ-ערവ്"), or slips in letters of another
+// alphabet ("холим" for a Malayalam reader). Such an answer is asked for once more;
+// a pronunciation that is still mixed is left out rather than shown.
+const SCRIPT_OF = { Hebrew: "Hebrew", Malayalam: "Malayalam", Russian: "Cyrillic", Hindi: "Devanagari", Tamil: "Tamil" };
+const SHARED = /[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u; // Latin is fine too: "Acamol", "Form 17"
+
+/** The letters of `text` that are neither `language`'s alphabet nor Latin. */
+function strayLetters(text, language) {
+  const own = SCRIPT_OF[language] ? new RegExp(`\\p{Script=${SCRIPT_OF[language]}}`, "u") : null;
+  return [...String(text || "").matchAll(/[\p{L}\p{M}]/gu)]
+    .map((m) => m[0])
+    .filter((c) => !SHARED.test(c) && !own?.test(c))
+    .join("");
+}
+
+/** Which fields of the reply have letters the reader can't read. */
+function strayFields(r, { targetLanguage, reader }) {
+  const fields = [];
+  if (LANGUAGES.includes(targetLanguage) && targetLanguage !== "Hebrew" && strayLetters(r.translatedText, targetLanguage)) fields.push("translatedText");
+  if (r.phonetic && strayLetters(r.phonetic, reader)) fields.push("phonetic");
+  return fields;
+}
+
+/** Asks once more for the fields with stray letters, and keeps the new ones only if they are clean. */
+async function fixStrayLetters(parsed, { targetLanguage, context, reader: readerLanguage, text }) {
+  const reader = LANGUAGES.includes(readerLanguage) && readerLanguage !== "Hebrew" ? readerLanguage : "English";
+  const fields = strayFields(parsed, { targetLanguage, reader });
+  if (!fields.length) return;
+  const original = String(text || parsed.sourceText || "");
+  const script = READER_SCRIPTS[reader] || "Latin letters";
+  const asks = {
+    translatedText: `- "translatedText" has letters that are not ${targetLanguage}: write ALL of it in ${targetLanguage}; ` +
+      `translate every Hebrew word, and write names as they sound in ${targetLanguage} letters.`,
+    phonetic: `- "phonetic" has Hebrew letters or letters of another alphabet: write the WHOLE Hebrew text as it sounds, ` +
+      `every word, in ${script} only.`,
+  };
+  console.warn(`[translate] stray letters in ${fields.join(" + ")} – asking again`);
+  let fix = null;
+  if (original.trim()) try {
+    const { text: raw } = await generate({
+      system: TRANSLATOR_SYSTEM_PROMPT,
+      contents: [
+        buildInstructions({ targetLanguage, context, readerLanguage: reader, glossary: glossaryFor(original), text: original }),
+        `Text to translate:\n${original}`,
+        `Your earlier answer: ${JSON.stringify({ translatedText: parsed.translatedText, phonetic: parsed.phonetic })}`,
+        `Fix it:\n${fields.map((f) => asks[f]).join("\n")}`,
+        `Answer ONLY with JSON: {"translatedText":"…","phonetic":"…"}`,
+      ].join("\n\n"),
+      json: true,
+    });
+    fix = parseJsonReply(raw);
+  } catch (err) {
+    console.warn("[translate] second try failed:", err.message);
+  }
+  for (const field of fields) {
+    const value = typeof fix?.[field] === "string" ? fix[field].trim() : "";
+    const language = field === "phonetic" ? reader : targetLanguage;
+    if (value && !strayLetters(value, language)) parsed[field] = value;
+    else if (field === "phonetic") parsed.phonetic = ""; // better none than one the reader can't read
+    // A translation that is still mixed is kept: better than none.
+  }
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 /** For comparing meanings: lowercase, no brackets, no punctuation. */
 const sameMeaning = (a, b) => {
@@ -291,12 +346,25 @@ const sameMeaning = (a, b) => {
   return n(a) === n(b);
 };
 
+const firstWord = (s) => String(s || "").toLowerCase().split(/[^a-z]+/).filter(Boolean)[0] || "";
+
+/** "every or all (<Spanish>)" → "every or all": the prompt's placeholder copied, or the language that is shown next to it anyway. */
+function cleanMeaning(meaning, language) {
+  let m = meaning.replace(/\(\s*<[^>]*>\s*\)/g, "").replace(/<[^>]*>/g, "");
+  if (language) m = m.replace(new RegExp(`\\(\\s*${language.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\)\\s*$`, "i"), "");
+  return m.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
 /** Always the same fields, as short strings. */
 function normaliseResult(r, { text, context }) {
   const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const category = ["medical", "transit", "slang", "general"].includes(r.category)
     ? r.category
     : CONTEXT_HINTS[context] !== undefined ? context : "general";
+  // Hebrew typed in Latin letters ("kupat cholim"): the other reading is in another language
+  // (e.g. Spanish "toda"). A second Hebrew "reading" is the same words taken literally.
+  const hebrewInLatin = /^[A-Za-z' -]+$/.test(String(text || "").trim()) &&
+    String(text).trim().split(/\s+/).length <= 3 && firstWord(r.detectedLanguage) === "hebrew";
   return {
     translatedText: str(r.translatedText, 10_000),
     detectedLanguage: str(r.detectedLanguage, 40) || "unknown",
@@ -306,8 +374,9 @@ function normaliseResult(r, { text, context }) {
     category,
     // Only when the model says it had to guess, and never the same as the main answer.
     alternatives: ((r.ambiguous === true || r.ambiguous === "true") && Array.isArray(r.alternatives) ? r.alternatives : [])
-      .map((a) => ({ language: str(a?.language, 40), meaning: str(a?.meaning, 200) }))
+      .map((a) => ({ language: str(a?.language, 40), meaning: cleanMeaning(str(a?.meaning, 200), str(a?.language, 40)) }))
       .filter((a) => a.meaning && !sameMeaning(a.meaning, str(r.translatedText, 10_000)))
+      .filter((a) => !(hebrewInLatin && firstWord(a.language) === "hebrew"))
       .slice(0, 3),
   };
 }
