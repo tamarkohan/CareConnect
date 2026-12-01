@@ -10,10 +10,11 @@ No retraining is needed.
 ```bash
 cd backend
 npm run demo:reset                                  # clean demo account with the fake contract
-npm run language-test -- tl ta https://careconnect-il-app-id9mu.ondigitalocean.app
+npm run language-test -- all https://careconnect-il-app-id9mu.ondigitalocean.app
 ```
 
-- `tl` = Tagalog (the default), `hi` = Hindi, `ml` = Malayalam, `ta` = Tamil. One or more codes.
+- `all` = every language: Hindi, Malayalam, Tamil and Tagalog. Or name them:
+  `hi` = Hindi, `ml` = Malayalam, `ta` = Tamil, `tl` = Tagalog (the default), e.g. `-- tl ta`.
 - Without a URL it uses the local backend (`npm run dev`).
 - If some items fail (Gemini busy), add `--retry-failed` to the same command: only those are redone.
 - Output, per language, in `backend/reports/`:
@@ -23,6 +24,13 @@ npm run language-test -- tl ta https://careconnect-il-app-id9mu.ondigitalocean.a
   - `language-test-tamil-<date>.html` – the same sheet plus a last page for you (not the
     raters): the kind of text the app chose and which AI model answered. Open it in the browser.
   - `language-test-tamil-<date>.json` – the full answers.
+- With more than one language there is also **one sheet with all of them together**
+  (`language-test-all-languages-<date>.pdf` for `all`): each Hebrew sentence and each
+  legal question once, with every language's answer under it and small rating boxes
+  next to each. The first page explains the scores in each language. It is for raters
+  who speak several of the languages (many caregivers from India read Hindi as well as
+  their own language) and for you, to compare the languages side by side. Raters rate
+  only the languages they speak.
 
 ### If it doesn't run
 

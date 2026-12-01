@@ -19,6 +19,9 @@
  *   npm run language-test                    Tagalog, against the local backend (npm run dev)
  *   npm run language-test -- hi ml           Hindi and Malayalam (any codes in the file:
  *                                            tl Tagalog, hi Hindi, ml Malayalam, ta Tamil)
+ *   npm run language-test -- all             every language in the file
+ *   With more than one language there is also a sheet with all of them together:
+ *   each sentence once, with every language's answer under it.
  *   npm run language-test -- hi https://careconnect-il-app-id9mu.ondigitalocean.app
  *                                            against the live site
  *   npm run language-test -- hi --retry-failed
@@ -26,7 +29,8 @@
  *                                            today's run (keeps the rest)
  *   … --no-pdf                               don't make the PDF
  *
- * Output: backend/reports/language-test-<language>-<date>.pdf   (for the raters, ready to print)
+ * Output: backend/reports/language-test-<language>-<date>.pdf   (for the raters, ready to print;
+ *                                                               "all-languages" for the sheet with all of them)
  *         backend/reports/language-test-<language>-<date>.html  (the same + a last page for the interviewer)
  *         backend/reports/language-test-<language>-<date>.json  (raw answers)
  * The PDF is printed with Edge or Chrome, whichever is installed (BROWSER_PATH to choose).
@@ -41,8 +45,9 @@ const { pathToFileURL } = require("url");
 const args = process.argv.slice(2);
 const RETRY_FAILED = args.includes("--retry-failed");
 const NO_PDF = args.includes("--no-pdf");
+const ALL = args.includes("all");
 const CODES = args.filter((a) => /^[a-z]{2}$/.test(a));
-const BASE = (args.find((a) => !a.startsWith("--") && !CODES.includes(a)) || process.env.LANGTEST_URL || "http://localhost:3000").replace(/\/+$/, "");
+const BASE = (args.find((a) => !a.startsWith("--") && a !== "all" && !CODES.includes(a)) || process.env.LANGTEST_URL || "http://localhost:3000").replace(/\/+$/, "");
 const OUT_DIR = path.join(__dirname, "../reports");
 const PAUSE_MS = 1500; // be gentle with the Gemini free tier
 const ANSWER_SENTENCES = 3; // of each legal answer, on the sheet
@@ -164,24 +169,11 @@ const scale = (label) => `
   </div>`;
 const lineField = (label) => `<div class="field"><span class="q">${label}</span><span class="line"></span></div>`;
 
-function buildHtml({ test, translations, legal, contractName, date, forRaters = false }) {
-  const S = test.sheet;
-  let n = 0;
-  const trItems = Object.keys(S.groups)
-    .map((g) => {
-      const items = translations.filter((t) => t.group === g);
-      if (!items.length) return "";
-      return `<h2>${esc(S.groups[g])}</h2>` + items.map((t) => {
-        n++;
-        const r = t.result || {};
-        return `
-        <div class="item">
-          <div class="num">${n}</div>
-          <div class="body">
-            <div class="label">${esc(S.original)}</div>
-            <div class="he" dir="auto">${esc(t.he)}</div>
-            <div class="key"><b>${esc(S.meaning)}</b> ${esc(t.en)}</div>
-            <div class="label">${esc(S.appTranslation)}</div>
+/** The app's translation of one sentence and its rating boxes, worded in the sheet's language. */
+function translationBlock(S, t, { withLabel = true } = {}) {
+  const r = t.result || {};
+  return `
+            ${withLabel ? `<div class="label">${esc(S.appTranslation)}</div>` : ""}
             ${t.error ? `<div class="err">Error: ${esc(t.error)}</div>` : `
             <div class="answer">${esc(r.translatedText)}</div>
             ${r.phonetic ? `<div class="small"><b>${esc(S.pronunciation)}</b> ${esc(r.phonetic)}</div>` : ""}
@@ -190,46 +182,37 @@ function buildHtml({ test, translations, legal, contractName, date, forRaters = 
             <div class="ratings">
               ${scale(esc(S.rateMeaning))}
               ${scale(esc(S.rateNatural))}
-              ${g === "double" ? scale(esc(S.rateAlternatives)) : ""}
+              ${t.group === "double" ? scale(esc(S.rateAlternatives)) : ""}
               ${lineField(esc(S.betterTranslation))}
-            </div>
-          </div>
-        </div>`;
-      }).join("");
-    })
-    .join("");
+            </div>`;
+}
 
-  const legalItems = legal.map((m, i) => `
-    <div class="item">
-      <div class="num">${i + 1}</div>
-      <div class="body">
-        <div class="label">${esc(S.question)}</div>
-        <div class="question">${esc(m.question)}</div>
-        ${m.en || m.he ? `<div class="key"><b>${esc(S.meaning)}</b> ${[m.en, m.he].filter(Boolean).map((x) => `<bdi>${esc(x)}</bdi>`).join(" · ")}</div>` : ""}
+/** The start of the legal assistant's answer and its rating boxes. */
+function legalBlock(S, m) {
+  return `
         <div class="label">${esc(S.appAnswer)}</div>
         ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer))}</div>`}
         <div class="ratings">
           ${scale(esc(S.rateEasy))}
           ${scale(esc(S.rateNatural))}
           ${lineField(esc(S.betterWords))}
-        </div>
-      </div>
-    </div>`).join("");
+        </div>`;
+}
 
-  const summaryRows = translations.map((t, i) => {
-    const r = t.result || {};
-    const expected = t.group === "double" ? "—" : t.group;
-    const ok = t.group === "double" || r.category === t.group;
-    return `<tr><td>${i + 1}</td><td dir="auto">${esc(t.he)}</td><td>${esc(expected)}</td>
-      <td class="${ok ? "" : "bad"}">${esc(r.category || "error")}</td>
-      <td>${r.alternatives?.length ? esc(r.alternatives.map((a) => a.meaning).join(" · ")) : "—"}</td>
-      <td class="${r.model && r.model !== PRIMARY ? "bad" : ""}">${esc(r.model || "—")}</td></tr>`;
+const meaningLine = (label, ...texts) =>
+  `<div class="key"><b>${esc(label)}</b> ${texts.filter(Boolean).map((x) => `<bdi>${esc(x)}</bdi>`).join(" · ")}</div>`;
+
+/** The translations grouped by kind of text (medical, transport, …), numbered 1–25. */
+function byGroup(groups, translations, render) {
+  let n = 0;
+  return Object.keys(groups).map((g) => {
+    const items = translations.map((t, i) => ({ t, i })).filter(({ t }) => t.group === g);
+    if (!items.length) return "";
+    return `<h2>${esc(groups[g])}</h2>` + items.map(({ t, i }) => render(t, i, ++n)).join("");
   }).join("");
+}
 
-  return `<!doctype html>
-<html lang="${esc(test.readerLanguage)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(S.title)}</title>
-<style>
+const CSS = `
   :root { --ink:#071e27; --muted:#556; --line:#cfe6f2; --blue:#005dac; --bg:#f3faff; }
   * { box-sizing: border-box; }
   @page { size: A4; margin: 14mm 12mm; }
@@ -260,15 +243,86 @@ function buildHtml({ test, translations, legal, contractName, date, forRaters = 
   .box { width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
   .field { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0 2px; }
   .line { flex: 1 1 180px; border-bottom: 1px solid var(--ink); min-height: 22px; } /* after a long label: on its own line */
+  /* All languages on one sheet: one sentence, a block per language – the answer on
+     the left, small rating boxes on the right. */
+  .item.multi { break-inside: auto; }
+  .lang { display: flex; gap: 14px; border-top: 2px solid var(--line); margin-top: 10px; padding-top: 6px; break-inside: avoid; }
+  .lang-main { flex: 1; min-width: 0; }
+  .lang-rate { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding-top: 22px; }
+  .mini { display: flex; flex-direction: column; gap: 1px; }
+  .mini .q { font-size: 11px; color: var(--muted); }
+  .mini .boxes { gap: 4px; }
+  .mini .box { width: 22px; height: 22px; font-size: 11px; border-width: 1.2px; border-radius: 5px; }
+  .multi .answer { font-size: 15px; padding: 6px 9px; }
+  .multi .field { margin-top: 6px; }
+  .keep { break-inside: avoid; } /* the Hebrew sentence stays with the first language */
+  .lang-name { font-weight: 700; color: var(--blue); font-size: 15px; }
+  .lang-name .label { display: inline; margin-left: 6px; }
+  .how { margin-top: 10px; font-size: 12px; }
+  .how td { padding: 4px 6px; }
   .interviewer { font-size: 13px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
   th { background: var(--bg); }
-  td.bad { color: #c62828; font-weight: 700; }
+  .bad { color: #c62828; font-weight: 700; }
   .pb { break-before: page; }
-  @media print { .page { padding: 0; } .item { border-color: #999; } .noprint { display: none; } }
+  @media print { .page { padding: 0; } .item { border-color: #999; } .noprint { display: none; } }`;
+
+const page = ({ lang, title, body }) => `<!doctype html>
+<html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<style>${CSS}
 </style></head>
 <body><div class="page">
+${body}
+</div></body></html>`;
+
+const interviewerFooter = () => `
+    <p>Answers from a backup model (not ${esc(PRIMARY)}) usually happen when the free daily Gemini quota is used up;
+    they can be weaker than what users normally get.</p>
+    <p>Server: ${esc(BASE)} · generated ${esc(new Date().toISOString())}</p>
+    <p><b>Next:</b> put the caregivers' corrections into the bots (data/translation-style.json and
+    data/glossary.json) — see backend/LANGUAGE_TEST.md.</p>`;
+
+/** The kind of text the app chose, red when it isn't the group the sentence was written for. */
+const chosenKind = (t) => {
+  const r = t.result || {};
+  const ok = t.group === "double" || r.category === t.group;
+  return `<span class="${ok ? "" : "bad"}">${esc(r.category || "error")}</span>`;
+};
+const otherMeanings = (t) => (t.result?.alternatives?.length ? esc(t.result.alternatives.map((a) => a.meaning).join(" · ")) : "—");
+const modelCell = (x) => `<span class="${x.model && x.model !== PRIMARY ? "bad" : ""}">${esc(x.model || (x.error ? "error" : "—"))}</span>`;
+
+/** One language's sheet. */
+function buildHtml({ test, translations, legal, contractName, date, forRaters = false }) {
+  const S = test.sheet;
+  const trItems = byGroup(S.groups, translations, (t, i, n) => `
+        <div class="item">
+          <div class="num">${n}</div>
+          <div class="body">
+            <div class="label">${esc(S.original)}</div>
+            <div class="he" dir="auto">${esc(t.he)}</div>
+            ${meaningLine(S.meaning, t.en)}
+            ${translationBlock(S, t)}
+          </div>
+        </div>`);
+
+  const legalItems = legal.map((m, i) => `
+    <div class="item">
+      <div class="num">${i + 1}</div>
+      <div class="body">
+        <div class="label">${esc(S.question)}</div>
+        <div class="question">${esc(m.question)}</div>
+        ${m.en || m.he ? meaningLine(S.meaning, m.en, m.he) : ""}
+        ${legalBlock(S, m)}
+      </div>
+    </div>`).join("");
+
+  const summaryRows = translations.map((t, i) => `<tr><td>${i + 1}</td><td dir="auto">${esc(t.he)}</td>
+      <td>${esc(t.group === "double" ? "—" : t.group)}</td><td>${chosenKind(t)}</td><td>${otherMeanings(t)}</td>
+      <td>${modelCell(t.result || t)}</td></tr>`).join("");
+
+  return page({ lang: test.readerLanguage, title: S.title, body: `
   <h1>${esc(S.title)}</h1>
   <p class="sub">${esc(fill(S.subtitle, { date, translations: translations.length, questions: legal.length }))}</p>
 
@@ -294,14 +348,143 @@ function buildHtml({ test, translations, legal, contractName, date, forRaters = 
     <p>Kind of text the app chose on its own, compared with the group the sentence was written for. Red = different.</p>
     <table><thead><tr><th>#</th><th>Input</th><th>Group</th><th>App chose</th><th>Could also mean</th><th>Model</th></tr></thead>
     <tbody>${summaryRows}</tbody></table>
-    <p><b>Legal answers by model:</b> ${legal.map((m, i) => `${i + 1}: ${esc(m.model || (m.error ? "error" : "?"))}`).join(" · ")}</p>
-    <p>Answers from a backup model (not ${esc(PRIMARY)}) usually happen when the free daily Gemini quota is used up;
-    they can be weaker than what users normally get.</p>
-    <p>Server: ${esc(BASE)} · generated ${esc(new Date().toISOString())}</p>
-    <p><b>Next:</b> put the caregivers' corrections into the bots (data/translation-style.json and
-    data/glossary.json) — see backend/LANGUAGE_TEST.md.</p>
-  </div>`}
-</div></body></html>`;
+    <p><b>Legal answers by model:</b> ${legal.map((m, i) => `${i + 1}: ${modelCell(m)}`).join(" · ")}</p>
+    ${interviewerFooter()}
+  </div>`}` });
+}
+
+/**
+ * All the languages on one sheet: each Hebrew sentence (and each legal question)
+ * once, with every language's answer under it, rated in that language's words.
+ * A rater who speaks several of the languages rates them all on one sheet.
+ */
+function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = false }) {
+  const names = runs.map((r) => r.test.nativeName || r.test.language).join(" · ");
+  const nativePart = (label) => String(label).split(" · ")[0]; // "क्या मतलब सही है? · Is the meaning correct?" → the first part
+  const langHead = (test) =>
+    `<div class="lang-name">${esc(test.nativeName || test.language)}${test.nativeName && test.nativeName !== test.language ? ` <span class="label">${esc(test.language)}</span>` : ""}</div>`;
+  const mini = (label) => `<div class="mini"><span class="q">${esc(label)}</span>
+              <span class="boxes">${[1, 2, 3, 4, 5].map((n) => `<span class="box">${n}</span>`).join("")}</span></div>`;
+
+  // The Hebrew sentence is kept on the page of the first language's block.
+  const trItems = byGroup(C.groups, runs[0].translations, (t, i, n) => {
+    const blocks = runs.map(({ test, translations }) => {
+      const S = test.sheet;
+      const x = translations[i] || {};
+      const r = x.result || {};
+      return `
+          <div class="lang">
+            <div class="lang-main">
+              ${langHead(test)}
+              ${x.error ? `<div class="err">Error: ${esc(x.error)}</div>` : `
+              <div class="answer">${esc(r.translatedText)}</div>
+              ${r.phonetic ? `<div class="small"><b>${esc(S.pronunciation)}</b> ${esc(r.phonetic)}</div>` : ""}
+              ${r.note ? `<div class="small"><b>${esc(S.note)}</b> ${esc(r.note)}</div>` : ""}
+              ${r.alternatives?.length ? `<div class="small"><b>${esc(S.couldAlsoMean)}</b> ${r.alternatives.map((a) => `${esc(a.meaning)}${a.language ? ` (${esc(a.language)})` : ""}`).join(" · ")}</div>` : ""}`}
+              ${lineField(esc(S.betterTranslation))}
+            </div>
+            <div class="lang-rate">
+              ${mini(C.rateMeaning)}
+              ${mini(C.rateNatural)}
+              ${t.group === "double" ? mini(C.rateAlternatives) : ""}
+            </div>
+          </div>`;
+    });
+    return `
+        <div class="item multi">
+          <div class="num">${n}</div>
+          <div class="body">
+            <div class="keep">
+              <div class="label">${esc(C.original)}</div>
+              <div class="he" dir="auto">${esc(t.he)}</div>
+              ${meaningLine(C.meaning, t.en)}
+              ${blocks[0]}
+            </div>
+            ${blocks.slice(1).join("")}
+          </div>
+        </div>`;
+  });
+
+  const legalItems = runs[0].legal.map((first, i) => {
+    const blocks = runs.map(({ test, legal }) => {
+      const S = test.sheet;
+      const m = legal[i] || {};
+      return `
+          <div class="lang">
+            <div class="lang-main">
+              ${langHead(test)}
+              <div class="question">${esc(m.question)}</div>
+              <div class="label">${esc(S.appAnswer)}</div>
+              ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer))}</div>`}
+              ${lineField(esc(S.betterWords))}
+            </div>
+            <div class="lang-rate">
+              ${mini(C.rateEasy)}
+              ${mini(C.rateNatural)}
+            </div>
+          </div>`;
+    });
+    return `
+    <div class="item multi">
+      <div class="num">${i + 1}</div>
+      <div class="body">
+        <div class="keep">
+          <div class="label">${esc(C.question)}</div>
+          ${meaningLine(C.meaning, first.en, first.he)}
+          ${blocks[0]}
+        </div>
+        ${blocks.slice(1).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  const summaryRows = runs[0].translations.map((t, i) => `<tr><td>${i + 1}</td><td dir="auto">${esc(t.he)}</td>
+      <td>${esc(t.group === "double" ? "—" : t.group)}</td>
+      ${runs.map(({ translations }) => `<td>${chosenKind(translations[i])}<br>${otherMeanings(translations[i])}</td>`).join("")}</tr>`).join("");
+
+  // What the scores mean, in each language (from that language's own sheet).
+  const howTable = `
+    <table class="how"><thead><tr><th></th><th>1 – 5</th><th>${esc(C.rateMeaning)}</th><th>${esc(C.rateNatural)}</th><th>${esc(C.rateEasy)}</th></tr></thead>
+    <tbody>${runs.map(({ test }) => {
+      const S = test.sheet;
+      return `<tr><td><b>${esc(test.nativeName || test.language)}</b><br>${esc(S.onlyYours || "")}</td>
+        <td>${S.scale.map((label, i) => `${i + 1} = ${esc(label.split(" / ")[0])}`).join("<br>")}</td>
+        <td>${esc(nativePart(S.rateMeaning))}</td><td>${esc(nativePart(S.rateNatural))}</td><td>${esc(nativePart(S.rateEasy))}</td></tr>`;
+    }).join("")}</tbody></table>`;
+
+  return page({ lang: "en", title: C.title, body: `
+  <h1>${esc(C.title)}</h1>
+  <p class="sub">${esc(fill(C.subtitle, { languages: names, date, translations: runs[0].translations.length, questions: runs[0].legal.length }))}</p>
+
+  <div class="intro">
+    ${md(C.intro)}
+    <div class="legend">${C.scale.map((label, i) => `<span><b>${i + 1}</b> = ${esc(label)}</span>`).join("")}</div>
+    ${howTable}
+  </div>
+
+  <div class="who">
+    ${C.who.map((label) => lineField(esc(label))).join("\n    ")}
+  </div>
+
+  <h1 class="pb" style="margin-top:28px">${esc(C.part1)}</h1>
+  <p class="sub">${esc(fill(C.part1Sub, { languages: names }))}</p>
+  ${trItems}
+
+  <h1 class="pb" style="margin-top:28px">${esc(C.part2)}</h1>
+  <p class="sub">${esc(fill(C.part2Sub, { contract: contractName || "demo contract" }))}</p>
+  ${legalItems}
+
+  ${forRaters ? "" : `<div class="pb interviewer">
+    <h2>For the interviewer (not for raters)</h2>
+    <p>Per language: the kind of text the app chose (red = not the group the sentence was written for), then "could also mean".</p>
+    <table><thead><tr><th>#</th><th>Input</th><th>Group</th>${runs.map(({ test }) => `<th>${esc(test.language)}</th>`).join("")}</tr></thead>
+    <tbody>${summaryRows}</tbody></table>
+    ${runs.map(({ test, translations, legal }) => {
+      const backup = [...translations.map((t) => t.result || t), ...legal].filter((x) => x.model && x.model !== PRIMARY).length;
+      return `<p><b>${esc(test.language)}:</b> ${backup ? `<span class="bad">${backup} answers from a backup model</span>` : "all answers from the main model"}.</p>`;
+    }).join("")}
+    ${interviewerFooter()}
+  </div>`}` });
 }
 
 // ── PDF ──────────────────────────────────────────────────────────────────────
@@ -347,18 +530,40 @@ function printPdf(htmlFile, pdfFile) {
 // ── Run ──────────────────────────────────────────────────────────────────────
 const TESTS_FILE = path.join(__dirname, "../data/language-tests.json");
 
-/** One language's test: the shared sentences + that language's sheet wording and legal questions. */
-function loadTest(code) {
-  const { translations, languages } = JSON.parse(fs.readFileSync(TESTS_FILE, "utf8"));
-  const lang = languages[code];
-  if (!lang) {
-    throw new Error(`No test for "${code}" in data/language-tests.json. Available: ${Object.keys(languages).join(", ")}`);
+/**
+ * The tests asked for: each with the shared sentences + that language's sheet
+ * wording and legal questions. "all" = every language in the file.
+ */
+function loadTests() {
+  const { translations, languages, combined } = JSON.parse(fs.readFileSync(TESTS_FILE, "utf8"));
+  const codes = ALL ? Object.keys(languages) : CODES.length ? [...new Set(CODES)] : ["tl"];
+  const tests = codes.map((code) => {
+    const lang = languages[code];
+    if (!lang) {
+      throw new Error(`No test for "${code}" in data/language-tests.json. Available: ${Object.keys(languages).join(", ")} (or all)`);
+    }
+    return { ...lang, readerLanguage: code, translations: lang.translations || translations };
+  });
+  return { tests, combined, all: codes.length === Object.keys(languages).length };
+}
+
+/** Writes a sheet's HTML (with the interviewer's page) and, for the raters, its PDF (without). */
+function writeSheet(base, build) {
+  fs.writeFileSync(`${base}.html`, build(false));
+  let pdf = null;
+  if (!NO_PDF) {
+    const ratersHtml = `${base}.raters.html`;
+    fs.writeFileSync(ratersHtml, build(true));
+    const problem = printPdf(ratersHtml, `${base}.pdf`);
+    fs.rmSync(ratersHtml, { force: true });
+    if (problem) console.log(`(No PDF: ${problem}. Print the HTML from the browser instead.)`);
+    else pdf = `${base}.pdf`;
   }
-  return { ...lang, readerLanguage: code, translations: lang.translations || translations };
+  return { html: `${base}.html`, pdf };
 }
 
 async function main() {
-  const tests = (CODES.length ? CODES : ["tl"]).map(loadTest);
+  const { tests, combined, all } = loadTests();
   const signIn = await api("/api/auth/request-code", { phone: "123" }).catch((err) => {
     if (err.blocked || /certificate/.test(err.message)) throw err;
     throw new Error(`Could not sign in as the demo account (${err.message}). Is DEMO_LOGIN=true on that server?`);
@@ -370,11 +575,22 @@ async function main() {
   if (!contract) console.warn("⚠ The demo account has no contract: run `npm run demo:reset` first for contract-based answers.");
 
   const files = [];
+  const runs = [];
   let failed = 0;
   for (const test of tests) {
     const result = await runTest(test, contract);
     files.push(result.file);
+    runs.push(result.run);
     failed += result.failed;
+  }
+
+  // Several languages: also one sheet with all of them together.
+  if (runs.length > 1 && combined) {
+    const date = runs[0].date;
+    const name = all ? "all-languages" : runs.map((r) => r.test.language.toLowerCase()).join("-");
+    console.log(`\nOne sheet with ${runs.map((r) => r.test.language).join(", ")} together`);
+    files.push(writeSheet(path.join(OUT_DIR, `language-test-${name}-${date}`), (forRaters) =>
+      buildCombinedHtml({ runs, combined, contractName: contract?.fileName, date, forRaters })));
   }
 
   const retry = `npm.cmd run language-test -- ${[...args.filter((a) => a !== "--retry-failed"), "--retry-failed"].join(" ")}`;
@@ -384,7 +600,7 @@ async function main() {
   console.log(`With the interviewer's last page (open in the browser, print with Ctrl+P):\n  ${files.map((f) => f.html).join("\n  ")}`);
 }
 
-/** Runs one language's test and writes its sheet. @returns {{ file: string, failed: number }} */
+/** Runs one language's test and writes its sheet. @returns {{ file: { html, pdf }, run: object, failed: number }} */
 async function runTest(test, contract) {
   console.log(`\nLanguage test (${test.language}) against ${BASE}`);
   const date = new Date().toISOString().slice(0, 10);
@@ -456,20 +672,8 @@ async function runTest(test, contract) {
 
   saveAnswers();
   const sheet = { test, translations, legal, contractName: contract?.fileName, date };
-  fs.writeFileSync(`${base}.html`, buildHtml(sheet));
-
-  // The PDF is for the raters: without the interviewer's page.
-  let pdf = null;
-  if (!NO_PDF) {
-    const ratersHtml = `${base}.raters.html`;
-    fs.writeFileSync(ratersHtml, buildHtml({ ...sheet, forRaters: true }));
-    const problem = printPdf(ratersHtml, `${base}.pdf`);
-    fs.rmSync(ratersHtml, { force: true });
-    if (problem) console.log(`(No PDF: ${problem}. Print the HTML from the browser instead.)`);
-    else pdf = `${base}.pdf`;
-  }
-
-  return { file: { html: `${base}.html`, pdf }, failed: [...translations, ...legal].filter((x) => x.error).length };
+  const file = writeSheet(base, (forRaters) => buildHtml({ ...sheet, forRaters }));
+  return { file, run: { test, translations, legal, date }, failed: [...translations, ...legal].filter((x) => x.error).length };
 }
 
 main().catch((err) => {
