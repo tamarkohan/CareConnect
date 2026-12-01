@@ -314,7 +314,7 @@ async function fixStrayLetters(parsed, { targetLanguage, context, reader: reader
   };
   console.warn(`[translate] stray letters in ${fields.join(" + ")} – asking again`);
   let fix = null;
-  try {
+  if (original.trim()) try {
     const { text: raw } = await generate({
       system: TRANSLATOR_SYSTEM_PROMPT,
       contents: [
