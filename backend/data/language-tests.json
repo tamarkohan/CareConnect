@@ -1,0 +1,268 @@
+{
+  "_about": "All the caregivers' language tests, for `npm run language-test -- <codes>` (see LANGUAGE_TEST.md). 'translations' are the 25 Hebrew sentences, the same for every language so the languages can be compared; 'en' is what each really means, shown to the raters as the answer key. 'languages' has one entry per language, under its app code (tl, hi, ml, ta): 'sheet' is the wording of its printed sheet, and 'legal' is one 10-question conversation with the legal assistant, written the way caregivers type, each question with its meaning in English ('en') and Hebrew ('he'). To add a language, copy an entry and translate 'sheet' and the questions. Have a native speaker check the wording and the questions before printing. Edit freely.",
+  "translations": [
+    { "group": "medical", "he": "לתת לו כדור אקמול אחד כל 6 שעות, לא יותר מ-4 ביום", "en": "Give him one Acamol (paracetamol) tablet every 6 hours, not more than 4 tablets a day." },
+    { "group": "medical", "he": "לבדוק סוכר לפני ארוחת בוקר ולרשום בטבלה", "en": "Check (blood) sugar before breakfast and write it in the chart." },
+    { "group": "medical", "he": "אם יש לה חום מעל 38 – להתקשר מיד לרופא", "en": "If she has a fever above 38, call the doctor immediately." },
+    { "group": "medical", "he": "יש לו תור במרפאה של מכבי ביום שלישי ב-10:30, צריך להביא את טופס 17", "en": "He has an appointment at the Maccabi clinic on Tuesday at 10:30; you need to bring Form 17." },
+    { "group": "medical", "he": "קומדין רק בערב, אחרי האוכל. לא לתת יחד עם אופטלגין", "en": "Coumadin only in the evening, after food. Don't give it together with Optalgin." },
+
+    { "group": "transit", "he": "קחי את קו 5 מהתחנה המרכזית ורדי בתחנה של בית החולים", "en": "Take bus line 5 from the central bus station and get off at the hospital stop." },
+    { "group": "transit", "he": "צריך לטעון את הרב קו לפני שעולים לאוטובוס", "en": "You need to top up the Rav-Kav card before getting on the bus." },
+    { "group": "transit", "he": "הרכבת לחיפה יוצאת מתחנת סבידור מרכז כל חצי שעה", "en": "The train to Haifa leaves from Savidor Center station every half hour." },
+    { "group": "transit", "he": "ביום שישי אחרי הצהריים אין אוטובוסים עד מוצאי שבת", "en": "On Friday afternoon there are no buses until Saturday night (end of Shabbat)." },
+    { "group": "transit", "he": "תרדי ברחוב ויצמן ליד הסופר, ואני אחכה לך שם", "en": "Get off on Weizmann Street next to the supermarket, and I'll wait for you there." },
+
+    { "group": "slang", "he": "סבבה, יאללה נצא בעוד רבע שעה", "en": "OK, come on, we'll leave in a quarter of an hour." },
+    { "group": "slang", "he": "הוא היום קצת סחוט, תני לו לנוח", "en": "He's a bit exhausted today, let him rest." },
+    { "group": "slang", "he": "אל תדאגי, זה בקטנה", "en": "Don't worry, it's no big deal." },
+    { "group": "slang", "he": "תכלס, היא צריכה מישהו איתה כל הזמן", "en": "Basically, she needs someone with her all the time." },
+    { "group": "slang", "he": "האוכל שלך חבל על הזמן!", "en": "Your food is amazing!" },
+
+    { "group": "general", "he": "הבת שלה, מיכל, תגיע מרעננה בערב", "en": "Her daughter, Michal, will come from Ra'anana in the evening." },
+    { "group": "general", "he": "צריך להביא את הדרכון לרשות האוכלוסין ביום ראשון", "en": "You need to bring the passport to the Population (and Immigration) Authority on Sunday." },
+    { "group": "general", "he": "ביטוח לאומי שלחו מכתב, תשאירי אותו על השולחן", "en": "National Insurance sent a letter, leave it on the table." },
+    { "group": "general", "he": "בשבת כולנו אוכלים אצל סבתא, תכיני משהו קטן", "en": "On Shabbat we all eat at grandma's, prepare something small." },
+    { "group": "general", "he": "תודה רבה על כל מה שאת עושה בשבילו", "en": "Thank you very much for everything you do for him." },
+
+    { "group": "double", "he": "hola", "en": "Spanish \"hello\" — or Hebrew חולה \"sick\" written in Latin letters. Both meanings should appear." },
+    { "group": "double", "he": "ספר", "en": "Without vowels: \"book\", \"barber\", or \"he told / counted\". More than one meaning should appear." },
+    { "group": "double", "he": "toda", "en": "Hebrew תודה \"thank you\" in Latin letters — or Spanish \"all\". Both meanings should appear." },
+    { "group": "double", "he": "kupat cholim", "en": "Hebrew קופת חולים \"health fund\" in Latin letters. Only one meaning — no \"could also mean\"." },
+    { "group": "double", "he": "בית חולים", "en": "\"Hospital\". Only one meaning — no \"could also mean\"." }
+  ],
+  "languages": {
+    "tl": {
+      "language": "Tagalog",
+      "sheet": {
+        "title": "CareConnect – Pagsusuri ng Tagalog",
+        "subtitle": "Tagalog language test · {date} · {translations} na salin at {questions} na tanong sa legal assistant",
+        "intro": "**Salamat sa pagtulong!** Ito ang mga totoong sagot ng CareConnect app. Pakibasa ang bawat isa at bigyan ng marka mula 1 hanggang 5. Kung may mas magandang paraan ng pagsasabi nito sa Tagalog, isulat ito.\n*Thank you for helping! These are real answers from the CareConnect app. Please read each one and rate it from 1 to 5. If there is a better way to say it in Tagalog, write it down.*",
+        "scale": [
+          "Mali / Wrong",
+          "Mahina / Poor",
+          "Puwede na / OK",
+          "Mahusay / Good",
+          "Napakahusay / Excellent"
+        ],
+        "who": [
+          "Pangalan (hindi kailangan) · Name (optional):",
+          "Ilang taon ka na sa Israel? · Years in Israel:",
+          "Gaano ka kahusay sa Hebrew? (wala / kaunti / mahusay) · Hebrew level (none / some / good):"
+        ],
+        "part1": "Bahagi 1 · Tagasalin (Translator)",
+        "part1Sub": "Hebrew → Tagalog",
+        "part2": "Bahagi 2 · Legal Assistant",
+        "part2Sub": "Isang tuloy-tuloy na usapan · One conversation, in order. Ang kontrata: {contract} (halimbawa lamang / fictional).",
+        "groups": {
+          "medical": "Medikal · Medical",
+          "transit": "Transportasyon · Transport",
+          "slang": "Slang · Salitang kalye",
+          "general": "Pangkalahatan · General",
+          "double": "Dobleng kahulugan · Double meaning"
+        },
+        "original": "Orihinal (Hebrew)",
+        "meaning": "Ibig sabihin / Meaning:",
+        "appTranslation": "Salin ng app / App's translation",
+        "pronunciation": "Pagbigkas / Pronunciation:",
+        "note": "Paalala / Note:",
+        "couldAlsoMean": "Maaari ring mangahulugang / Could also mean:",
+        "rateMeaning": "Tama ba ang kahulugan? · Is the meaning correct?",
+        "rateNatural": "Natural ba ang Tagalog? · Does it sound natural?",
+        "rateAlternatives": "Tama ba ang ibang kahulugan? · Are the other meanings right?",
+        "betterTranslation": "Mas magandang salin · Better translation:",
+        "question": "Tanong / Question",
+        "appAnswer": "Simula ng sagot ng app / Start of the app's answer",
+        "rateEasy": "Madaling maintindihan? · Easy to understand?",
+        "betterWords": "Mali o kakaibang salita → mas magandang salita · Strange or wrong words → better words:"
+      },
+      "legal": [
+        { "question": "Ilang araw ng bakasyon ang meron ako bawat taon?", "en": "How many vacation days do I have each year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
+        { "question": "Pero sa kontrata ko, 10 araw lang ang nakasulat. Legal ba iyon?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
+        { "question": "Puwede bang itago ng employer ang passport ko?", "en": "Can the employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
+        { "question": "Ano ang aking lingguhang araw ng pahinga at ilang oras dapat ito?", "en": "What is my weekly rest day, and how many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
+        { "question": "May kaltas sa sahod ko para sa pabahay, pagkain at bayad sa ahensya. Pinapayagan ba iyon?", "en": "There are deductions from my salary for housing, food and the agency fee. Is that allowed?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
+        { "question": "Magkano ang minimum na sahod ng caregiver sa Israel?", "en": "How much is the minimum wage for a caregiver in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
+        { "question": "Kailangan ko bang linisin ang buong bahay at hugasan ang kotse ng pamilya?", "en": "Do I have to clean the whole house and wash the family's car?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
+        { "question": "Ano ang mangyayari kung magkasakit ako? May bayad ba ang sick leave?", "en": "What happens if I get sick? Is sick leave paid?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
+        { "question": "Kung gusto kong umalis sa trabaho, ilang araw na abiso ang kailangan?", "en": "If I want to leave the job, how many days' notice is needed?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
+        { "question": "Saan ako puwedeng humingi ng tulong kung hindi ako binayaran ngayong buwan?", "en": "Where can I ask for help if I wasn't paid this month?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
+      ]
+    },
+    "hi": {
+      "language": "Hindi",
+      "sheet": {
+        "title": "CareConnect – हिंदी भाषा की जाँच",
+        "subtitle": "Hindi language test · {date} · {translations} अनुवाद और कानूनी सहायक से {questions} सवाल",
+        "intro": "**मदद करने के लिए धन्यवाद!** ये CareConnect ऐप के असली जवाब हैं। हर एक को पढ़ें और 1 से 5 तक नंबर दें। अगर इसे हिंदी में कहने का कोई बेहतर तरीका है, तो उसे लिखें।\n*Thank you for helping! These are real answers from the CareConnect app. Please read each one and rate it from 1 to 5. If there is a better way to say it in Hindi, write it down.*",
+        "scale": [
+          "गलत / Wrong",
+          "कमज़ोर / Poor",
+          "ठीक है / OK",
+          "अच्छा / Good",
+          "बहुत अच्छा / Excellent"
+        ],
+        "who": [
+          "नाम (ज़रूरी नहीं) · Name (optional):",
+          "इज़राइल में कितने साल से हैं? · Years in Israel:",
+          "आपकी हिब्रू कैसी है? (बिल्कुल नहीं / थोड़ी / अच्छी) · Hebrew level (none / some / good):",
+          "आपकी पहली भाषा (मातृभाषा) · Your first language:"
+        ],
+        "part1": "भाग 1 · अनुवादक (Translator)",
+        "part1Sub": "Hebrew → हिंदी",
+        "part2": "भाग 2 · कानूनी सहायक (Legal Assistant)",
+        "part2Sub": "एक ही बातचीत, क्रम से · One conversation, in order. कॉन्ट्रैक्ट: {contract} (सिर्फ़ उदाहरण / fictional).",
+        "groups": {
+          "medical": "मेडिकल · Medical",
+          "transit": "बस और ट्रेन · Transport",
+          "slang": "बोलचाल / स्लैंग · Slang",
+          "general": "आम बातें · General",
+          "double": "दो मतलब · Double meaning"
+        },
+        "original": "मूल (Hebrew) / Original",
+        "meaning": "मतलब / Meaning:",
+        "appTranslation": "ऐप का अनुवाद / App's translation",
+        "pronunciation": "उच्चारण / Pronunciation:",
+        "note": "ध्यान दें / Note:",
+        "couldAlsoMean": "इसका मतलब यह भी हो सकता है / Could also mean:",
+        "rateMeaning": "क्या मतलब सही है? · Is the meaning correct?",
+        "rateNatural": "क्या हिंदी आम बोलचाल जैसी लगती है? · Does the Hindi sound natural?",
+        "rateAlternatives": "क्या दूसरे मतलब सही हैं? · Are the other meanings right?",
+        "betterTranslation": "बेहतर अनुवाद · Better translation:",
+        "question": "सवाल / Question",
+        "appAnswer": "ऐप के जवाब की शुरुआत / Start of the app's answer",
+        "rateEasy": "क्या समझना आसान है? · Easy to understand?",
+        "betterWords": "अजीब या गलत शब्द → बेहतर शब्द · Strange or wrong words → better words:"
+      },
+      "legal": [
+        { "question": "मुझे हर साल कितने दिन की छुट्टी मिलती है?", "en": "How many days of leave do I get every year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
+        { "question": "लेकिन मेरे कॉन्ट्रैक्ट में सिर्फ़ 10 दिन लिखे हैं। क्या यह कानूनी है?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
+        { "question": "क्या मेरा एम्प्लॉयर मेरा पासपोर्ट अपने पास रख सकता है?", "en": "Can my employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
+        { "question": "मेरी हफ़्ते की छुट्टी कौन-सा दिन है, और वह कितने घंटे की होनी चाहिए?", "en": "Which day is my weekly day off, and how many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
+        { "question": "मेरी सैलरी से रहने, खाने और एजेंसी की फ़ीस के पैसे काटे जाते हैं। क्या ऐसा करने की इजाज़त है?", "en": "Money for housing, food and the agency fee is cut from my salary. Is that allowed?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
+        { "question": "इज़राइल में केयरगिवर की मिनिमम सैलरी कितनी है?", "en": "What is the minimum salary for a caregiver in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
+        { "question": "क्या मुझे पूरा घर साफ़ करना और परिवार की गाड़ी धोना ज़रूरी है?", "en": "Do I have to clean the whole house and wash the family's car?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
+        { "question": "अगर मैं बीमार हो जाऊँ तो क्या होगा? क्या सिक लीव के पैसे मिलते हैं?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
+        { "question": "अगर मैं नौकरी छोड़ना चाहूँ, तो कितने दिन पहले बताना होगा?", "en": "If I want to leave the job, how many days before do I have to tell them?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
+        { "question": "इस महीने मुझे सैलरी नहीं मिली। मैं मदद के लिए कहाँ जा सकती हूँ?", "en": "I didn't get my salary this month. Where can I go for help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
+      ]
+    },
+    "ml": {
+      "language": "Malayalam",
+      "sheet": {
+        "title": "CareConnect – മലയാളം ഭാഷാ പരിശോധന",
+        "subtitle": "Malayalam language test · {date} · {translations} വിവർത്തനങ്ങളും നിയമ സഹായിയോട് {questions} ചോദ്യങ്ങളും",
+        "intro": "**സഹായിച്ചതിന് നന്ദി!** ഇവ CareConnect ആപ്പിന്റെ യഥാർത്ഥ ഉത്തരങ്ങളാണ്. ഓരോന്നും വായിച്ച് 1 മുതൽ 5 വരെ മാർക്ക് ഇടുക. ഇത് മലയാളത്തിൽ കുറച്ചുകൂടി നന്നായി പറയാൻ പറ്റുമെങ്കിൽ, അത് എഴുതുക.\n*Thank you for helping! These are real answers from the CareConnect app. Please read each one and rate it from 1 to 5. If there is a better way to say it in Malayalam, write it down.*",
+        "scale": [
+          "തെറ്റ് / Wrong",
+          "മോശം / Poor",
+          "കുഴപ്പമില്ല / OK",
+          "നല്ലത് / Good",
+          "വളരെ നല്ലത് / Excellent"
+        ],
+        "who": [
+          "പേര് (നിർബന്ധമില്ല) · Name (optional):",
+          "ഇസ്രായേലിൽ എത്ര വർഷമായി? · Years in Israel:",
+          "ഹീബ്രു എത്രത്തോളം അറിയാം? (ഒട്ടും ഇല്ല / കുറച്ച് / നന്നായി) · Hebrew level (none / some / good):",
+          "നാട് എവിടെയാണ്? (ജില്ല) · Home town / district:"
+        ],
+        "part1": "ഭാഗം 1 · വിവർത്തകൻ (Translator)",
+        "part1Sub": "Hebrew → മലയാളം",
+        "part2": "ഭാഗം 2 · നിയമ സഹായി (Legal Assistant)",
+        "part2Sub": "ഒരേ സംഭാഷണം, ക്രമത്തിൽ · One conversation, in order. കോൺട്രാക്റ്റ്: {contract} (ഉദാഹരണം മാത്രം / fictional).",
+        "groups": {
+          "medical": "മെഡിക്കൽ · Medical",
+          "transit": "ബസ്സും ട്രെയിനും · Transport",
+          "slang": "സംസാരഭാഷ / സ്ലാങ് · Slang",
+          "general": "പൊതുവായവ · General",
+          "double": "രണ്ട് അർത്ഥം · Double meaning"
+        },
+        "original": "ഒറിജിനൽ (Hebrew) / Original",
+        "meaning": "അർത്ഥം / Meaning:",
+        "appTranslation": "ആപ്പിന്റെ വിവർത്തനം / App's translation",
+        "pronunciation": "ഉച്ചാരണം / Pronunciation:",
+        "note": "ശ്രദ്ധിക്കുക / Note:",
+        "couldAlsoMean": "ഇങ്ങനെയും അർത്ഥമാകാം / Could also mean:",
+        "rateMeaning": "അർത്ഥം ശരിയാണോ? · Is the meaning correct?",
+        "rateNatural": "നമ്മൾ സംസാരിക്കുന്ന മലയാളം പോലെയാണോ? · Does the Malayalam sound natural?",
+        "rateAlternatives": "മറ്റ് അർത്ഥങ്ങൾ ശരിയാണോ? · Are the other meanings right?",
+        "betterTranslation": "കൂടുതൽ നല്ല വിവർത്തനം · Better translation:",
+        "question": "ചോദ്യം / Question",
+        "appAnswer": "ആപ്പിന്റെ ഉത്തരത്തിന്റെ തുടക്കം / Start of the app's answer",
+        "rateEasy": "മനസ്സിലാക്കാൻ എളുപ്പമാണോ? · Easy to understand?",
+        "betterWords": "തെറ്റായ അല്ലെങ്കിൽ ചേരാത്ത വാക്ക് → നല്ല വാക്ക് · Strange or wrong words → better words:"
+      },
+      "legal": [
+        { "question": "എനിക്ക് ഒരു വർഷം എത്ര ദിവസം ലീവ് കിട്ടും?", "en": "How many days of leave do I get in a year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
+        { "question": "പക്ഷേ എന്റെ കോൺട്രാക്റ്റിൽ 10 ദിവസം മാത്രമേ എഴുതിയിട്ടുള്ളൂ. അത് നിയമപരമാണോ?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
+        { "question": "എന്റെ പാസ്പോർട്ട് എംപ്ലോയർക്ക് പിടിച്ചുവെക്കാൻ പറ്റുമോ?", "en": "Can my employer hold on to my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
+        { "question": "ആഴ്ചയിൽ എന്റെ അവധി ദിവസം ഏതാണ്? അത് എത്ര മണിക്കൂർ ആയിരിക്കണം?", "en": "Which day is my weekly day off? How many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
+        { "question": "എന്റെ ശമ്പളത്തിൽ നിന്ന് താമസം, ഭക്ഷണം, ഏജൻസി ഫീസ് എന്നിവയ്ക്ക് പൈസ പിടിക്കുന്നുണ്ട്. അങ്ങനെ പിടിക്കാൻ പറ്റുമോ?", "en": "Money is taken from my salary for housing, food and the agency fee. Can they take it like that?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
+        { "question": "ഇസ്രായേലിൽ ഒരു കെയർഗിവറിന്റെ മിനിമം ശമ്പളം എത്രയാണ്?", "en": "What is a caregiver's minimum salary in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
+        { "question": "എനിക്ക് വീട് മുഴുവൻ ക്ലീൻ ചെയ്യണോ? വീട്ടുകാരുടെ കാറും കഴുകണോ?", "en": "Do I have to clean the whole house? And wash the family's car too?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
+        { "question": "എനിക്ക് അസുഖം വന്നാൽ എന്ത് സംഭവിക്കും? സിക്ക് ലീവിന് ശമ്പളം കിട്ടുമോ?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
+        { "question": "ജോലി നിർത്തണമെങ്കിൽ എത്ര ദിവസം മുമ്പ് നോട്ടീസ് കൊടുക്കണം?", "en": "If I want to stop working, how many days before do I have to give notice?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
+        { "question": "ഈ മാസം എനിക്ക് ശമ്പളം കിട്ടിയില്ല. എവിടെ നിന്ന് സഹായം കിട്ടും?", "en": "I didn't get my salary this month. Where can I get help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
+      ]
+    },
+    "ta": {
+      "language": "Tamil",
+      "_note": "Spoken Tamil as in Tamil Nadu. Caregivers from Sri Lanka use some other words, so the sheet asks where the rater is from.",
+      "sheet": {
+        "title": "CareConnect – தமிழ் மொழி சோதனை",
+        "subtitle": "Tamil language test · {date} · {translations} மொழிபெயர்ப்புகள், சட்ட உதவியாளரிடம் {questions} கேள்விகள்",
+        "intro": "**உதவி செய்ததற்கு நன்றி!** இவை CareConnect ஆப்பின் உண்மையான பதில்கள். ஒவ்வொன்றையும் படித்து 1 முதல் 5 வரை மதிப்பெண் கொடுங்கள். இதைத் தமிழில் இன்னும் நன்றாகச் சொல்ல முடிந்தால், அதை எழுதுங்கள்.\n*Thank you for helping! These are real answers from the CareConnect app. Please read each one and rate it from 1 to 5. If there is a better way to say it in Tamil, write it down.*",
+        "scale": [
+          "தவறு / Wrong",
+          "மோசம் / Poor",
+          "பரவாயில்லை / OK",
+          "நல்லது / Good",
+          "மிக நல்லது / Excellent"
+        ],
+        "who": [
+          "பெயர் (கட்டாயமில்லை) · Name (optional):",
+          "இஸ்ரேலில் எத்தனை வருடங்கள்? · Years in Israel:",
+          "ஹீப்ரு எவ்வளவு தெரியும்? (இல்லை / கொஞ்சம் / நன்றாக) · Hebrew level (none / some / good):",
+          "சொந்த ஊர் / நாடு (இந்தியா / இலங்கை) · Home town / country (India / Sri Lanka):"
+        ],
+        "part1": "பகுதி 1 · மொழிபெயர்ப்பாளர் (Translator)",
+        "part1Sub": "Hebrew → தமிழ்",
+        "part2": "பகுதி 2 · சட்ட உதவியாளர் (Legal Assistant)",
+        "part2Sub": "ஒரே உரையாடல், வரிசையாக · One conversation, in order. ஒப்பந்தம்: {contract} (மாதிரி மட்டும் / fictional).",
+        "groups": {
+          "medical": "மருத்துவம் · Medical",
+          "transit": "பஸ், ரயில் · Transport",
+          "slang": "பேச்சு வழக்கு / ஸ்லாங் · Slang",
+          "general": "பொதுவானவை · General",
+          "double": "இரண்டு அர்த்தம் · Double meaning"
+        },
+        "original": "மூலம் (Hebrew) / Original",
+        "meaning": "அர்த்தம் / Meaning:",
+        "appTranslation": "ஆப்பின் மொழிபெயர்ப்பு / App's translation",
+        "pronunciation": "உச்சரிப்பு / Pronunciation:",
+        "note": "குறிப்பு / Note:",
+        "couldAlsoMean": "இப்படியும் அர்த்தம் இருக்கலாம் / Could also mean:",
+        "rateMeaning": "அர்த்தம் சரியா? · Is the meaning correct?",
+        "rateNatural": "நாம் பேசும் தமிழ் மாதிரி இருக்கா? · Does the Tamil sound natural?",
+        "rateAlternatives": "மற்ற அர்த்தங்கள் சரியா? · Are the other meanings right?",
+        "betterTranslation": "இன்னும் நல்ல மொழிபெயர்ப்பு · Better translation:",
+        "question": "கேள்வி / Question",
+        "appAnswer": "ஆப்பின் பதிலின் தொடக்கம் / Start of the app's answer",
+        "rateEasy": "புரிஞ்சுக்க சுலபமா இருக்கா? · Easy to understand?",
+        "betterWords": "தவறான அல்லது பொருந்தாத சொல் → நல்ல சொல் · Strange or wrong words → better words:"
+      },
+      "legal": [
+        { "question": "எனக்கு ஒரு வருஷத்துக்கு எத்தனை நாள் லீவு கிடைக்கும்?", "en": "How many days of leave do I get in a year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
+        { "question": "ஆனா என் கான்ட்ராக்ட்ல 10 நாள் தான் எழுதியிருக்கு. அது சட்டப்படி சரியா?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
+        { "question": "என் பாஸ்போர்ட்டை எம்ப்ளாயர் தன்கிட்ட வச்சுக்கலாமா?", "en": "Can my employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
+        { "question": "வாரத்துல என் லீவு நாள் எது? அது எத்தனை மணி நேரம் இருக்கணும்?", "en": "Which day is my weekly day off? How many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
+        { "question": "என் சம்பளத்துல இருந்து தங்குறதுக்கு, சாப்பாட்டுக்கு, ஏஜென்சி ஃபீஸுக்கு பணம் பிடிக்கிறாங்க. அப்படி பிடிக்கலாமா?", "en": "Money is taken from my salary for housing, food and the agency fee. Can they take it like that?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
+        { "question": "இஸ்ரேல்ல ஒரு கேர்கிவருக்கு மினிமம் சம்பளம் எவ்வளவு?", "en": "What is a caregiver's minimum salary in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
+        { "question": "நான் வீடு முழுக்க க்ளீன் பண்ணணுமா? வீட்டுக்காரங்க காரையும் கழுவணுமா?", "en": "Do I have to clean the whole house? And wash the family's car too?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
+        { "question": "எனக்கு உடம்பு சரியில்லாம போனா என்ன ஆகும்? சிக் லீவுக்கு சம்பளம் கிடைக்குமா?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
+        { "question": "வேலையை விட்டு போகணும்னா எத்தனை நாள் முன்னாடி சொல்லணும்?", "en": "If I want to leave the job, how many days before do I have to tell them?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
+        { "question": "இந்த மாசம் எனக்கு சம்பளம் கிடைக்கல. எங்க உதவி கேட்கலாம்?", "en": "I didn't get my salary this month. Where can I ask for help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
+      ]
+    }
+  }
+}

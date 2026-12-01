@@ -2,12 +2,13 @@
  * scripts/language-test.js  —  `npm run language-test -- <language code>`
  *
  * Builds a printable rating sheet for caregivers: it sends the test sentences in
- * data/language-test-<code>.json to the real translator (25 translations, 5 per
+ * data/language-tests.json to the real translator (25 translations, 5 per
  * kind of text) and has a 10-question conversation with the legal bot, all in
  * that language, then writes the answers into an HTML page with 1–5 rating boxes.
  * Of each legal answer the sheet shows only the first sentences, enough to rate
  * the language; the full answers are in the .json file.
- * The wording of the sheet ("sheet") is in the same file. LANGUAGE_TEST.md says
+ * All languages are in that one file: the sentences are shared, and each language
+ * has the wording of its sheet ("sheet") and its legal questions ("legal"). LANGUAGE_TEST.md says
  * how to put the caregivers' corrections back into the bots.
  *
  * It signs in as the demo account (phone "123", needs DEMO_LOGIN=true on that
@@ -16,7 +17,7 @@
  *
  * Usage (from the backend folder):
  *   npm run language-test                    Tagalog, against the local backend (npm run dev)
- *   npm run language-test -- hi ml           Hindi and Malayalam (any codes with a data file:
+ *   npm run language-test -- hi ml           Hindi and Malayalam (any codes in the file:
  *                                            tl Tagalog, hi Hindi, ml Malayalam, ta Tamil)
  *   npm run language-test -- hi https://careconnect-il-app-id9mu.ondigitalocean.app
  *                                            against the live site
@@ -344,14 +345,16 @@ function printPdf(htmlFile, pdfFile) {
 }
 
 // ── Run ──────────────────────────────────────────────────────────────────────
+const TESTS_FILE = path.join(__dirname, "../data/language-tests.json");
+
+/** One language's test: the shared sentences + that language's sheet wording and legal questions. */
 function loadTest(code) {
-  const file = path.join(__dirname, `../data/language-test-${code}.json`);
-  if (!fs.existsSync(file)) {
-    const have = fs.readdirSync(path.dirname(file))
-      .map((f) => f.match(/^language-test-([a-z]{2})\.json$/)?.[1]).filter(Boolean);
-    throw new Error(`No test for "${code}" (data/language-test-${code}.json). Available: ${have.join(", ")}`);
+  const { translations, languages } = JSON.parse(fs.readFileSync(TESTS_FILE, "utf8"));
+  const lang = languages[code];
+  if (!lang) {
+    throw new Error(`No test for "${code}" in data/language-tests.json. Available: ${Object.keys(languages).join(", ")}`);
   }
-  return JSON.parse(fs.readFileSync(file, "utf8"));
+  return { ...lang, readerLanguage: code, translations: lang.translations || translations };
 }
 
 async function main() {

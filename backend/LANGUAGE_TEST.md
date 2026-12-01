@@ -63,11 +63,11 @@ sentences, change `ANSWER_SENTENCES` in `scripts/language-test.js`; to make it
 shorter still, delete questions from `legal`.
 
 Every item shows what it means in English and Hebrew, so you can follow along
-without reading the language. The sentences, the questions and the wording of the
-sheet are in `data/language-test-<code>.json` ([tl](data/language-test-tl.json),
-[hi](data/language-test-hi.json), [ml](data/language-test-ml.json),
-[ta](data/language-test-ta.json)). The Hebrew sentences are the same in all of them,
-so you can compare languages.
+without reading the language. All the tests are in one file,
+[`data/language-tests.json`](data/language-tests.json): the 25 Hebrew sentences at the
+top (the same for every language, so you can compare languages), then one entry per
+language (`tl`, `hi`, `ml`, `ta`) with the wording of its sheet and its 10 legal
+questions. To add a language, copy an entry under its app code and translate it.
 
 **Before the first session:** have one speaker of each language read the sheet's
 wording and the 10 questions (`sheet` and `legal` in the file) and fix anything
@@ -182,7 +182,7 @@ field (or add a new term the same way):
 After the change is deployed, run the test again (`npm run language-test -- hi ml ta <url>`)
 and compare it with the first sheet. The sentences you used as examples will of
 course come out right now, so judge by the **other** items, or add 3–5 new
-sentences to `data/language-test-<code>.json` for the next round.
+sentences to `translations` in `data/language-tests.json` for the next round.
 
 You can also give the filled sheets (photos or typed out) to Claude Code and ask
 it to add the corrections. This is how the Tagalog round was done.

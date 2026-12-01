@@ -198,7 +198,7 @@ Chrome), and an `.html` with an extra last page for the interviewer. Each item h
 translation; of each legal answer only the first 3 sentences are printed (the full
 answers are in the `.json` next to it); the last page is a summary for the interviewer. Without a URL it uses
 the local backend (`npm run dev`). The inputs and the sheet's wording are in
-`data/language-test-<code>.json` — edit them freely.
+[`data/language-tests.json`](data/language-tests.json) (all languages in one file) — edit them freely.
 [LANGUAGE_TEST.md](LANGUAGE_TEST.md) explains how to run the session and how to put
 the caregivers' corrections back into the bots, with Hindi and Malayalam examples.
 
@@ -324,7 +324,7 @@ language "full" in CareConnect:
    the contract summary (`services/contractReader.js`) and payment explanations
    (`services/payslips.js`); the legal assistant answers in whatever language the app sends.
 3. **Native-speaker check** – run a language test (`npm run language-test -- <code>`, with a
-   `data/language-test-<code>.json`; Tagalog, Hindi, Malayalam and Tamil exist), give the sheet to
+   an entry in `data/language-tests.json`; Tagalog, Hindi, Malayalam and Tamil exist), give the sheet to
    caregivers, and put their corrections in `data/translation-style.json` – the translator and
    the legal assistant then follow them. See [LANGUAGE_TEST.md](LANGUAGE_TEST.md).
 
