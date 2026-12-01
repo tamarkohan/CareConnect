@@ -2,8 +2,8 @@
  * scripts/language-test.js  —  `npm run language-test -- <language code>`
  *
  * Builds a printable rating sheet for caregivers: it sends the test sentences in
- * data/language-tests.json to the real translator (25 translations, 5 per
- * kind of text) and has a 10-question conversation with the legal bot, all in
+ * data/language-tests.json to the real translator (15 translations of 5 kinds
+ * of text) and has a 5-question conversation with the legal bot, all in
  * that language, then writes the answers into an HTML page with 1–5 rating boxes.
  * Of each legal answer the sheet shows only the first sentences, enough to rate
  * the language; the full answers are in the .json file.
@@ -50,7 +50,7 @@ const CODES = args.filter((a) => /^[a-z]{2}$/.test(a));
 const BASE = (args.find((a) => !a.startsWith("--") && a !== "all" && !CODES.includes(a)) || process.env.LANGTEST_URL || "http://localhost:3000").replace(/\/+$/, "");
 const OUT_DIR = path.join(__dirname, "../reports");
 const PAUSE_MS = 1500; // be gentle with the Gemini free tier
-const ANSWER_SENTENCES = 3; // of each legal answer, on the sheet
+const ANSWER_SENTENCES = 2; // of each legal answer, on the sheet ("sentences" on a question for another number)
 // The model the app is meant to use; answers from a backup model are marked.
 const PRIMARY = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
@@ -142,7 +142,8 @@ function md(text) {
  * The first few sentences of a legal answer, Markdown kept, so the sheet stays
  * short. A list item counts as one sentence or more.
  */
-function excerpt(text, max = ANSWER_SENTENCES) {
+function excerpt(text, max) {
+  max = max > 0 ? max : ANSWER_SENTENCES;
   const lines = String(text).split("\n").map((l) => l.trim()).filter((l) => l && !/^([-*_]\s*){3,}$/.test(l));
   const out = [];
   let left = max;
@@ -191,7 +192,7 @@ function translationBlock(S, t, { withLabel = true } = {}) {
 function legalBlock(S, m) {
   return `
         <div class="label">${esc(S.appAnswer)}</div>
-        ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer))}</div>`}
+        ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer, m.sentences))}</div>`}
         <div class="ratings">
           ${scale(esc(S.rateEasy))}
           ${scale(esc(S.rateNatural))}
@@ -202,7 +203,7 @@ function legalBlock(S, m) {
 const meaningLine = (label, ...texts) =>
   `<div class="key"><b>${esc(label)}</b> ${texts.filter(Boolean).map((x) => `<bdi>${esc(x)}</bdi>`).join(" · ")}</div>`;
 
-/** The translations grouped by kind of text (medical, transport, …), numbered 1–25. */
+/** The translations grouped by kind of text (medical, transport, …), numbered from 1. */
 function byGroup(groups, translations, render) {
   let n = 0;
   return Object.keys(groups).map((g) => {
@@ -255,7 +256,12 @@ const CSS = `
   .mini .box { width: 22px; height: 22px; font-size: 11px; border-width: 1.2px; border-radius: 5px; }
   .multi .answer { font-size: 15px; padding: 6px 9px; }
   .multi .field { margin-top: 6px; }
-  .keep { break-inside: avoid; } /* the Hebrew sentence stays with the first language */
+  /* The sheet with all the languages: one example per A4 page (see FIT_SCRIPT). */
+  .one-per-page .page { width: 186mm; max-width: none; padding: 0; }
+  .sheet-page { display: flow-root; break-after: page; }
+  .sheet-page:last-child { break-after: auto; }
+  .sheet-page .item.multi { margin: 0; break-inside: avoid; }
+  .group-tag { color: var(--blue); font-weight: 700; }
   .lang-name { font-weight: 700; color: var(--blue); font-size: 15px; }
   .lang-name .label { display: inline; margin-left: 6px; }
   .how { margin-top: 10px; font-size: 12px; }
@@ -268,14 +274,40 @@ const CSS = `
   .pb { break-before: page; }
   @media print { .page { padding: 0; } .item { border-color: #999; } .noprint { display: none; } }`;
 
-const page = ({ lang, title, body }) => `<!doctype html>
+const page = ({ lang, title, body, onePerPage = false }) => `<!doctype html>
 <html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>${CSS}
 </style></head>
-<body><div class="page">
+<body${onePerPage ? ' class="one-per-page"' : ""}><div class="page">
 ${body}
-</div></body></html>`;
+</div>${onePerPage ? FIT_SCRIPT : ""}</body></html>`;
+
+/**
+ * Each .sheet-page must fill exactly one A4 page: one that is taller than the page
+ * (long answers) is shrunk to fit, and made wider by as much, so it still fills
+ * the page's width. The sheet is 186 mm wide (A4 minus the margins) on screen too,
+ * so what is measured here is what is printed.
+ */
+const FIT_SCRIPT = `
+<script>
+(function () {
+  var PAGE_HEIGHT = (297 - 2 * 14) / 25.4 * 96 - 6; // A4 minus the top and bottom margins, in CSS px
+  function fit() {
+    document.querySelectorAll(".sheet-page").forEach(function (p) {
+      p.style.zoom = ""; p.style.width = "";
+      var height = p.getBoundingClientRect().height, width = p.getBoundingClientRect().width;
+      if (height <= PAGE_HEIGHT) return;
+      var z = Math.floor((PAGE_HEIGHT / height) * 1000) / 1000;
+      p.style.width = width / z + "px";
+      p.style.zoom = String(z);
+    });
+  }
+  fit();
+  window.addEventListener("load", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>`;
 
 const interviewerFooter = () => `
     <p>Answers from a backup model (not ${esc(PRIMARY)}) usually happen when the free daily Gemini quota is used up;
@@ -366,8 +398,11 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
   const mini = (label) => `<div class="mini"><span class="q">${esc(label)}</span>
               <span class="boxes">${[1, 2, 3, 4, 5].map((n) => `<span class="box">${n}</span>`).join("")}</span></div>`;
 
-  // The Hebrew sentence is kept on the page of the first language's block.
-  const trItems = byGroup(C.groups, runs[0].translations, (t, i, n) => {
+  // One page per example: the Hebrew sentence, then every language's answer.
+  const part1Head = `<h1>${esc(C.part1)}</h1>
+  <p class="sub">${esc(fill(C.part1Sub, { languages: names }))}</p>`;
+  const trItems = runs[0].translations.map((t, i) => {
+    const n = i + 1;
     const blocks = runs.map(({ test, translations }) => {
       const S = test.sheet;
       const x = translations[i] || {};
@@ -391,19 +426,19 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
           </div>`;
     });
     return `
+      <section class="sheet-page">
+        ${i === 0 ? part1Head : ""}
         <div class="item multi">
           <div class="num">${n}</div>
           <div class="body">
-            <div class="keep">
-              <div class="label">${esc(C.original)}</div>
-              <div class="he" dir="auto">${esc(t.he)}</div>
-              ${meaningLine(C.meaning, t.en)}
-              ${blocks[0]}
-            </div>
-            ${blocks.slice(1).join("")}
+            <div class="label"><span class="group-tag">${esc(C.groups[t.group] || t.group)}</span> · ${esc(C.original)}</div>
+            <div class="he" dir="auto">${esc(t.he)}</div>
+            ${meaningLine(C.meaning, t.en)}
+            ${blocks.join("")}
           </div>
-        </div>`;
-  });
+        </div>
+      </section>`;
+  }).join("");
 
   const legalItems = runs[0].legal.map((first, i) => {
     const blocks = runs.map(({ test, legal }) => {
@@ -415,7 +450,7 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
               ${langHead(test)}
               <div class="question">${esc(m.question)}</div>
               <div class="label">${esc(S.appAnswer)}</div>
-              ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer))}</div>`}
+              ${m.error ? `<div class="err">Error: ${esc(m.error)}</div>` : `<div class="answer md">${md(excerpt(m.answer, m.sentences))}</div>`}
               ${lineField(esc(S.betterWords))}
             </div>
             <div class="lang-rate">
@@ -425,17 +460,18 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
           </div>`;
     });
     return `
-    <div class="item multi">
-      <div class="num">${i + 1}</div>
-      <div class="body">
-        <div class="keep">
-          <div class="label">${esc(C.question)}</div>
-          ${meaningLine(C.meaning, first.en, first.he)}
-          ${blocks[0]}
+      <section class="sheet-page">
+        ${i === 0 ? `<h1>${esc(C.part2)}</h1>
+        <p class="sub">${esc(fill(C.part2Sub, { contract: contractName || "demo contract" }))}</p>` : ""}
+        <div class="item multi">
+          <div class="num">${i + 1}</div>
+          <div class="body">
+            <div class="label">${esc(C.question)}</div>
+            ${meaningLine(C.meaning, first.en, first.he)}
+            ${blocks.join("")}
+          </div>
         </div>
-        ${blocks.slice(1).join("")}
-      </div>
-    </div>`;
+      </section>`;
   }).join("");
 
   const summaryRows = runs[0].translations.map((t, i) => `<tr><td>${i + 1}</td><td dir="auto">${esc(t.he)}</td>
@@ -452,7 +488,8 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
         <td>${esc(nativePart(S.rateMeaning))}</td><td>${esc(nativePart(S.rateNatural))}</td><td>${esc(nativePart(S.rateEasy))}</td></tr>`;
     }).join("")}</tbody></table>`;
 
-  return page({ lang: "en", title: C.title, body: `
+  return page({ lang: "en", title: C.title, onePerPage: true, body: `
+  <section class="sheet-page">
   <h1>${esc(C.title)}</h1>
   <p class="sub">${esc(fill(C.subtitle, { languages: names, date, translations: runs[0].translations.length, questions: runs[0].legal.length }))}</p>
 
@@ -465,16 +502,11 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
   <div class="who">
     ${C.who.map((label) => lineField(esc(label))).join("\n    ")}
   </div>
-
-  <h1 class="pb" style="margin-top:28px">${esc(C.part1)}</h1>
-  <p class="sub">${esc(fill(C.part1Sub, { languages: names }))}</p>
+  </section>
   ${trItems}
-
-  <h1 class="pb" style="margin-top:28px">${esc(C.part2)}</h1>
-  <p class="sub">${esc(fill(C.part2Sub, { contract: contractName || "demo contract" }))}</p>
   ${legalItems}
 
-  ${forRaters ? "" : `<div class="pb interviewer">
+  ${forRaters ? "" : `<section class="sheet-page interviewer">
     <h2>For the interviewer (not for raters)</h2>
     <p>Per language: the kind of text the app chose (red = not the group the sentence was written for), then "could also mean".</p>
     <table><thead><tr><th>#</th><th>Input</th><th>Group</th>${runs.map(({ test }) => `<th>${esc(test.language)}</th>`).join("")}</tr></thead>
@@ -484,7 +516,7 @@ function buildCombinedHtml({ runs, combined: C, contractName, date, forRaters = 
       return `<p><b>${esc(test.language)}:</b> ${backup ? `<span class="bad">${backup} answers from a backup model</span>` : "all answers from the main model"}.</p>`;
     }).join("")}
     ${interviewerFooter()}
-  </div>`}` });
+  </section>`}` });
 }
 
 // ── PDF ──────────────────────────────────────────────────────────────────────

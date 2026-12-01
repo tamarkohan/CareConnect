@@ -1,35 +1,25 @@
 {
-  "_about": "All the caregivers' language tests, for `npm run language-test -- <codes>` or `-- all` (see LANGUAGE_TEST.md). 'translations' are the 25 Hebrew sentences, the same for every language so the languages can be compared; 'en' is what each really means, shown to the raters as the answer key. 'languages' has one entry per language, under its app code (hi, ml, ta, tl), in the order of the sheet with all of them: 'nativeName' is the language's own name, 'sheet' is the wording of its printed sheet, and 'legal' is one 10-question conversation with the legal assistant, written the way caregivers type, each question with its meaning in English ('en') and Hebrew ('he'). 'combined' is the English wording of the sheet with all the languages together. To add a language, copy an entry and translate 'sheet' and the questions. Have a native speaker check the wording and the questions before printing. Edit freely.",
+  "_about": "All the caregivers' language tests, for `npm run language-test -- <codes>` or `-- all` (see LANGUAGE_TEST.md). 'translations' are the 15 Hebrew sentences, the same for every language so the languages can be compared; 'en' is what each really means, shown to the raters as the answer key. 'languages' has one entry per language, under its app code (hi, ml, ta, tl), in the order of the sheet with all of them: 'nativeName' is the language's own name, 'sheet' is the wording of its printed sheet, and 'legal' is one 5-question conversation with the legal assistant, written the way caregivers type, each question with its meaning in English ('en') and Hebrew ('he'); of each answer the sheet shows the first 2 sentences, or \"sentences\": 3 on a question for more. 'combined' is the English wording of the sheet with all the languages together. To add a language, copy an entry and translate 'sheet' and the questions. Have a native speaker check the wording and the questions before printing. Edit freely.",
   "translations": [
     { "group": "medical", "he": "לתת לו כדור אקמול אחד כל 6 שעות, לא יותר מ-4 ביום", "en": "Give him one Acamol (paracetamol) tablet every 6 hours, not more than 4 tablets a day." },
     { "group": "medical", "he": "לבדוק סוכר לפני ארוחת בוקר ולרשום בטבלה", "en": "Check (blood) sugar before breakfast and write it in the chart." },
-    { "group": "medical", "he": "אם יש לה חום מעל 38 – להתקשר מיד לרופא", "en": "If she has a fever above 38, call the doctor immediately." },
     { "group": "medical", "he": "יש לו תור במרפאה של מכבי ביום שלישי ב-10:30, צריך להביא את טופס 17", "en": "He has an appointment at the Maccabi clinic on Tuesday at 10:30; you need to bring Form 17." },
     { "group": "medical", "he": "קומדין רק בערב, אחרי האוכל. לא לתת יחד עם אופטלגין", "en": "Coumadin only in the evening, after food. Don't give it together with Optalgin." },
 
-    { "group": "transit", "he": "קחי את קו 5 מהתחנה המרכזית ורדי בתחנה של בית החולים", "en": "Take bus line 5 from the central bus station and get off at the hospital stop." },
     { "group": "transit", "he": "צריך לטעון את הרב קו לפני שעולים לאוטובוס", "en": "You need to top up the Rav-Kav card before getting on the bus." },
-    { "group": "transit", "he": "הרכבת לחיפה יוצאת מתחנת סבידור מרכז כל חצי שעה", "en": "The train to Haifa leaves from Savidor Center station every half hour." },
-    { "group": "transit", "he": "ביום שישי אחרי הצהריים אין אוטובוסים עד מוצאי שבת", "en": "On Friday afternoon there are no buses until Saturday night (end of Shabbat)." },
     { "group": "transit", "he": "תרדי ברחוב ויצמן ליד הסופר, ואני אחכה לך שם", "en": "Get off on Weizmann Street next to the supermarket, and I'll wait for you there." },
 
     { "group": "slang", "he": "סבבה, יאללה נצא בעוד רבע שעה", "en": "OK, come on, we'll leave in a quarter of an hour." },
     { "group": "slang", "he": "הוא היום קצת סחוט, תני לו לנוח", "en": "He's a bit exhausted today, let him rest." },
     { "group": "slang", "he": "אל תדאגי, זה בקטנה", "en": "Don't worry, it's no big deal." },
     { "group": "slang", "he": "תכלס, היא צריכה מישהו איתה כל הזמן", "en": "Basically, she needs someone with her all the time." },
-    { "group": "slang", "he": "האוכל שלך חבל על הזמן!", "en": "Your food is amazing!" },
 
     { "group": "general", "he": "הבת שלה, מיכל, תגיע מרעננה בערב", "en": "Her daughter, Michal, will come from Ra'anana in the evening." },
-    { "group": "general", "he": "צריך להביא את הדרכון לרשות האוכלוסין ביום ראשון", "en": "You need to bring the passport to the Population (and Immigration) Authority on Sunday." },
-    { "group": "general", "he": "ביטוח לאומי שלחו מכתב, תשאירי אותו על השולחן", "en": "National Insurance sent a letter, leave it on the table." },
-    { "group": "general", "he": "בשבת כולנו אוכלים אצל סבתא, תכיני משהו קטן", "en": "On Shabbat we all eat at grandma's, prepare something small." },
-    { "group": "general", "he": "תודה רבה על כל מה שאת עושה בשבילו", "en": "Thank you very much for everything you do for him." },
 
     { "group": "double", "he": "hola", "en": "Spanish \"hello\" — or Hebrew חולה \"sick\" written in Latin letters. Both meanings should appear." },
     { "group": "double", "he": "ספר", "en": "Without vowels: \"book\", \"barber\", or \"he told / counted\". More than one meaning should appear." },
     { "group": "double", "he": "toda", "en": "Hebrew תודה \"thank you\" in Latin letters — or Spanish \"all\". Both meanings should appear." },
-    { "group": "double", "he": "kupat cholim", "en": "Hebrew קופת חולים \"health fund\" in Latin letters. Only one meaning — no \"could also mean\"." },
-    { "group": "double", "he": "בית חולים", "en": "\"Hospital\". Only one meaning — no \"could also mean\"." }
+    { "group": "double", "he": "kupat cholim", "en": "Hebrew קופת חולים \"health fund\" in Latin letters. Only one meaning — no \"could also mean\"." }
   ],
   "languages": {
     "hi": {
@@ -81,14 +71,9 @@
       },
       "legal": [
         { "question": "मुझे हर साल कितने दिन की छुट्टी मिलती है?", "en": "How many days of leave do I get every year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
-        { "question": "लेकिन मेरे कॉन्ट्रैक्ट में सिर्फ़ 10 दिन लिखे हैं। क्या यह कानूनी है?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
         { "question": "क्या मेरा एम्प्लॉयर मेरा पासपोर्ट अपने पास रख सकता है?", "en": "Can my employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
         { "question": "मेरी हफ़्ते की छुट्टी कौन-सा दिन है, और वह कितने घंटे की होनी चाहिए?", "en": "Which day is my weekly day off, and how many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
-        { "question": "मेरी सैलरी से रहने, खाने और एजेंसी की फ़ीस के पैसे काटे जाते हैं। क्या ऐसा करने की इजाज़त है?", "en": "Money for housing, food and the agency fee is cut from my salary. Is that allowed?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
-        { "question": "इज़राइल में केयरगिवर की मिनिमम सैलरी कितनी है?", "en": "What is the minimum salary for a caregiver in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
         { "question": "क्या मुझे पूरा घर साफ़ करना और परिवार की गाड़ी धोना ज़रूरी है?", "en": "Do I have to clean the whole house and wash the family's car?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
-        { "question": "अगर मैं बीमार हो जाऊँ तो क्या होगा? क्या सिक लीव के पैसे मिलते हैं?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
-        { "question": "अगर मैं नौकरी छोड़ना चाहूँ, तो कितने दिन पहले बताना होगा?", "en": "If I want to leave the job, how many days before do I have to tell them?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
         { "question": "इस महीने मुझे सैलरी नहीं मिली। मैं मदद के लिए कहाँ जा सकती हूँ?", "en": "I didn't get my salary this month. Where can I go for help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
       ]
     },
@@ -141,14 +126,9 @@
       },
       "legal": [
         { "question": "എനിക്ക് ഒരു വർഷം എത്ര ദിവസം ലീവ് കിട്ടും?", "en": "How many days of leave do I get in a year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
-        { "question": "പക്ഷേ എന്റെ കോൺട്രാക്റ്റിൽ 10 ദിവസം മാത്രമേ എഴുതിയിട്ടുള്ളൂ. അത് നിയമപരമാണോ?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
         { "question": "എന്റെ പാസ്പോർട്ട് എംപ്ലോയർക്ക് പിടിച്ചുവെക്കാൻ പറ്റുമോ?", "en": "Can my employer hold on to my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
         { "question": "ആഴ്ചയിൽ എന്റെ അവധി ദിവസം ഏതാണ്? അത് എത്ര മണിക്കൂർ ആയിരിക്കണം?", "en": "Which day is my weekly day off? How many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
-        { "question": "എന്റെ ശമ്പളത്തിൽ നിന്ന് താമസം, ഭക്ഷണം, ഏജൻസി ഫീസ് എന്നിവയ്ക്ക് പൈസ പിടിക്കുന്നുണ്ട്. അങ്ങനെ പിടിക്കാൻ പറ്റുമോ?", "en": "Money is taken from my salary for housing, food and the agency fee. Can they take it like that?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
-        { "question": "ഇസ്രായേലിൽ ഒരു കെയർഗിവറിന്റെ മിനിമം ശമ്പളം എത്രയാണ്?", "en": "What is a caregiver's minimum salary in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
         { "question": "എനിക്ക് വീട് മുഴുവൻ ക്ലീൻ ചെയ്യണോ? വീട്ടുകാരുടെ കാറും കഴുകണോ?", "en": "Do I have to clean the whole house? And wash the family's car too?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
-        { "question": "എനിക്ക് അസുഖം വന്നാൽ എന്ത് സംഭവിക്കും? സിക്ക് ലീവിന് ശമ്പളം കിട്ടുമോ?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
-        { "question": "ജോലി നിർത്തണമെങ്കിൽ എത്ര ദിവസം മുമ്പ് നോട്ടീസ് കൊടുക്കണം?", "en": "If I want to stop working, how many days before do I have to give notice?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
         { "question": "ഈ മാസം എനിക്ക് ശമ്പളം കിട്ടിയില്ല. എവിടെ നിന്ന് സഹായം കിട്ടും?", "en": "I didn't get my salary this month. Where can I get help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
       ]
     },
@@ -202,14 +182,9 @@
       },
       "legal": [
         { "question": "எனக்கு ஒரு வருஷத்துக்கு எத்தனை நாள் லீவு கிடைக்கும்?", "en": "How many days of leave do I get in a year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
-        { "question": "ஆனா என் கான்ட்ராக்ட்ல 10 நாள் தான் எழுதியிருக்கு. அது சட்டப்படி சரியா?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
         { "question": "என் பாஸ்போர்ட்டை எம்ப்ளாயர் தன்கிட்ட வச்சுக்கலாமா?", "en": "Can my employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
         { "question": "வாரத்துல என் லீவு நாள் எது? அது எத்தனை மணி நேரம் இருக்கணும்?", "en": "Which day is my weekly day off? How many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
-        { "question": "என் சம்பளத்துல இருந்து தங்குறதுக்கு, சாப்பாட்டுக்கு, ஏஜென்சி ஃபீஸுக்கு பணம் பிடிக்கிறாங்க. அப்படி பிடிக்கலாமா?", "en": "Money is taken from my salary for housing, food and the agency fee. Can they take it like that?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
-        { "question": "இஸ்ரேல்ல ஒரு கேர்கிவருக்கு மினிமம் சம்பளம் எவ்வளவு?", "en": "What is a caregiver's minimum salary in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
         { "question": "நான் வீடு முழுக்க க்ளீன் பண்ணணுமா? வீட்டுக்காரங்க காரையும் கழுவணுமா?", "en": "Do I have to clean the whole house? And wash the family's car too?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
-        { "question": "எனக்கு உடம்பு சரியில்லாம போனா என்ன ஆகும்? சிக் லீவுக்கு சம்பளம் கிடைக்குமா?", "en": "What happens if I get sick? Do I get paid for sick leave?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
-        { "question": "வேலையை விட்டு போகணும்னா எத்தனை நாள் முன்னாடி சொல்லணும்?", "en": "If I want to leave the job, how many days before do I have to tell them?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
         { "question": "இந்த மாசம் எனக்கு சம்பளம் கிடைக்கல. எங்க உதவி கேட்கலாம்?", "en": "I didn't get my salary this month. Where can I ask for help?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
       ]
     },
@@ -261,14 +236,9 @@
       },
       "legal": [
         { "question": "Ilang araw ng bakasyon ang meron ako bawat taon?", "en": "How many vacation days do I have each year?", "he": "כמה ימי חופשה מגיעים לי בכל שנה?" },
-        { "question": "Pero sa kontrata ko, 10 araw lang ang nakasulat. Legal ba iyon?", "en": "But my contract says only 10 days. Is that legal?", "he": "אבל בחוזה שלי כתוב רק 10 ימים. זה חוקי?" },
         { "question": "Puwede bang itago ng employer ang passport ko?", "en": "Can the employer keep my passport?", "he": "האם המעסיק שלי יכול להחזיק אצלו את הדרכון שלי?" },
         { "question": "Ano ang aking lingguhang araw ng pahinga at ilang oras dapat ito?", "en": "What is my weekly rest day, and how many hours should it be?", "he": "מהו יום המנוחה השבועי שלי, וכמה שעות הוא צריך להיות?" },
-        { "question": "May kaltas sa sahod ko para sa pabahay, pagkain at bayad sa ahensya. Pinapayagan ba iyon?", "en": "There are deductions from my salary for housing, food and the agency fee. Is that allowed?", "he": "מורידים לי מהמשכורת כסף על מגורים, אוכל ותשלום לחברת הסיעוד. זה מותר?" },
-        { "question": "Magkano ang minimum na sahod ng caregiver sa Israel?", "en": "How much is the minimum wage for a caregiver in Israel?", "he": "מה שכר המינימום של מטפלת בישראל?" },
         { "question": "Kailangan ko bang linisin ang buong bahay at hugasan ang kotse ng pamilya?", "en": "Do I have to clean the whole house and wash the family's car?", "he": "האם אני חייבת לנקות את כל הבית ולשטוף את המכונית של המשפחה?" },
-        { "question": "Ano ang mangyayari kung magkasakit ako? May bayad ba ang sick leave?", "en": "What happens if I get sick? Is sick leave paid?", "he": "מה קורה אם אני חולה? האם משלמים על ימי מחלה?" },
-        { "question": "Kung gusto kong umalis sa trabaho, ilang araw na abiso ang kailangan?", "en": "If I want to leave the job, how many days' notice is needed?", "he": "אם אני רוצה לעזוב את העבודה, כמה ימים מראש אני צריכה להודיע?" },
         { "question": "Saan ako puwedeng humingi ng tulong kung hindi ako binayaran ngayong buwan?", "en": "Where can I ask for help if I wasn't paid this month?", "he": "לא קיבלתי משכורת החודש. איפה אפשר לקבל עזרה?" }
       ]
     }
