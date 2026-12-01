@@ -190,14 +190,14 @@ npm run demo:reset                     # clean demo account with the fake contra
 npm run language-test -- all https://careconnect-il-app-id9mu.ondigitalocean.app
 ```
 
-Sends the 25 test sentences (5 each: medical, transport, slang, general, double
-meaning) and a 10-question legal conversation to the real bots, in each language
+Sends the 15 test sentences (medical, transport, slang, general, double meaning)
+and a 5-question legal conversation to the real bots, in each language
 asked for (`tl` Tagalog – the default, `hi` Hindi, `ml` Malayalam, `ta` Tamil), and writes
 `backend/reports/language-test-<language>-<date>.pdf`, ready to print (made with Edge or
 Chrome), and an `.html` with an extra last page for the interviewer. With more than one
 language (`all` = Hindi, Malayalam, Tamil and Tagalog) there is also one sheet with all of them
-together, each sentence once with every language's answer under it. Each item has 1–5 rating boxes and a line for a better
-translation; of each legal answer only the first 3 sentences are printed (the full
+together, one page per example with every language's answer on it. Each item has 1–5 rating boxes and a line for a better
+translation; of each legal answer only the first 2 sentences are printed (the full
 answers are in the `.json` next to it); the last page is a summary for the interviewer. Without a URL it uses
 the local backend (`npm run dev`). The inputs and the sheet's wording are in
 [`data/language-tests.json`](data/language-tests.json) (all languages in one file) — edit them freely.

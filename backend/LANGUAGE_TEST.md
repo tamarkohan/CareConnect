@@ -25,9 +25,10 @@ npm run language-test -- all https://careconnect-il-app-id9mu.ondigitalocean.app
     raters): the kind of text the app chose and which AI model answered. Open it in the browser.
   - `language-test-tamil-<date>.json` – the full answers.
 - With more than one language there is also **one sheet with all of them together**
-  (`language-test-all-languages-<date>.pdf` for `all`): each Hebrew sentence and each
-  legal question once, with every language's answer under it and small rating boxes
-  next to each. The first page explains the scores in each language. It is for raters
+  (`language-test-all-languages-<date>.pdf` for `all`): **one page per example** – the
+  Hebrew sentence (or legal question) once, with every language's answer under it and
+  small rating boxes next to each. An example with long answers is shrunk a little so
+  it still fits its page. The first page explains the scores in each language. It is for raters
   who speak several of the languages (many caregivers from India read Hindi as well as
   their own language) and for you, to compare the languages side by side. Raters rate
   only the languages they speak.
@@ -62,23 +63,24 @@ npm run language-test -- all https://careconnect-il-app-id9mu.ondigitalocean.app
   It uses `backend/.env` (same database and Gemini key as `demo:reset`). Or try another
   network (e.g. a phone hotspot) with the live URL.
 
-Each sheet has 25 translations (Hebrew → the language: medical, transport, slang,
-general, double meanings) and one 10-question conversation with the legal
-assistant in that language. Of each legal answer the sheet shows only the first
-3 sentences: enough to rate the language, and the legal part stays about 4 pages.
-The full answers are in the `.json` file next to the sheet. To show more or fewer
-sentences, change `ANSWER_SENTENCES` in `scripts/language-test.js`; to make it
-shorter still, delete questions from `legal`.
+Each sheet has 15 translations (Hebrew → the language: 4 medical, 2 transport, 4 slang,
+1 general, 4 double meanings) and one 5-question conversation with the legal assistant
+in that language (leave days, the passport, the weekly rest, cleaning the house and the
+car, an unpaid salary). Of each legal answer the sheet shows only the first 2 sentences:
+enough to rate the language. The full answers are in the `.json` file next to the sheet.
+For more sentences of one answer add `"sentences": 3` to that question; for all of them
+change `ANSWER_SENTENCES` in `scripts/language-test.js`. To make it shorter still,
+delete sentences from `translations` or questions from `legal`.
 
 Every item shows what it means in English and Hebrew, so you can follow along
 without reading the language. All the tests are in one file,
-[`data/language-tests.json`](data/language-tests.json): the 25 Hebrew sentences at the
+[`data/language-tests.json`](data/language-tests.json): the 15 Hebrew sentences at the
 top (the same for every language, so you can compare languages), then one entry per
-language (`tl`, `hi`, `ml`, `ta`) with the wording of its sheet and its 10 legal
+language (`hi`, `ml`, `ta`, `tl`) with the wording of its sheet and its 5 legal
 questions. To add a language, copy an entry under its app code and translate it.
 
 **Before the first session:** have one speaker of each language read the sheet's
-wording and the 10 questions (`sheet` and `legal` in the file) and fix anything
+wording and the 5 questions (`sheet` and `legal` in the file) and fix anything
 that sounds odd. The questions should sound like a caregiver typing on the phone.
 The Tamil questions are written in spoken Tamil as in Tamil Nadu; caregivers from
 Sri Lanka use some other words, so the Tamil sheet asks where the rater is from.
