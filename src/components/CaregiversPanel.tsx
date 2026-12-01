@@ -12,6 +12,7 @@ import { LangCode, RELIGIOUS_PLACES } from "../translations";
 import { UserLocation, ANYWHERE, sharedCity, sharedNeighborhood } from "./LocationPicker";
 import NameEditor from "./NameEditor";
 import ContractLock from "./ContractLock";
+import PhoneInput from "./PhoneInput";
 import { NAME_T, NAME_MAX, nameIn, nameInput, nameError } from "../nameStrings";
 import {
     getMe, getCommunityMe, saveCommunityProfile, leaveCommunity, getCommunityPeople, sendContactRequest,
@@ -345,15 +346,15 @@ function Connection({ request: r, open, onToggle, onChanged, onBlock, highlight,
             ) : (
                 <View style={{ gap: 6 }}>
                     <Text style={s.small}>{t.sharePhone} – {t.sharePhoneHint}</Text>
-                    <View style={s.actions}>
-                        <TextInput
-                            style={[s.input, { flex: 1 }]}
-                            placeholder={t.phonePlaceholder}
+                    {/* The number may be from home (WhatsApp): country codes to choose from (+972, +63, +91…). */}
+                    <View style={[s.actions, { alignItems: "flex-start", flexWrap: "nowrap" }]}>
+                        <PhoneInput
+                            style={s.input}
+                            lang={lang}
+                            placeholderTextColor={C.muted}
                             value={phone}
                             onChangeText={(v) => setPhone(phoneInput(v))}
-                            keyboardType="phone-pad"
-                            inputMode="tel"
-                            maxLength={16}
+                            showHint={false}
                         />
                         <Btn label={t.send} onPress={share} primary disabled={saving || !validPhone(phone)} />
                     </View>
