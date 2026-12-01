@@ -83,6 +83,11 @@ type Strings = {
     // Chat translation & export
     translatingChat: string;
     showOriginal: string;
+    translatingNow: string;
+    processing: string;
+    scanning: string;
+    stopRec: string;
+    recordingBanner: string;
     showTranslation: string;
     exportChat: string;
     exportTitle: string;
@@ -190,6 +195,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "Could also mean:",
         translatingChat: "Translating the chat into English… this can take a few seconds.",
         showOriginal: "Show original",
+        translatingNow: "Translating…",
+        processing: "Processing…",
+        scanning: "Scanning…",
+        stopRec: "Stop",
+        recordingBanner: "Recording… {time} — tap ⏹ to stop",
         showTranslation: "Show translation",
         exportChat: "Export",
         exportTitle: "Send this chat",
@@ -295,6 +305,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "Maaari ring mangahulugang:",
         translatingChat: "Isinasalin ang chat sa Tagalog… maaaring tumagal ito ng ilang segundo.",
         showOriginal: "Ipakita ang orihinal",
+        translatingNow: "Isinasalin…",
+        processing: "Pinoproseso…",
+        scanning: "Ini-scan…",
+        stopRec: "Ihinto",
+        recordingBanner: "Nagre-record… {time} — pindutin ang ⏹ para huminto",
         showTranslation: "Ipakita ang salin",
         exportChat: "I-export",
         exportTitle: "Ipadala ang chat na ito",
@@ -400,6 +415,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "ഇതിനും അർത്ഥമാകാം:",
         translatingChat: "ചാറ്റ് മലയാളത്തിലേക്ക് വിവർത്തനം ചെയ്യുന്നു… കുറച്ച് സെക്കൻഡ് എടുത്തേക്കാം.",
         showOriginal: "യഥാർത്ഥം കാണിക്കുക",
+        translatingNow: "വിവർത്തനം ചെയ്യുന്നു…",
+        processing: "പ്രോസസ്സ് ചെയ്യുന്നു…",
+        scanning: "സ്കാൻ ചെയ്യുന്നു…",
+        stopRec: "നിർത്തുക",
+        recordingBanner: "റെക്കോർഡ് ചെയ്യുന്നു… {time} — നിർത്താൻ ⏹ അമർത്തുക",
         showTranslation: "വിവർത്തനം കാണിക്കുക",
         exportChat: "എക്സ്പോർട്ട്",
         exportTitle: "ഈ ചാറ്റ് അയക്കുക",
@@ -505,6 +525,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "Может также означать:",
         translatingChat: "Переводим чат на русский… это может занять несколько секунд.",
         showOriginal: "Показать оригинал",
+        translatingNow: "Переводим…",
+        processing: "Обработка…",
+        scanning: "Сканирование…",
+        stopRec: "Стоп",
+        recordingBanner: "Идёт запись… {time} — нажмите ⏹, чтобы остановить",
         showTranslation: "Показать перевод",
         exportChat: "Экспорт",
         exportTitle: "Отправить этот чат",
@@ -610,6 +635,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "इसका मतलब यह भी हो सकता है:",
         translatingChat: "चैट का हिंदी में अनुवाद हो रहा है… इसमें कुछ सेकंड लग सकते हैं।",
         showOriginal: "मूल दिखाएँ",
+        translatingNow: "अनुवाद हो रहा है…",
+        processing: "प्रोसेस हो रहा है…",
+        scanning: "स्कैन हो रहा है…",
+        stopRec: "रोकें",
+        recordingBanner: "रिकॉर्डिंग हो रही है… {time} — रोकने के लिए ⏹ दबाएँ",
         showTranslation: "अनुवाद दिखाएँ",
         exportChat: "एक्सपोर्ट",
         exportTitle: "यह चैट भेजें",
@@ -715,6 +745,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "இதற்கு இப்படியும் பொருள் இருக்கலாம்:",
         translatingChat: "உரையாடல் தமிழில் மொழிபெயர்க்கப்படுகிறது… சில வினாடிகள் ஆகலாம்.",
         showOriginal: "மூலத்தைக் காட்டு",
+        translatingNow: "மொழிபெயர்க்கப்படுகிறது…",
+        processing: "செயலாக்கப்படுகிறது…",
+        scanning: "ஸ்கேன் செய்யப்படுகிறது…",
+        stopRec: "நிறுத்து",
+        recordingBanner: "பதிவு செய்யப்படுகிறது… {time} — நிறுத்த ⏹ ஐத் தட்டவும்",
         showTranslation: "மொழிபெயர்ப்பைக் காட்டு",
         exportChat: "ஏற்றுமதி",
         exportTitle: "இந்த உரையாடலை அனுப்பு",
@@ -820,6 +855,11 @@ export const BOT_T: Record<LangCode, Strings> = {
         alsoMeans: "También puede significar:",
         translatingChat: "Traduciendo el chat al español… esto puede tardar unos segundos.",
         showOriginal: "Ver original",
+        translatingNow: "Traduciendo…",
+        processing: "Procesando…",
+        scanning: "Escaneando…",
+        stopRec: "Detener",
+        recordingBanner: "Grabando… {time} — toca ⏹ para detener",
         showTranslation: "Ver traducción",
         exportChat: "Exportar",
         exportTitle: "Enviar este chat",

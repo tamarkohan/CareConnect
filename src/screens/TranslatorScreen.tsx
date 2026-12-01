@@ -30,7 +30,7 @@ import {
 import BottomNav from "../components/BottomNav";
 import ListenButton from "../components/ListenButton";
 import SlowNotice from "../components/SlowNotice";
-import { SPEECH_LANG } from "../speech";
+import { SPEECH_LANG, APP_SPEECH_LANG } from "../speech";
 import { tc, themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -97,6 +97,8 @@ type TranslationEntry = {
     alternatives?: { language: string; meaning: string }[];
     /** The language it was translated into ("English"…); the examples: the app's language. */
     targetLanguage?: string;
+    /** The original's language ("Hebrew"…), to read it aloud. */
+    sourceLanguage?: string;
 };
 
 // The app's languages by name, for reading the examples aloud.
@@ -110,6 +112,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
         category: "medical",
         timestamp: Date.now() - 2 * 60 * 60 * 1000,
         hebrewText: "לקחת פעמיים ביום אחרי האוכל",
+        sourceLanguage: "Hebrew",
         phonetic: {
             en: "Lakachat pa'amayim bayom acharei ha'ochel",
             tl: "Lakachat pa'amayim bayom acharei ha'ochel",
@@ -134,6 +137,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
         category: "slang",
         timestamp: Date.now() - 26 * 60 * 60 * 1000,
         hebrewText: "הוא היום קצת סחוט",
+        sourceLanguage: "Hebrew",
         phonetic: {
             en: "Hu hayom ktzat sachut",
             tl: "Hu hayom ktzat sachut",
@@ -167,6 +171,7 @@ const SEED_TRANSLATIONS: TranslationEntry[] = [
         category: "transit",
         timestamp: Date.now() - 4 * 24 * 60 * 60 * 1000,
         hebrewText: "תחנה מרכזית",
+        sourceLanguage: "Hebrew",
         phonetic: {
             en: "Tachana Merkazit",
             tl: "Tachana Merkazit",
@@ -207,7 +212,58 @@ function toEntry(r: TranslateResponse, fallbackSource: string, inputType = "text
         note: r.note || undefined,
         alternatives: r.alternatives?.length ? r.alternatives : undefined,
         targetLanguage: targetLanguage || undefined,
+        sourceLanguage: r.detectedLanguage || undefined,
     };
+}
+
+/** "Hebrew", "Spanish (Latin letters)", "Filipino"… → its speech language, or undefined. */
+const SAME_AS: Record<string, string> = { Filipino: "Tagalog" };
+const speechLangOf = (language?: string) => {
+    const name = language?.split(/[\s(]/)[0] ?? "";
+    return SPEECH_LANG[SAME_AS[name] ?? name];
+};
+
+// ── Translations kept outside the screen ─────────────────────────────
+// Leaving the page and coming back makes a new Translator screen. A translation that
+// is still being made, and its result, must be there when the user returns – so the
+// list and the translations in progress live here, not in the screen.
+type Pending = { id: number; kind: "text" | "image" | "audio"; startedAt: number };
+type Store = { userId: string | null; recent: TranslationEntry[]; examples: boolean; pending: Pending[] };
+const HISTORY_SIZE = 10;
+let store: Store = { userId: null, recent: SEED_TRANSLATIONS, examples: true, pending: [] };
+const storeListeners = new Set<() => void>();
+const setStore = (change: (s: Store) => Store) => {
+    store = change(store);
+    storeListeners.forEach((l) => l());
+};
+const subscribeStore = (l: () => void) => {
+    storeListeners.add(l);
+    return () => {
+        storeListeners.delete(l);
+    };
+};
+
+/** A new translation at the top (the first real one replaces the examples). */
+function addEntry(entry: TranslationEntry) {
+    setStore((s) => ({
+        ...s,
+        examples: false,
+        recent: [entry, ...(s.examples ? [] : s.recent.filter((e) => e.id !== entry.id))].slice(0, HISTORY_SIZE),
+    }));
+}
+
+let nextPendingId = 1;
+/** Makes a translation; until it's done the list shows "Translating…", also after leaving the page and coming back. */
+async function runTranslation(kind: Pending["kind"], request: () => Promise<TranslateResponse>, fallbackSource: string, targetLanguage: string) {
+    const id = nextPendingId++;
+    const owner = store.userId;
+    setStore((s) => ({ ...s, pending: [...s.pending, { id, kind, startedAt: Date.now() }] }));
+    try {
+        const result = await request();
+        if (store.userId === owner) addEntry(toEntry(result, fallbackSource, kind, targetLanguage));
+    } finally {
+        setStore((s) => ({ ...s, pending: s.pending.filter((p) => p.id !== id) }));
+    }
 }
 
 // ── Recording config ─────────────────────────────────────────────────
@@ -246,22 +302,26 @@ export default function TranslatorScreen({ navigation }: Props) {
     const t = T[lang];
     const b = BOT_T[lang];
 
-    // The user's last 10 translations (kept on the server). Until they have
-    // any, a few examples show what the translator can do.
-    const [recentTranslations, setRecentTranslations] = React.useState<TranslationEntry[]>(SEED_TRANSLATIONS);
-    const [showingExamples, setShowingExamples] = React.useState(true);
-    const HISTORY_SIZE = 10;
+    // The user's last 10 translations (kept on the server) and those being made –
+    // kept outside the screen (see runTranslation). Until the user has any, a few
+    // examples show what the translator can do.
+    const { recent: recentTranslations, examples: showingExamples, pending } = React.useSyncExternalStore(subscribeStore, () => store);
 
     React.useEffect(() => {
+        const userId = user?.id ?? null;
+        if (store.userId !== userId) setStore(() => ({ userId, recent: SEED_TRANSLATIONS, examples: true, pending: [] }));
         if (!user) return;
         let cancelled = false;
         getTranslationHistory()
             .then(({ translations }) => {
-                if (cancelled || !translations.length) return;
-                setShowingExamples(false);
-                setRecentTranslations(
-                    translations.map((x: SavedTranslation) => toEntry(x, "", x.inputType, x.targetLanguage))
-                );
+                if (cancelled || store.userId !== userId || !translations.length) return;
+                const saved = translations.map((x: SavedTranslation) => toEntry(x, "", x.inputType, x.targetLanguage));
+                setStore((s) => {
+                    // One made here while the list was loading may not be in it yet.
+                    const ids = new Set(saved.map((e) => e.id));
+                    const newer = s.examples ? [] : s.recent.filter((e) => !ids.has(e.id) && e.timestamp > saved[0].timestamp);
+                    return { ...s, examples: false, recent: [...newer, ...saved].slice(0, HISTORY_SIZE) };
+                });
             })
             .catch(() => {});
         return () => {
@@ -269,19 +329,11 @@ export default function TranslatorScreen({ navigation }: Props) {
         };
     }, [user?.id]);
 
-    /** Adds a new translation at the top, keeping only as many as the user wants. */
-    const addEntry = (entry: TranslationEntry) => {
-        // The first real translation replaces the examples.
-        setRecentTranslations((prev) => [entry, ...(showingExamples ? [] : prev)].slice(0, HISTORY_SIZE));
-        setShowingExamples(false);
-    };
-
     const handleClearHistory = async () => {
         if (!(await confirmAction(b.clearHistoryConfirm, b.clearHistory, b.cancel))) return;
         try {
             await clearTranslationHistory();
-            setRecentTranslations(SEED_TRANSLATIONS);
-            setShowingExamples(true);
+            setStore((s) => ({ ...s, recent: SEED_TRANSLATIONS, examples: true }));
         } catch (err: any) {
             showAlert("Error", err?.message);
         }
@@ -294,12 +346,14 @@ export default function TranslatorScreen({ navigation }: Props) {
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
 
-    // ── Image scan state ──────────────────────────────────────────────
-    const [scanLoading, setScanLoading] = React.useState(false);
+    // ── Image scan state (a photo being translated, also after coming back) ──
+    const scanLoading = pending.some((p) => p.kind === "image");
 
     // ── Voice recording state ─────────────────────────────────────────
     const [isRecording, setIsRecording] = React.useState(false);
-    const [recordingLoading, setRecordingLoading] = React.useState(false);
+    // Stopping and sending the recording here, or its translation still being made (also after coming back).
+    const [sendingRecording, setSendingRecording] = React.useState(false);
+    const recordingLoading = sendingRecording || pending.some((p) => p.kind === "audio");
     const [recordingSeconds, setRecordingSeconds] = React.useState(0);
     const recordingRef = React.useRef<Audio.Recording | null>(null);
     const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
@@ -332,13 +386,12 @@ export default function TranslatorScreen({ navigation }: Props) {
         setError(null);
 
         try {
-            const result: TranslateResponse = await translateText({
-                text: trimmed,
-                targetLanguage: targetLang,
-                readerLanguage: lang,
-            });
-
-            addEntry(toEntry(result, trimmed, "text", targetLang));
+            await runTranslation(
+                "text",
+                () => translateText({ text: trimmed, targetLanguage: targetLang, readerLanguage: lang }),
+                trimmed,
+                targetLang
+            );
             closeModal();
         } catch (err: any) {
             setError(err?.message ?? "Translation failed. Is the backend running?");
@@ -383,20 +436,15 @@ export default function TranslatorScreen({ navigation }: Props) {
                 return;
             }
 
-            setScanLoading(true);
-
-            const translated = await translateText({
-                imageBase64: base64,
-                imageMimeType: asset.mimeType ?? mimeFromDataUri(asset.uri) ?? "image/jpeg",
-                targetLanguage: targetLang,
-                readerLanguage: lang,
-            });
-
-            addEntry(toEntry(translated, b.fromPhoto, "image", targetLang));
+            const imageMimeType = asset.mimeType ?? mimeFromDataUri(asset.uri) ?? "image/jpeg";
+            await runTranslation(
+                "image",
+                () => translateText({ imageBase64: base64!, imageMimeType, targetLanguage: targetLang, readerLanguage: lang }),
+                b.fromPhoto,
+                targetLang
+            );
         } catch (err: any) {
             showAlert("Scan Failed", err?.message ?? "Could not process the image. Is the backend running?");
-        } finally {
-            setScanLoading(false);
         }
     };
 
@@ -439,7 +487,7 @@ export default function TranslatorScreen({ navigation }: Props) {
         }
 
         setIsRecording(false);
-        setRecordingLoading(true);
+        setSendingRecording(true);
 
         try {
             await recordingRef.current.stopAndUnloadAsync();
@@ -452,19 +500,20 @@ export default function TranslatorScreen({ navigation }: Props) {
 
             const mimeType = Platform.OS === "web" ? "audio/webm" : "audio/m4a";
 
-            const result = await translateText({
-                audioBase64: base64,
-                audioMimeType: mimeType,
-                targetLanguage: targetLang,
-                readerLanguage: lang,
-            });
-
-            addEntry(toEntry(result, b.fromVoice, "audio", targetLang));
+            const translation = runTranslation(
+                "audio",
+                () => translateText({ audioBase64: base64, audioMimeType: mimeType, targetLanguage: targetLang, readerLanguage: lang }),
+                b.fromVoice,
+                targetLang
+            );
+            // From here on the list shows "Translating…" (also after leaving the page).
+            setSendingRecording(false);
+            await translation;
         } catch (err: any) {
             showAlert("Translation Failed", err?.message ?? "Could not translate the recording. Is the backend running?");
         } finally {
-            await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
-            setRecordingLoading(false);
+            await Audio.setAudioModeAsync({ allowsRecordingIOS: false }).catch(() => {});
+            setSendingRecording(false);
             setRecordingSeconds(0);
         }
     };
@@ -524,9 +573,9 @@ export default function TranslatorScreen({ navigation }: Props) {
                             minimumFontScale={0.75}
                         >
                             {recordingLoading
-                                ? "Processing…"
+                                ? b.processing
                                 : isRecording
-                                ? `Stop  ${formatSeconds(recordingSeconds)}`
+                                ? `${b.stopRec}  ${formatSeconds(recordingSeconds)}`
                                 : t.speakShort}
                         </Text>
                     </Pressable>
@@ -561,12 +610,12 @@ export default function TranslatorScreen({ navigation }: Props) {
                             adjustsFontSizeToFit
                             minimumFontScale={0.75}
                         >
-                            {scanLoading ? "Scanning…" : t.scanShort}
+                            {scanLoading ? b.scanning : t.scanShort}
                         </Text>
                     </Pressable>
                 </View>
                 {/* A photo or a recording taking long: say sorry, and that it's coming */}
-                <SlowNotice active={scanLoading || recordingLoading} style={{ textAlign: "center" }} />
+                {/* (Translations being made show in the list below, with their own message.) */}
 
                 {/* Target language selector (always visible for scan & voice) */}
                 <View>
@@ -596,7 +645,7 @@ export default function TranslatorScreen({ navigation }: Props) {
                     <View style={s.recordingBanner}>
                         <View style={s.recordingDot} />
                         <Text style={s.recordingBannerText}>
-                            Recording… {formatSeconds(recordingSeconds)} — tap ⏹ to stop
+                            {b.recordingBanner.replace("{time}", formatSeconds(recordingSeconds))}
                         </Text>
                     </View>
                 )}
@@ -613,6 +662,18 @@ export default function TranslatorScreen({ navigation }: Props) {
                         <Text style={s.recentTitle}>{t.recentTranslations}</Text>
                         {showingExamples && <Text style={s.exampleNote}>{b.exampleNote}</Text>}
                         <View style={s.recentList}>
+                            {/* Being translated now – also after leaving the page and coming back */}
+                            {pending.map((p) => (
+                                <View key={`pending-${p.id}`} style={[s.recentItem, s.pendingItem]}>
+                                    <View style={s.pendingRow}>
+                                        <ActivityIndicator color={Color.endeavour} size="small" />
+                                        <Text style={s.pendingText}>
+                                            {p.kind === "audio" ? "🎤" : p.kind === "image" ? "📷" : "✏"}  {b.translatingNow}
+                                        </Text>
+                                    </View>
+                                    <SlowNotice active since={p.startedAt} />
+                                </View>
+                            ))}
                             {recentTranslations.map((item) => {
                                 let tagBg = Color.transitBg;
                                 let tagTextColor = Color.transitText;
@@ -663,7 +724,19 @@ export default function TranslatorScreen({ navigation }: Props) {
                                             </Text>
                                         </View>
 
-                                        <Text style={s.originalText}>{original}</Text>
+                                        {/* The original, and 🔊 to hear it (a Hebrew one without a Hebrew
+                                            voice on the phone: its pronunciation, in the app language's voice) */}
+                                        <View style={s.translatedLine}>
+                                            <Text style={[s.originalText, { flex: 1 }]}>{original}</Text>
+                                            {speechLangOf(item.sourceLanguage) && original ? (
+                                                <ListenButton
+                                                    id={`src-${item.id}`}
+                                                    text={original}
+                                                    language={speechLangOf(item.sourceLanguage)!}
+                                                    fallback={phonetic ? { text: phonetic, language: APP_SPEECH_LANG[lang] } : undefined}
+                                                />
+                                            ) : null}
+                                        </View>
 
                                         {phonetic ? (
                                             <Text style={s.phoneticText}>{phonetic}</Text>
@@ -674,11 +747,12 @@ export default function TranslatorScreen({ navigation }: Props) {
                                             <View style={s.translatedContent}>
                                                 <View style={s.translatedLine}>
                                                     <Text style={[s.translatedText, { flex: 1 }]}>{translated}</Text>
-                                                    {/* Hear the translation in its language */}
+                                                    {/* Hear the translation in its language (a Hebrew one: also its pronunciation as a fallback) */}
                                                     <ListenButton
                                                         id={`tr-${item.id}`}
                                                         text={translated}
                                                         language={SPEECH_LANG[item.targetLanguage ?? APP_LANG_NAME[lang]] ?? "en-US"}
+                                                        fallback={item.targetLanguage === "Hebrew" && phonetic ? { text: phonetic, language: APP_SPEECH_LANG[lang] } : undefined}
                                                     />
                                                 </View>
                                                 {note ? (
@@ -931,6 +1005,9 @@ const s = themedStyles({
     translatedContent: { flex: 1, gap: 2 },
     translatedText: { fontSize: 13, color: Color.endeavour, fontWeight: "500", lineHeight: 18 },
     translatedLine: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+    pendingItem: { gap: 6 },
+    pendingRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+    pendingText: { fontSize: 14, fontWeight: "600", color: Color.endeavour },
     translatedNote: { fontSize: 11, color: Color.mako, fontStyle: "italic" },
     emptyState: { alignItems: "center", paddingVertical: 32, gap: 10 },
     emptyEmoji: { fontSize: 40 },
