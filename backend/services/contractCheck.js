@@ -132,6 +132,22 @@ async function applyCheck(userId, check) {
   return { ok: check.ok && nameOk, reason: !check.ok ? "notCaregiverContract" : !name ? "noName" : nameOk ? null : "nameMismatch", nameFilled };
 }
 
+/**
+ * A saved contract that was never checked – uploaded before the check existed, or when its
+ * result couldn't be saved (db/schema.sql not run again yet) or the AI was busy: check it now.
+ * @returns {Promise<boolean>} true if it was checked now
+ */
+async function checkSavedContract(userId) {
+  const { rows: [u] } = await db.query("SELECT contract_ok FROM users WHERE id = $1", [userId]);
+  if (!u || u.contract_ok !== null) return false; // checked already
+  const contract = await require("./contractStore").getUserContract(userId);
+  if (!contract?.text) return false;
+  const check = await checkContract(contract.text);
+  if (!check) return false;
+  await applyCheck(userId, check);
+  return true;
+}
+
 /** The worker's name read from the user's checked contract, or null. */
 function contractName(row) {
   if (!row?.contract_check) return null;
@@ -171,4 +187,4 @@ function communityAccess(row) {
 /** SQL: the user in `u` may appear to others in the Community. */
 const VERIFIED_SQL = "(u.is_demo OR (u.contract_ok IS TRUE AND u.contract_name_ok IS TRUE))";
 
-module.exports = { checkContract, applyCheck, recheckName, communityAccess, namesMatch, VERIFIED_SQL };
+module.exports = { checkContract, applyCheck, checkSavedContract, recheckName, communityAccess, namesMatch, VERIFIED_SQL };

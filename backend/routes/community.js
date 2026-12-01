@@ -40,7 +40,8 @@ const handle = (fn) => async (req, res) => {
 };
 // Joining the list, seeing and contacting people, "I want to go": only with a checked
 // work contract whose name matches the profile (services/contractCheck.js).
-const { communityAccess } = require("../services/contractCheck");
+const { communityAccess, checkSavedContract } = require("../services/contractCheck");
+const users = require("../services/users");
 function requireContract(req, res, next) {
   const access = communityAccess(req.user);
   if (access.ok) return next();
@@ -50,6 +51,19 @@ function requireContract(req, res, next) {
     reason: access.reason,
   });
 }
+
+// POST /api/community/check-contract → { checked, user }
+// The Community is locked as "no contract" although one may be saved (never checked):
+// check it now, so the user doesn't have to upload it again.
+router.post("/check-contract", handle(async (req, res) => {
+  let checked = false;
+  try {
+    checked = await checkSavedContract(req.user.id);
+  } catch (err) {
+    console.error("[community] Couldn't check the saved contract (run db/schema.sql again?):", err.message);
+  }
+  res.json({ checked, user: users.publicUser(await users.userById(req.user.id)) });
+}));
 
 const validId = (id) => /^\d+$/.test(String(id || ""));
 const validUuid = (id) => /^[0-9a-f-]{36}$/i.test(String(id || ""));

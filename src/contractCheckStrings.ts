@@ -12,6 +12,7 @@ type Strings = {
     changeName: string;
     placeLock: string;
     uploadOpensCommunity: string;     // on the Assistant's upload card
+    checking: string;                 // a saved contract being checked (Community lock)
     // After a contract is added (Assistant)
     open: string;
     nameSet: string;
@@ -32,6 +33,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ Change my name",
         placeLock: "🔒 Add your work contract in the Assistant to plan visits with other caregivers.",
         uploadOpensCommunity: "🤝 Adding your contract also opens the Community: meet other caregivers near you.",
+        checking: "⏳ Checking your contract…",
         open: "🤝 Your contract was checked – the Community is open to you: join the caregivers list and meet others near you.",
         nameSet: "Your name was set to {name}, from your contract. You can change it in Profile – it has to stay the name on your contract.",
         notContract: "⚠ We couldn't confirm this is a caregiver work contract, so the Community stays closed. You can still ask about it here.",
@@ -49,6 +51,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ Palitan ang pangalan ko",
         placeLock: "🔒 Idagdag ang iyong kontrata sa trabaho sa Assistant para makapagplano ng pagbisita kasama ang ibang caregiver.",
         uploadOpensCommunity: "🤝 Ang pagdagdag ng kontrata ay nagbubukas din ng Community: makilala ang ibang caregiver malapit sa iyo.",
+        checking: "⏳ Sinusuri ang kontrata mo…",
         open: "🤝 Natingnan na ang iyong kontrata – bukas na sa iyo ang Community: sumali sa listahan ng mga caregiver at makilala ang iba malapit sa iyo.",
         nameSet: "Ang pangalan mo ay itinakda bilang {name}, mula sa iyong kontrata. Puwede mo itong palitan sa Profile – kailangang ito pa rin ang pangalan sa kontrata mo.",
         notContract: "⚠ Hindi namin makumpirma na kontrata ito ng caregiver, kaya sarado pa ang Community. Puwede ka pa ring magtanong tungkol dito.",
@@ -66,6 +69,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ എന്റെ പേര് മാറ്റുക",
         placeLock: "🔒 മറ്റ് കെയർഗിവർമാരുമായി സന്ദർശനം പ്ലാൻ ചെയ്യാൻ അസിസ്റ്റന്റിൽ നിങ്ങളുടെ ജോലി കരാർ ചേർക്കുക.",
         uploadOpensCommunity: "🤝 കരാർ ചേർക്കുന്നത് കമ്മ്യൂണിറ്റിയും തുറക്കും: സമീപത്തുള്ള മറ്റ് കെയർഗിവർമാരെ പരിചയപ്പെടുക.",
+        checking: "⏳ നിങ്ങളുടെ കരാർ പരിശോധിക്കുന്നു…",
         open: "🤝 നിങ്ങളുടെ കരാർ പരിശോധിച്ചു – കമ്മ്യൂണിറ്റി ഇപ്പോൾ നിങ്ങൾക്ക് തുറന്നിരിക്കുന്നു: കെയർഗിവർ പട്ടികയിൽ ചേർന്ന് സമീപത്തുള്ളവരെ പരിചയപ്പെടുക.",
         nameSet: "നിങ്ങളുടെ കരാറിൽ നിന്ന് നിങ്ങളുടെ പേര് {name} എന്ന് സജ്ജമാക്കി. പ്രൊഫൈലിൽ മാറ്റാം – പക്ഷേ അത് കരാറിലെ പേര് തന്നെയായിരിക്കണം.",
         notContract: "⚠ ഇതൊരു കെയർഗിവർ ജോലി കരാറാണെന്ന് സ്ഥിരീകരിക്കാനായില്ല, അതിനാൽ കമ്മ്യൂണിറ്റി അടഞ്ഞുകിടക്കുന്നു. എങ്കിലും ഇതിനെക്കുറിച്ച് ഇവിടെ ചോദിക്കാം.",
@@ -83,6 +87,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ Изменить имя",
         placeLock: "🔒 Добавьте трудовой договор в Помощнике, чтобы планировать поездки с другими сиделками.",
         uploadOpensCommunity: "🤝 Добавив договор, вы также откроете Сообщество: знакомьтесь с другими сиделками рядом.",
+        checking: "⏳ Проверяем ваш договор…",
         open: "🤝 Ваш договор проверен – Сообщество для вас открыто: присоединяйтесь к списку и знакомьтесь с теми, кто рядом.",
         nameSet: "Ваше имя установлено как {name} – по договору. Его можно изменить в Профиле, но оно должно совпадать с именем в договоре.",
         notContract: "⚠ Не удалось подтвердить, что это трудовой договор сиделки, поэтому Сообщество закрыто. Задавать вопросы о нём здесь всё равно можно.",
@@ -100,6 +105,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ मेरा नाम बदलें",
         placeLock: "🔒 दूसरे केयरगिवर के साथ घूमने की योजना बनाने के लिए असिस्टेंट में अपना काम का अनुबंध जोड़ें।",
         uploadOpensCommunity: "🤝 अनुबंध जोड़ने से कम्युनिटी भी खुलती है: आस-पास के दूसरे केयरगिवर से मिलें।",
+        checking: "⏳ आपका कॉन्ट्रैक्ट जाँचा जा रहा है…",
         open: "🤝 आपका अनुबंध जाँच लिया गया – कम्युनिटी अब आपके लिए खुली है: केयरगिवर की सूची में जुड़ें और आस-पास के लोगों से मिलें।",
         nameSet: "आपके अनुबंध से आपका नाम {name} रखा गया है। आप इसे प्रोफ़ाइल में बदल सकते हैं – पर यह अनुबंध वाला नाम ही रहना चाहिए।",
         notContract: "⚠ हम पुष्टि नहीं कर सके कि यह केयरगिवर काम का अनुबंध है, इसलिए कम्युनिटी बंद है। आप फिर भी इसके बारे में यहाँ पूछ सकते हैं।",
@@ -117,6 +123,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ என் பெயரை மாற்று",
         placeLock: "🔒 மற்ற பராமரிப்பாளர்களுடன் பயணம் திட்டமிட, உதவியாளரில் உங்கள் வேலை ஒப்பந்தத்தைச் சேர்க்கவும்.",
         uploadOpensCommunity: "🤝 ஒப்பந்தத்தைச் சேர்ப்பது சமூகத்தையும் திறக்கும்: அருகில் உள்ள மற்ற பராமரிப்பாளர்களைச் சந்தியுங்கள்.",
+        checking: "⏳ உங்கள் ஒப்பந்தம் சரிபார்க்கப்படுகிறது…",
         open: "🤝 உங்கள் ஒப்பந்தம் சரிபார்க்கப்பட்டது – சமூகம் இப்போது உங்களுக்குத் திறந்துள்ளது: பராமரிப்பாளர் பட்டியலில் சேர்ந்து அருகில் உள்ளவர்களைச் சந்தியுங்கள்.",
         nameSet: "உங்கள் ஒப்பந்தத்தில் இருந்து உங்கள் பெயர் {name} என அமைக்கப்பட்டது. சுயவிவரத்தில் மாற்றலாம் – ஆனால் அது ஒப்பந்தத்தில் உள்ள பெயராகவே இருக்க வேண்டும்.",
         notContract: "⚠ இது பராமரிப்பாளர் வேலை ஒப்பந்தம் என்று உறுதிப்படுத்த முடியவில்லை, எனவே சமூகம் மூடியுள்ளது. இதைப் பற்றி இங்கே இன்னும் கேட்கலாம்.",
@@ -134,6 +141,7 @@ export const CHECK_T: Record<LangCode, Strings> = {
         changeName: "✎ Cambiar mi nombre",
         placeLock: "🔒 Agrega tu contrato de trabajo en el Asistente para planear visitas a lugares con otras cuidadoras.",
         uploadOpensCommunity: "🤝 Al agregar tu contrato también se abre la Comunidad: conoce a otras cuidadoras cerca de ti.",
+        checking: "⏳ Revisando tu contrato…",
         open: "🤝 Revisamos tu contrato – la Comunidad ya está abierta para ti: únete a la lista de cuidadoras y conoce a quienes están cerca de ti.",
         nameSet: "Tu nombre quedó como {name}, según tu contrato. Puedes cambiarlo en Perfil – tiene que seguir siendo el nombre de tu contrato.",
         notContract: "⚠ No pudimos confirmar que este sea un contrato de trabajo de cuidadora, así que la Comunidad sigue cerrada. Aun así, puedes hacer preguntas sobre él aquí.",
