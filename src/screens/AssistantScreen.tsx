@@ -320,7 +320,8 @@ export default function AssistantScreen({ navigation }: Props) {
                             updateChat({ loaded: true, messages: endsWithQuestion(saved) && !chat.messages.length ? [...messages, noAnswerNotice()] : messages });
                         }
                     }
-                    scrollToEnd(150);
+                    // To the newest message; an empty chat stays at the top (the card and the examples).
+                    if (chat.messages.length) scrollToEnd(150);
                 } catch (err: any) {
                     if (!cancelled) addBotMessage(`⚠ ${err?.status ? err.message : b.errAsk}`, true);
                 } finally {
@@ -900,9 +901,11 @@ export default function AssistantScreen({ navigation }: Props) {
                     // the main fix for "hard to exit the keyboard".
                     keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
                     keyboardShouldPersistTaps="handled"
-                    onContentSizeChange={() =>
-                        scrollRef.current?.scrollToEnd({ animated: true })
-                    }
+                    // Down to the newest message; with no messages yet the page stays at its top
+                    // (the card, the title and the examples), also when it is a little taller than the screen.
+                    onContentSizeChange={() => {
+                        if (messages.length > 0) scrollRef.current?.scrollToEnd({ animated: true });
+                    }}
                 >
                     <View style={s.headingRow}>
                         <View style={{ flex: 1 }}>
@@ -1010,9 +1013,13 @@ export default function AssistantScreen({ navigation }: Props) {
                     {/* Empty state before any message */}
                     {messages.length === 0 && !loadingHistory && (
                         <View style={s.emptyState}>
-                            {/* The ⚖️ beside the sentence (one line), so the examples fit on the screen */}
-                            <View style={s.emptyRow}>
-                                <Text style={s.emptyEmoji}>⚖️</Text>
+                            {/* Centred: the ⚖️ in a soft circle, a short title, and that a question needs no
+                                contract (with one, the answers fit the user's own job) */}
+                            <View style={s.emptyHead}>
+                                <View style={s.emptyIcon}>
+                                    <Text style={s.emptyEmoji}>⚖️</Text>
+                                </View>
+                                <Text style={s.emptyTitle}>{b.emptyTitle}</Text>
                                 <Text style={s.emptyText}>
                                     {contractUploaded ? b.emptyWithContract : b.emptyNoContract}
                                 </Text>
@@ -1451,9 +1458,21 @@ const s = themedStyles({
     },
     contractWarningText: { fontSize: 12, color: "#f57f17", lineHeight: 17 },
     emptyState: { alignItems: "center", marginTop: -6, paddingBottom: 8, gap: 8 },
-    emptyRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, alignSelf: "stretch" },
-    emptyEmoji: { fontSize: 22 },
-    emptyText: { flexShrink: 1, fontSize: 13.5, color: Color.mako, lineHeight: 19 },
+    emptyHead: { alignItems: "center", gap: 4, alignSelf: "stretch", paddingHorizontal: 12, marginTop: 4 },
+    emptyIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: Color.lightBlue,
+        borderWidth: 1,
+        borderColor: Color.linkWater,
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 2,
+    },
+    emptyEmoji: { fontSize: 20 },
+    emptyTitle: { fontSize: 16, fontWeight: "700", color: Color.blackPearl, textAlign: "center" },
+    emptyText: { fontSize: 13.5, color: Color.mako, lineHeight: 19, textAlign: "center", maxWidth: 320 },
     messagesContainer: { gap: 12 },
     messageBubble: { flexDirection: "row", gap: 8 },
     userBubble: { justifyContent: "flex-end" },
