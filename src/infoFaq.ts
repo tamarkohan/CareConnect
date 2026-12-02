@@ -20,6 +20,7 @@ export const FAQ: Record<InfoPageId | "remittance" | "payslips", Faq[]> = {
     privacy: [],
     terms: [],
     disclaimer: [],
+    harassment: [],
     agency: [
         qa(
             ["What do I say when I call 101 if I don't speak Hebrew?", "Ano ang sasabihin ko kapag tumawag sa 101 at hindi ako marunong mag-Hebrew?", "ഹീബ്രു അറിയില്ലെങ്കിൽ 101-ൽ വിളിക്കുമ്പോൾ എന്ത് പറയണം?", "Что сказать, если я звоню в 101 и не говорю на иврите?"],
