@@ -190,7 +190,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "Delete all messages in this chat?",
         emptyTitle: "Ask me anything about your rights",
         emptyWithContract: "I answer from your contract and Israeli law.",
-        emptyNoContract: "You can ask without a contract. Add yours above and the answers will fit your own job.",
+        emptyNoContract: "You can ask without a contract. Add yours above and the answers will fit your own situation.",
         suggestions: [
             "How many vacation days do I get per year?",
             "Can my employer keep my passport?",
@@ -309,7 +309,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "Burahin ang lahat ng mensahe sa chat na ito?",
         emptyTitle: "Magtanong sa akin tungkol sa mga karapatan mo",
         emptyWithContract: "Sasagot ako batay sa kontrata mo at sa batas ng Israel.",
-        emptyNoContract: "Puwede kang magtanong kahit walang kontrata. Idagdag ang kontrata mo sa itaas para akma ang mga sagot sa sarili mong trabaho.",
+        emptyNoContract: "Puwede kang magtanong kahit walang kontrata. Idagdag ang kontrata mo sa itaas para akma ang mga sagot sa sarili mong sitwasyon.",
         suggestions: [
             "Ilang araw ng bakasyon ang meron ako bawat taon?",
             "Puwede bang itago ng employer ang passport ko?",
@@ -428,7 +428,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "ഈ ചാറ്റിലെ എല്ലാ സന്ദേശങ്ങളും ഇല്ലാതാക്കണോ?",
         emptyTitle: "നിങ്ങളുടെ അവകാശങ്ങളെക്കുറിച്ച് എന്തും ചോദിക്കൂ",
         emptyWithContract: "നിങ്ങളുടെ കരാറും ഇസ്രായേൽ നിയമവും അനുസരിച്ചാണ് ഞാൻ മറുപടി നൽകുന്നത്.",
-        emptyNoContract: "കരാർ ഇല്ലാതെയും ചോദിക്കാം. മുകളിൽ നിങ്ങളുടെ കരാർ ചേർത്താൽ ഉത്തരങ്ങൾ നിങ്ങളുടെ സ്വന്തം ജോലിക്ക് അനുസരിച്ചാകും.",
+        emptyNoContract: "കരാർ ഇല്ലാതെയും ചോദിക്കാം. മുകളിൽ നിങ്ങളുടെ കരാർ ചേർത്താൽ ഉത്തരങ്ങൾ നിങ്ങളുടെ സ്വന്തം സാഹചര്യത്തിന് അനുസരിച്ചാകും.",
         suggestions: [
             "എനിക്ക് വർഷത്തിൽ എത്ര അവധി ദിവസങ്ങൾ ഉണ്ട്?",
             "എന്റെ പാസ്‌പോർട്ട് തൊഴിലുടമയ്ക്ക് സൂക്ഷിക്കാമോ?",
@@ -547,7 +547,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "Удалить все сообщения в этом чате?",
         emptyTitle: "Спросите меня о своих правах",
         emptyWithContract: "Я отвечаю по вашему договору и законам Израиля.",
-        emptyNoContract: "Можно спрашивать и без договора. Добавьте его выше – и ответы будут именно про вашу работу.",
+        emptyNoContract: "Можно спрашивать и без договора. Добавьте его выше – и ответы будут именно про вашу ситуацию.",
         suggestions: [
             "Сколько дней отпуска мне положено в год?",
             "Может ли работодатель хранить мой паспорт?",
@@ -666,7 +666,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "इस चैट के सभी संदेश मिटाएँ?",
         emptyTitle: "अपने अधिकारों के बारे में मुझसे कुछ भी पूछें",
         emptyWithContract: "मैं आपके कॉन्ट्रैक्ट और इज़राइली कानून के आधार पर जवाब देता हूँ।",
-        emptyNoContract: "आप बिना कॉन्ट्रैक्ट के भी पूछ सकते हैं। ऊपर अपना कॉन्ट्रैक्ट जोड़ें, तो जवाब आपकी अपनी नौकरी के हिसाब से होंगे।",
+        emptyNoContract: "आप बिना कॉन्ट्रैक्ट के भी पूछ सकते हैं। ऊपर अपना कॉन्ट्रैक्ट जोड़ें, तो जवाब आपकी अपनी स्थिति के हिसाब से होंगे।",
         suggestions: [
             "मुझे साल में कितनी छुट्टियाँ मिलती हैं?",
             "क्या मेरा नियोक्ता मेरा पासपोर्ट रख सकता है?",
@@ -785,7 +785,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "இந்த உரையாடலின் எல்லா செய்திகளையும் நீக்கவா?",
         emptyTitle: "உங்கள் உரிமைகள் பற்றி என்னிடம் எதையும் கேளுங்கள்",
         emptyWithContract: "உங்கள் ஒப்பந்தம் மற்றும் இஸ்ரேல் சட்டத்தின் அடிப்படையில் நான் பதிலளிக்கிறேன்.",
-        emptyNoContract: "ஒப்பந்தம் இல்லாமலும் கேட்கலாம். மேலே உங்கள் ஒப்பந்தத்தைச் சேர்த்தால், பதில்கள் உங்கள் சொந்த வேலைக்குப் பொருந்தும்.",
+        emptyNoContract: "ஒப்பந்தம் இல்லாமலும் கேட்கலாம். மேலே உங்கள் ஒப்பந்தத்தைச் சேர்த்தால், பதில்கள் உங்கள் சொந்தச் சூழ்நிலைக்குப் பொருந்தும்.",
         suggestions: [
             "எனக்கு ஆண்டுக்கு எத்தனை விடுமுறை நாட்கள் கிடைக்கும்?",
             "என் முதலாளி என் பாஸ்போர்ட்டை வைத்துக்கொள்ளலாமா?",
@@ -904,7 +904,7 @@ export const BOT_T: Record<LangCode, Strings> = {
         clearChatConfirm: "¿Borrar todos los mensajes de este chat?",
         emptyTitle: "Pregúntame lo que quieras sobre tus derechos",
         emptyWithContract: "Respondo según tu contrato y la ley israelí.",
-        emptyNoContract: "Puedes preguntar sin contrato. Agrega el tuyo arriba y las respuestas se ajustarán a tu propio trabajo.",
+        emptyNoContract: "Puedes preguntar sin contrato. Agrega el tuyo arriba y las respuestas se ajustarán a tu propia situación.",
         suggestions: [
             "¿Cuántos días de vacaciones tengo por año?",
             "¿Mi empleador puede quedarse con mi pasaporte?",
