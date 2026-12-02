@@ -71,6 +71,7 @@ type Strings = {
     emptyWithContract: string;
     emptyNoContract: string;
     suggestions: string[];
+    suggestionsHint: string;
     guestChatNote: string;
     errAsk: string;
     savedNote: string;
@@ -193,6 +194,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "Can my employer keep my passport?",
             "What is my weekly rest day?",
         ],
+        suggestionsHint: "Tap a question to send it:",
         guestChatNote: "You are not signed in: this chat won't be saved.",
         errAsk: "Could not reach the server. Please check your connection and try again.",
         savedNote: "🔒 Saved encrypted to your account.",
@@ -310,6 +312,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "Puwede bang itago ng employer ang passport ko?",
             "Ano ang aking lingguhang araw ng pahinga?",
         ],
+        suggestionsHint: "Pindutin ang tanong para ipadala:",
         guestChatNote: "Hindi ka naka-sign in: hindi mase-save ang chat na ito.",
         errAsk: "Hindi maabot ang server. Pakisuri ang koneksyon at subukan muli.",
         savedNote: "🔒 Naka-save nang naka-encrypt sa iyong account.",
@@ -427,6 +430,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "എന്റെ പാസ്‌പോർട്ട് തൊഴിലുടമയ്ക്ക് സൂക്ഷിക്കാമോ?",
             "എന്റെ പ്രതിവാര അവധി ദിവസം ഏതാണ്?",
         ],
+        suggestionsHint: "അയയ്ക്കാൻ ഒരു ചോദ്യത്തിൽ തൊടുക:",
         guestChatNote: "നിങ്ങൾ സൈൻ ഇൻ ചെയ്തിട്ടില്ല: ഈ ചാറ്റ് സേവ് ചെയ്യില്ല.",
         errAsk: "സെർവറിൽ എത്താനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
         savedNote: "🔒 നിങ്ങളുടെ അക്കൗണ്ടിൽ എൻക്രിപ്റ്റ് ചെയ്ത് സേവ് ചെയ്തു.",
@@ -544,6 +548,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "Может ли работодатель хранить мой паспорт?",
             "Какой у меня выходной день?",
         ],
+        suggestionsHint: "Нажмите на вопрос, чтобы отправить его:",
         guestChatNote: "Вы не вошли в аккаунт: этот чат не будет сохранён.",
         errAsk: "Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.",
         savedNote: "🔒 Сохранено в зашифрованном виде в вашем аккаунте.",
@@ -661,6 +666,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "क्या मेरा नियोक्ता मेरा पासपोर्ट रख सकता है?",
             "मेरी साप्ताहिक छुट्टी कौन-सा दिन है?",
         ],
+        suggestionsHint: "भेजने के लिए किसी सवाल पर टैप करें:",
         guestChatNote: "आप साइन इन नहीं हैं: यह चैट सहेजी नहीं जाएगी।",
         errAsk: "सर्वर तक नहीं पहुँच सके। कृपया इंटरनेट जाँचकर फिर कोशिश करें।",
         savedNote: "🔒 आपके खाते में एन्क्रिप्ट करके सहेजा गया।",
@@ -778,6 +784,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "என் முதலாளி என் பாஸ்போர்ட்டை வைத்துக்கொள்ளலாமா?",
             "என் வார விடுமுறை நாள் எது?",
         ],
+        suggestionsHint: "அனுப்ப ஒரு கேள்வியைத் தட்டவும்:",
         guestChatNote: "நீங்கள் உள்நுழையவில்லை: இந்த உரையாடல் சேமிக்கப்படாது.",
         errAsk: "சர்வரை அடைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
         savedNote: "🔒 உங்கள் கணக்கில் மறைகுறியாக்கம் செய்து சேமிக்கப்பட்டது.",
@@ -895,6 +902,7 @@ export const BOT_T: Record<LangCode, Strings> = {
             "¿Mi empleador puede quedarse con mi pasaporte?",
             "¿Cuál es mi día de descanso semanal?",
         ],
+        suggestionsHint: "Toca una pregunta para enviarla:",
         guestChatNote: "No has iniciado sesión: este chat no se guardará.",
         errAsk: "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         savedNote: "🔒 Guardado de forma cifrada en tu cuenta.",

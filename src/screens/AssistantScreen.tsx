@@ -940,7 +940,7 @@ export default function AssistantScreen({ navigation }: Props) {
                             </View>
                             <View style={s.uploadTextCol}>
                                 <Text style={s.uploadTitle}>{t.uploadTitle.replace(/\n/g, " ")}</Text>
-                                <Text style={s.uploadDesc} numberOfLines={3}>{t.uploadDesc}</Text>
+                                <Text style={s.uploadDesc}>{t.uploadDesc}</Text>
                                 {/* A checked contract opens the Community's people features */}
                                 {user && <Text style={[s.uploadDesc, s.uploadCommunity]}>{CHECK_T[lang].uploadOpensCommunity}</Text>}
                             </View>
@@ -1017,10 +1017,18 @@ export default function AssistantScreen({ navigation }: Props) {
                                     {contractUploaded ? b.emptyWithContract : b.emptyNoContract}
                                 </Text>
                             </View>
+                            {/* Examples that look like the user's own messages (right side): a tap sends it */}
                             <View style={s.suggestions}>
+                                <Text style={s.suggestionsHint}>{b.suggestionsHint}</Text>
                                 {b.suggestions.map((q) => (
-                                    <Pressable key={q} style={s.suggestionChip} onPress={() => sendMessage(q)}>
+                                    <Pressable
+                                        key={q}
+                                        style={({ pressed }) => [s.suggestionChip, pressed && s.suggestionPressed]}
+                                        onPress={() => sendMessage(q)}
+                                        accessibilityRole="button"
+                                    >
                                         <Text style={s.suggestionText}>{q}</Text>
+                                        <Text style={s.suggestionSend}>➤</Text>
                                     </Pressable>
                                 ))}
                             </View>
@@ -1647,16 +1655,24 @@ const s = themedStyles({
     concernsBox: { backgroundColor: "#fff8e1", borderRadius: 8, padding: 10, gap: 4, marginTop: 4 },
     concernsTitle: { fontSize: 13, fontWeight: "700", color: "#e65100" },
     concernText: { fontSize: 13, color: Color.blackPearl, lineHeight: 18 },
-    suggestions: { gap: 6, alignSelf: "stretch", marginTop: 2 },
+    suggestions: { gap: 8, alignSelf: "stretch", marginTop: 14 },
+    suggestionsHint: { fontSize: 12, color: Color.mako, alignSelf: "flex-end" },
+    // Like the user's own message bubble (userTextWrap), on the right.
     suggestionChip: {
-        borderWidth: 1,
-        borderColor: Color.linkWater,
-        backgroundColor: Color.white,
-        borderRadius: 16,
+        alignSelf: "flex-end",
+        maxWidth: "88%",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        backgroundColor: Color.linkWater,
+        borderRadius: 12,
+        borderTopRightRadius: 2,
         paddingHorizontal: 14,
-        paddingVertical: 8,
+        paddingVertical: 9,
     },
-    suggestionText: { fontSize: 13, color: Color.endeavour },
+    suggestionPressed: { opacity: 0.7 },
+    suggestionText: { flexShrink: 1, fontSize: 14, color: Color.blackPearl, lineHeight: 19 },
+    suggestionSend: { fontSize: 13, color: Color.endeavour },
     citation: { color: Color.endeavour, fontWeight: "700", textDecorationLine: "underline" },
     typingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     typingWrap: { gap: 6 },
