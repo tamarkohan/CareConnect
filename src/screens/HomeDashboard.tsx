@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopBar from "../components/TopBar";
 import NameEditor from "../components/NameEditor";
 import { useLang } from "../AppContext";
-import { T } from "../translations";
+import { T, LangCode } from "../translations";
 import { NAME_T, nameIn } from "../nameStrings";
 import BottomNav from "../components/BottomNav";
 import ListenButton from "../components/ListenButton";
@@ -51,6 +51,18 @@ const EMERGENCY = [
     { number: "101", emoji: "🚑", label: { en: "Ambulance", tl: "Ambulansya", ml: "ആംബുലൻസ്", ru: "Скорая", hi: "एम्बुलेंस", ta: "ஆம்புலன்ஸ்", es: "Ambulancia" } },
     { number: "102", emoji: "🚒", label: { en: "Fire", tl: "Bumbero", ml: "അഗ്നിശമനം", ru: "Пожарные", hi: "दमकल", ta: "தீயணைப்பு", es: "Bomberos" } },
 ] as const;
+
+// Under the emergency numbers: free help with sexual harassment or assault, 24 hours
+// (Israel's rape crisis centers; anyone may call either line). The page has more.
+const HARASS_T: Record<LangCode, { title: string; woman: string; man: string; more: string }> = {
+    en: { title: "Sexual harassment? Free help, 24 hours", woman: "a woman answers", man: "a man answers", more: "More ›" },
+    tl: { title: "Sexual harassment? Libreng tulong, 24 oras", woman: "babae ang sasagot", man: "lalaki ang sasagot", more: "Higit pa ›" },
+    ml: { title: "ലൈംഗിക അതിക്രമം? സൗജന്യ സഹായം, 24 മണിക്കൂറും", woman: "സ്ത്രീ മറുപടി നൽകും", man: "പുരുഷൻ മറുപടി നൽകും", more: "കൂടുതൽ ›" },
+    ru: { title: "Домогательства? Бесплатная помощь круглосуточно", woman: "отвечает женщина", man: "отвечает мужчина", more: "Подробнее ›" },
+    hi: { title: "यौन उत्पीड़न? मुफ़्त मदद, 24 घंटे", woman: "महिला जवाब देगी", man: "पुरुष जवाब देगा", more: "और जानें ›" },
+    ta: { title: "பாலியல் துன்புறுத்தலா? இலவச உதவி, 24 மணி நேரமும்", woman: "பெண் பதிலளிப்பார்", man: "ஆண் பதிலளிப்பார்", more: "மேலும் ›" },
+    es: { title: "¿Acoso sexual? Ayuda gratis, las 24 horas", woman: "contesta una mujer", man: "contesta un hombre", more: "Más ›" },
+};
 
 
 // ════════════════════════════════════════════════════════════════════
@@ -137,6 +149,32 @@ export default function HomeDashboard({ navigation }: any) {
                             <Text style={s.emergencyLabel} numberOfLines={1}>{e.label[lang]}</Text>
                         </Pressable>
                     ))}
+                </View>
+
+                {/* Sexual harassment: call a rape crisis center at once, or read what to do */}
+                <View style={s.helpCard}>
+                    <Pressable
+                        style={s.helpHead}
+                        onPress={() => navigation.navigate("Info", { page: "harassment" })}
+                        accessibilityRole="button"
+                    >
+                        <Text style={s.helpTitle}>🛡️ {HARASS_T[lang].title}</Text>
+                        <Text style={s.helpMore}>{HARASS_T[lang].more}</Text>
+                    </Pressable>
+                    <View style={s.helpCalls}>
+                        {([["1202", HARASS_T[lang].woman], ["1203", HARASS_T[lang].man]] as const).map(([number, who]) => (
+                            <Pressable
+                                key={number}
+                                style={s.helpCall}
+                                onPress={() => Linking.openURL(`tel:${number}`)}
+                                accessibilityRole="button"
+                                accessibilityLabel={`${number} – ${who}`}
+                            >
+                                <Text style={s.helpNumber}>📞 {number}</Text>
+                                <Text style={s.helpWho} numberOfLines={1}>{who}</Text>
+                            </Pressable>
+                        ))}
+                    </View>
                 </View>
             </ScrollView>
 
@@ -242,6 +280,14 @@ const s = themedStyles({
     emergencyBtn: { backgroundColor: Color.white, borderWidth: 1, borderColor: "#f3c4c4" },
     emergencyNumber: { fontSize: 18, fontWeight: "800", color: "#c62828" },
     emergencyLabel: { fontSize: 11, fontWeight: "600", color: Color.mako },
+    helpCard: { backgroundColor: "#f6efff", borderWidth: 1, borderColor: "#dcc8f5", borderRadius: 14, padding: 10, gap: 8 },
+    helpHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    helpTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: "#4a2a7a" },
+    helpMore: { fontSize: 13, fontWeight: "700", color: "#6b3fb0" },
+    helpCalls: { flexDirection: "row", gap: 8 },
+    helpCall: { flex: 1, backgroundColor: Color.white, borderWidth: 1, borderColor: "#dcc8f5", borderRadius: 10, paddingVertical: 6, alignItems: "center" },
+    helpNumber: { fontSize: 16, fontWeight: "800", color: "#4a2a7a" },
+    helpWho: { fontSize: 11, fontWeight: "600", color: Color.mako },
 
     // Tool grid
     grid: {

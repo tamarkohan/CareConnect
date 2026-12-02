@@ -51,6 +51,8 @@ export const EMERGENCY_SECTION: InfoSection = {
         { number: "103", label: t("Electricity company (power cut)", "Kuryente (brownout)", "വൈദ്യുതി കമ്പനി (വൈദ്യുതി മുടക്കം)", "Электрокомпания (нет света)") },
         { number: "104", label: t("Home Front Command (rockets, war)", "Home Front Command (rocket, giyera)", "ഹോം ഫ്രണ്ട് കമാൻഡ് (റോക്കറ്റ്, യുദ്ധം)", "Служба тыла (ракеты, война)") },
         { number: "106", label: t("Municipality hotline", "Hotline ng munisipyo", "നഗരസഭ ഹോട്ട്‌ലൈൻ", "Горячая линия муниципалитета") },
+        { number: "1202", label: t("Rape crisis center – a woman answers, 24 hours", "Rape crisis center – babae ang sasagot, 24 oras", "റേപ്പ് ക്രൈസിസ് സെന്റർ – ഒരു സ്ത്രീ മറുപടി നൽകും, 24 മണിക്കൂർ", "Центр помощи – отвечает женщина, круглосуточно") },
+        { number: "1203", label: t("Rape crisis center – a man answers, 24 hours", "Rape crisis center – lalaki ang sasagot, 24 oras", "റേപ്പ് ക്രൈസിസ് സെന്റർ – ഒരു പുരുഷൻ മറുപടി നൽകും, 24 മണിക്കൂർ", "Центр помощи – отвечает мужчина, круглосуточно") },
         { number: "1201", label: t("ERAN – emotional support, 24 hours", "ERAN – emotional support, 24 oras", "ERAN – മാനസിക പിന്തുണ, 24 മണിക്കൂർ", "ЭРАН – психологическая помощь, круглосуточно") },
         { number: "03-6883766", label: t("Kav LaOved – workers' rights (Tel Aviv)", "Kav LaOved – karapatan ng manggagawa (Tel Aviv)", "കാവ് ലഓവേദ് – തൊഴിലാളി അവകാശങ്ങൾ (ടെൽ അവീവ്)", "Кав ЛаОвед – права работников (Тель-Авив)") },
     ],
@@ -169,6 +171,67 @@ export const INFO_PAGES = {
                     { number: "101", label: t("Ambulance – Magen David Adom", "Ambulansya – Magen David Adom", "ആംബുലൻസ് – മാഗൻ ഡേവിഡ് അഡോം", "Скорая помощь") },
                     { number: "104", label: t("Home Front Command", "Home Front Command", "ഹോം ഫ്രണ്ട് കമാൻഡ്", "Служба тыла") },
                     { number: "1201", label: t("ERAN – emotional support", "ERAN – emotional support", "ERAN – മാനസിക പിന്തുണ", "ЭРАН – психологическая помощь") },
+                ],
+            },
+        ],
+    },
+
+    // Sexual harassment: who to call (on Home under the emergency numbers), what it is, your rights.
+    // Numbers checked on 1202.org.il in December 2026.
+    harassment: {
+        icon: "🛡️",
+        title: t("Sexual harassment", "Sexual harassment", "ലൈംഗിക അതിക്രമം", "Сексуальные домогательства"),
+        intro: t(
+            "Nobody may touch you or treat you in a sexual way you don't want – not the person you care for, not the family, not anyone at the agency. It is never your fault, and help is free.",
+            "Walang may karapatang humawak sa iyo o tratuhin ka sa sekswal na paraang ayaw mo – hindi ang inaalagaan mo, hindi ang pamilya, hindi ang kahit sino sa ahensya. Hindi mo ito kasalanan, at libre ang tulong.",
+            "നിങ്ങൾക്ക് ഇഷ്ടമില്ലാത്ത ലൈംഗിക രീതിയിൽ ആരും നിങ്ങളെ തൊടാനോ പെരുമാറാനോ പാടില്ല – നിങ്ങൾ പരിചരിക്കുന്ന ആളോ കുടുംബമോ ഏജൻസിയിലെ ആരുമോ അല്ല. ഇത് ഒരിക്കലും നിങ്ങളുടെ തെറ്റല്ല, സഹായം സൗജന്യമാണ്.",
+            "Никто не имеет права прикасаться к вам или обращаться с вами в сексуальном смысле против вашего желания – ни подопечный, ни его семья, ни кто-либо из агентства. Это никогда не ваша вина, и помощь бесплатна."
+        ),
+        sections: [
+            {
+                title: t("Help now – free, 24 hours", "Tulong ngayon – libre, 24 oras", "ഇപ്പോൾ സഹായം – സൗജന്യം, 24 മണിക്കൂറും", "Помощь сейчас – бесплатно, круглосуточно"),
+                body: t(
+                    "In danger now? Go to a safe place and call the police: 100. To talk to someone, call a rape crisis center – free and anonymous, also on Shabbat and holidays. Anyone can call either line. The volunteers speak Hebrew; on their website you can also write on WhatsApp or in an anonymous chat.",
+                    "Nasa panganib ka ngayon? Pumunta sa ligtas na lugar at tumawag sa pulis: 100. Para may makausap, tumawag sa rape crisis center – libre at hindi kailangang magpakilala, kahit Shabbat at holiday. Kahit sino ay puwedeng tumawag sa alinmang linya. Hebrew ang salita ng mga volunteer; sa website nila, puwede ka ring mag-message sa WhatsApp o sa anonymous chat.",
+                    "ഇപ്പോൾ അപകടത്തിലാണോ? സുരക്ഷിതമായ സ്ഥലത്തേക്ക് പോയി പോലീസിനെ വിളിക്കുക: 100. ആരോടെങ്കിലും സംസാരിക്കാൻ, റേപ്പ് ക്രൈസിസ് സെന്ററിനെ വിളിക്കുക – സൗജന്യം, പേര് പറയേണ്ടതില്ല, ശബ്ബത്തിലും അവധി ദിവസങ്ങളിലും. ആർക്കും ഏത് ലൈനിലും വിളിക്കാം. വോളണ്ടിയർമാർ ഹീബ്രു സംസാരിക്കുന്നു; അവരുടെ വെബ്സൈറ്റിൽ WhatsApp-ലോ അജ്ഞാത ചാറ്റിലോ എഴുതാം.",
+                    "Вам грозит опасность? Уйдите в безопасное место и позвоните в полицию: 100. Чтобы поговорить с кем-то, позвоните в центр помощи жертвам сексуального насилия – бесплатно и анонимно, также в шабат и праздники. Любой может звонить на любую из линий. Волонтёры говорят на иврите; на их сайте можно также написать в WhatsApp или в анонимный чат."
+                ),
+                phones: [
+                    { number: "100", label: t("Police – danger now", "Pulis – may panganib ngayon", "പോലീസ് – ഇപ്പോൾ അപകടം", "Полиция – опасность сейчас") },
+                    { number: "1202", label: t("Rape crisis center – a woman answers, 24 hours", "Rape crisis center – babae ang sasagot, 24 oras", "റേപ്പ് ക്രൈസിസ് സെന്റർ – ഒരു സ്ത്രീ മറുപടി നൽകും, 24 മണിക്കൂർ", "Центр помощи – отвечает женщина, круглосуточно") },
+                    { number: "1203", label: t("Rape crisis center – a man answers, 24 hours", "Rape crisis center – lalaki ang sasagot, 24 oras", "റേപ്പ് ക്രൈസിസ് സെന്റർ – ഒരു പുരുഷൻ മറുപടി നൽകും, 24 മണിക്കൂർ", "Центр помощи – отвечает мужчина, круглосуточно") },
+                ],
+                links: [{ label: t("1202 website – WhatsApp and anonymous chat", "Website ng 1202 – WhatsApp at anonymous chat", "1202 വെബ്സൈറ്റ് – WhatsApp, അജ്ഞാത ചാറ്റ്", "Сайт 1202 – WhatsApp и анонимный чат"), url: "https://1202.org.il/en" }],
+            },
+            {
+                title: t("What is sexual harassment", "Ano ang sexual harassment", "എന്താണ് ലൈംഗിക അതിക്രമം", "Что такое сексуальные домогательства"),
+                bullets: list(
+                    ["Touching you in a sexual way you don't want.", "Sexual remarks, jokes or offers again and again, after you showed you don't want them.", "From someone with power over you – the employer, the family, the agency – even one such offer is harassment.", "Asking for sex in return for work, pay, a day off or your visa – or threats if you say no.", "Showing you sexual pictures, or filming or photographing you without your agreement.", "Humiliating remarks about your body or your sex."],
+                    ["Paghawak sa iyo sa sekswal na paraang ayaw mo.", "Paulit-ulit na sekswal na komento, biro o alok, kahit ipinakita mong ayaw mo.", "Mula sa taong may kapangyarihan sa iyo – ang employer, ang pamilya, ang ahensya – kahit isang beses lang na alok ay harassment na.", "Paghingi ng sex kapalit ng trabaho, sahod, day off o visa mo – o pananakot kapag tumanggi ka.", "Pagpapakita sa iyo ng sekswal na litrato, o pagkuha ng video o litrato mo nang walang pahintulot mo.", "Nakakahiyang komento tungkol sa katawan mo o sa kasarian mo."],
+                    ["നിങ്ങൾക്ക് ഇഷ്ടമില്ലാത്ത ലൈംഗിക രീതിയിൽ നിങ്ങളെ തൊടുന്നത്.", "നിങ്ങൾക്ക് ഇഷ്ടമല്ലെന്ന് കാണിച്ചിട്ടും വീണ്ടും വീണ്ടും ലൈംഗിക പരാമർശങ്ങളോ തമാശകളോ ക്ഷണങ്ങളോ.", "നിങ്ങളുടെ മേൽ അധികാരമുള്ള ഒരാളിൽ നിന്ന് – തൊഴിലുടമ, കുടുംബം, ഏജൻസി – ഒരിക്കൽ മാത്രമുള്ള അത്തരം ക്ഷണം പോലും അതിക്രമമാണ്.", "ജോലി, ശമ്പളം, അവധി ദിവസം അല്ലെങ്കിൽ വിസയ്ക്ക് പകരമായി ലൈംഗികബന്ധം ആവശ്യപ്പെടുന്നത് – അല്ലെങ്കിൽ വേണ്ടെന്ന് പറഞ്ഞാൽ ഭീഷണിപ്പെടുത്തുന്നത്.", "ലൈംഗിക ചിത്രങ്ങൾ കാണിക്കുന്നത്, അല്ലെങ്കിൽ നിങ്ങളുടെ സമ്മതമില്ലാതെ നിങ്ങളെ വീഡിയോ എടുക്കുന്നതോ ഫോട്ടോ എടുക്കുന്നതോ.", "നിങ്ങളുടെ ശരീരത്തെക്കുറിച്ചോ ലിംഗത്തെക്കുറിച്ചോ അപമാനിക്കുന്ന പരാമർശങ്ങൾ."],
+                    ["Прикосновения сексуального характера против вашего желания.", "Сексуальные замечания, шутки или предложения снова и снова, после того как вы показали, что не хотите этого.", "От человека, у которого есть власть над вами, – работодателя, семьи, агентства – даже одно такое предложение уже домогательство.", "Требование секса в обмен на работу, зарплату, выходной или визу – или угрозы, если вы отказываетесь.", "Показ вам сексуальных изображений, съёмка видео или фото с вами без вашего согласия.", "Унизительные замечания о вашем теле или поле."]
+                ),
+            },
+            {
+                title: t("Your rights", "Ang mga karapatan mo", "നിങ്ങളുടെ അവകാശങ്ങൾ", "Ваши права"),
+                bullets: list(
+                    ["Israeli law protects every worker – foreign caregivers too.", "Sexual harassment is a crime: you can complain to the police.", "Your employer may not fire you or punish you because you complained.", "You can move to another employer – ask your agency or Kav LaOved how."],
+                    ["Pinoprotektahan ng batas ng Israel ang bawat manggagawa – pati ang mga foreign caregiver.", "Krimen ang sexual harassment: puwede kang magreklamo sa pulis.", "Hindi ka puwedeng tanggalin o parusahan ng employer mo dahil nagreklamo ka.", "Puwede kang lumipat sa ibang employer – itanong sa ahensya mo o sa Kav LaOved kung paano."],
+                    ["ഇസ്രായേൽ നിയമം എല്ലാ തൊഴിലാളികളെയും സംരക്ഷിക്കുന്നു – വിദേശ പരിചാരകരെയും.", "ലൈംഗിക അതിക്രമം ഒരു കുറ്റകൃത്യമാണ്: നിങ്ങൾക്ക് പോലീസിൽ പരാതി നൽകാം.", "പരാതി നൽകിയതിന്റെ പേരിൽ നിങ്ങളുടെ തൊഴിലുടമയ്ക്ക് നിങ്ങളെ പിരിച്ചുവിടാനോ ശിക്ഷിക്കാനോ പാടില്ല.", "നിങ്ങൾക്ക് മറ്റൊരു തൊഴിലുടമയുടെ അടുത്തേക്ക് മാറാം – എങ്ങനെയെന്ന് നിങ്ങളുടെ ഏജൻസിയോടോ Kav LaOved-നോടോ ചോദിക്കുക."],
+                    ["Закон Израиля защищает каждого работника – иностранных сиделок тоже.", "Сексуальные домогательства – преступление: можно подать жалобу в полицию.", "Работодатель не имеет права уволить или наказать вас за то, что вы пожаловались.", "Вы можете перейти к другому работодателю – спросите, как, в агентстве или в Кав ЛаОвед."]
+                ),
+            },
+            {
+                title: t("What you can do", "Ano ang puwede mong gawin", "നിങ്ങൾക്ക് ചെയ്യാവുന്നത്", "Что можно сделать"),
+                bullets: list(
+                    ["Tell someone you trust – a friend, your agency or a hotline.", "Write down what happened: the date, the time, the words. Keep messages and photos.", "If you were attacked, go to a hospital emergency room: they treat you and can keep evidence, even if you haven't decided to complain.", "For a complaint about your work, Kav LaOved and the Commissioner for Foreign Workers' Rights can help, for free."],
+                    ["Sabihin sa taong pinagkakatiwalaan mo – kaibigan, ahensya mo o hotline.", "Isulat kung ano ang nangyari: petsa, oras, mga salitang sinabi. Itago ang mga message at litrato.", "Kung inatake ka, pumunta sa emergency room ng ospital: gagamutin ka nila at puwede nilang itago ang ebidensya, kahit hindi ka pa nakakapagpasyang magreklamo.", "Para sa reklamo tungkol sa trabaho mo, puwedeng tumulong nang libre ang Kav LaOved at ang Commissioner for Foreign Workers' Rights."],
+                    ["നിങ്ങൾ വിശ്വസിക്കുന്ന ഒരാളോട് പറയുക – ഒരു സുഹൃത്ത്, നിങ്ങളുടെ ഏജൻസി അല്ലെങ്കിൽ ഒരു ഹോട്ട്‌ലൈൻ.", "സംഭവിച്ചത് എഴുതിവെക്കുക: തീയതി, സമയം, പറഞ്ഞ വാക്കുകൾ. മെസ്സേജുകളും ഫോട്ടോകളും സൂക്ഷിക്കുക.", "നിങ്ങൾ ആക്രമിക്കപ്പെട്ടെങ്കിൽ, ആശുപത്രി എമർജൻസി വിഭാഗത്തിലേക്ക് പോകുക: അവർ ചികിത്സിക്കും, പരാതി നൽകാൻ തീരുമാനിച്ചിട്ടില്ലെങ്കിലും തെളിവുകൾ സൂക്ഷിക്കാൻ കഴിയും.", "ജോലിയെക്കുറിച്ചുള്ള പരാതിക്ക്, Kav LaOved-ഉം വിദേശ തൊഴിലാളികളുടെ അവകാശങ്ങൾക്കായുള്ള കമ്മീഷണറും സൗജന്യമായി സഹായിക്കും."],
+                    ["Расскажите тому, кому доверяете, – подруге, агентству или на горячей линии.", "Запишите, что произошло: дату, время, слова. Сохраните сообщения и фото.", "Если на вас напали, обратитесь в приёмный покой больницы: вам окажут помощь и могут сохранить доказательства, даже если вы ещё не решили подавать жалобу.", "С жалобой, связанной с работой, бесплатно помогут Кав ЛаОвед и Уполномоченный по правам иностранных работников."]
+                ),
+                links: [
+                    { label: t("Kav LaOved – free help for workers", "Kav LaOved – libreng tulong sa manggagawa", "കാവ് ലഓവേദ് – തൊഴിലാളികൾക്ക് സൗജന്യ സഹായം", "Кав ЛаОвед – бесплатная помощь работникам"), url: "https://www.kavlaoved.org.il/en/" },
+                    { label: t("Complain to the Commissioner for Foreign Workers' Rights (online)", "Magreklamo sa Commissioner for Foreign Workers' Rights (online)", "വിദേശ തൊഴിലാളി അവകാശ കമ്മീഷണർക്ക് പരാതി നൽകുക (ഓൺലൈൻ)", "Жалоба Уполномоченному по правам иностранных работников (онлайн)"), url: "https://www.gov.il/en/service/foreign-workers-complaint-service" },
                 ],
             },
         ],
