@@ -57,6 +57,7 @@ async function translateItems(items, lang, what, maxLength) {
       system: prompt(what),
       contents: `Requested language: ${LANG_NAMES[lang]}\n\n${JSON.stringify({ items: batch })}`,
       json: true,
+      timeoutMs: 25_000, // a busy model: ask the next one sooner (the app shows a "translating" toast meanwhile)
     });
     const reply = parseJsonReply(raw)?.items;
     if (!Array.isArray(reply)) throw new Error("Unreadable reply from Gemini");

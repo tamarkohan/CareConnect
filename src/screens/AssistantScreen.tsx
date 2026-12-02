@@ -123,6 +123,9 @@ const LANG_NAMES: Record<string, string> = {
     es: "Spanish",
 };
 
+// The "Translating the chat…" toast closes by itself after this long (the translation goes on).
+const TOAST_MAX_MS = 30_000;
+
 // Chat messages already sent for translation, `${id}|${language}`. Kept outside
 // the component so a re-mount (or React's development double-run) never asks twice.
 const requestedTranslations = new Set<string>();
@@ -267,6 +270,16 @@ export default function AssistantScreen({ navigation }: Props) {
     const [translations, setTranslations] = React.useState<Record<string, string>>(() => ({ ...translationCache }));
     const [showOriginal, setShowOriginal] = React.useState<Set<string>>(new Set());
     const [translatingChat, setTranslatingChat] = React.useState(false);
+    // Translations of the chat running now (the toast hides when the last one ends),
+    // and whether the user closed the toast (or it closed itself after a while).
+    const chatRunsRef = React.useRef(0);
+    const [toastClosed, setToastClosed] = React.useState(false);
+    React.useEffect(() => {
+        if (!translatingChat) return;
+        setToastClosed(false);
+        const timer = setTimeout(() => setToastClosed(true), TOAST_MAX_MS);
+        return () => clearTimeout(timer);
+    }, [translatingChat]);
 
     // ── Export / share ────────────────────────────────────────────────
     // The messages being exported (whole chat, or one question + answer).
@@ -373,6 +386,7 @@ export default function AssistantScreen({ navigation }: Props) {
         if (batch.length) batches.push(batch);
 
         (async () => {
+            chatRunsRef.current += 1;
             setTranslatingChat(true);
             for (const part of batches) {
                 try {
@@ -387,7 +401,8 @@ export default function AssistantScreen({ navigation }: Props) {
                     part.forEach((m) => requestedTranslations.delete(`${m.id}|${lang}`));
                 }
             }
-            if (mountedRef.current) setTranslatingChat(false);
+            chatRunsRef.current -= 1;
+            if (mountedRef.current && chatRunsRef.current === 0) setTranslatingChat(false);
         })();
     }, [responseLang, messages]);
 
@@ -892,7 +907,8 @@ export default function AssistantScreen({ navigation }: Props) {
                     <View style={s.headingRow}>
                         <View style={{ flex: 1 }}>
                             <Text style={s.heading}>{t.assistantHeading}</Text>
-                            <Text style={[s.subheading, { marginTop: 2 }]}>{t.assistantSub}</Text>
+                            {/* (While the chat is empty, the line beside the ⚖️ below says the same.) */}
+                            {messages.length > 0 && <Text style={[s.subheading, { marginTop: 2 }]}>{t.assistantSub}</Text>}
                         </View>
                         {messages.length > 0 && (
                             <View style={s.headerActions}>
@@ -918,13 +934,16 @@ export default function AssistantScreen({ navigation }: Props) {
                             }}
                             disabled={isUploading}
                         >
+                            {/* Compact: the icon beside the text, so the examples below fit on the screen */}
                             <View style={s.uploadIconCircle}>
                                 <Text style={s.uploadIconEmoji}>📄</Text>
                             </View>
-                            <Text style={s.uploadTitle}>{t.uploadTitle}</Text>
-                            <Text style={s.uploadDesc}>{t.uploadDesc}</Text>
-                            {/* A checked contract opens the Community's people features */}
-                            {user && <Text style={[s.uploadDesc, s.uploadCommunity]}>{CHECK_T[lang].uploadOpensCommunity}</Text>}
+                            <View style={s.uploadTextCol}>
+                                <Text style={s.uploadTitle}>{t.uploadTitle.replace(/\n/g, " ")}</Text>
+                                <Text style={s.uploadDesc} numberOfLines={3}>{t.uploadDesc}</Text>
+                                {/* A checked contract opens the Community's people features */}
+                                {user && <Text style={[s.uploadDesc, s.uploadCommunity]}>{CHECK_T[lang].uploadOpensCommunity}</Text>}
+                            </View>
                         </Pressable>
                     )}
 
@@ -991,10 +1010,13 @@ export default function AssistantScreen({ navigation }: Props) {
                     {/* Empty state before any message */}
                     {messages.length === 0 && !loadingHistory && (
                         <View style={s.emptyState}>
-                            <Text style={s.emptyEmoji}>⚖️</Text>
-                            <Text style={s.emptyText}>
-                                {contractUploaded ? b.emptyWithContract : b.emptyNoContract}
-                            </Text>
+                            {/* The ⚖️ beside the sentence (one line), so the examples fit on the screen */}
+                            <View style={s.emptyRow}>
+                                <Text style={s.emptyEmoji}>⚖️</Text>
+                                <Text style={s.emptyText}>
+                                    {contractUploaded ? b.emptyWithContract : b.emptyNoContract}
+                                </Text>
+                            </View>
                             <View style={s.suggestions}>
                                 {b.suggestions.map((q) => (
                                     <Pressable key={q} style={s.suggestionChip} onPress={() => sendMessage(q)}>
@@ -1169,11 +1191,21 @@ export default function AssistantScreen({ navigation }: Props) {
                 </View>
             </KeyboardAvoidingView>
 
-            {/* ── Small toast while earlier messages are being translated ── */}
-            {translatingChat && (
-                <View style={[s.toast, { top: insets.top + 64 }]} pointerEvents="none">
+            {/* ── Small toast while earlier messages are being translated: it goes away when
+                 they're done, with ✕, or by itself after a while (they still appear when ready) ── */}
+            {translatingChat && !toastClosed && messages.length > 0 && (
+                <View style={[s.toast, { top: insets.top + 64 }]}>
                     <ActivityIndicator size="small" color={Color.white} />
                     <Text style={s.toastText}>{b.translatingChat}</Text>
+                    <Pressable
+                        onPress={() => setToastClosed(true)}
+                        hitSlop={10}
+                        style={s.toastClose}
+                        accessibilityRole="button"
+                        accessibilityLabel={b.cancel}
+                    >
+                        <Text style={s.toastCloseText}>✕</Text>
+                    </Pressable>
                 </View>
             )}
 
@@ -1364,9 +1396,9 @@ const s = themedStyles({
     scroll: { flex: 1 },
     scrollContent: {
         paddingHorizontal: 16,
-        paddingTop: 16,
+        paddingTop: 12,
         paddingBottom: 24,
-        gap: 16,
+        gap: 12,
     },
     heading: { fontSize: 20, fontWeight: "700", color: Color.blackPearl },
     subheading: { fontSize: 14, color: Color.mako, marginTop: -8 },
@@ -1375,23 +1407,25 @@ const s = themedStyles({
         borderColor: Color.endeavour,
         borderStyle: "dashed",
         borderRadius: 12,
-        padding: 20,
-        alignItems: "center",
-        gap: 10,
+        padding: 12,
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: 12,
         backgroundColor: Color.lightBlue,
     },
     uploadIconCircle: {
-        width: 56,
-        height: 56,
-        borderRadius: 28,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         backgroundColor: Color.endeavour,
         alignItems: "center",
         justifyContent: "center",
     },
-    uploadIconEmoji: { fontSize: 24 },
-    uploadTitle: { fontSize: 16, fontWeight: "700", color: Color.blackPearl, textAlign: "center" },
-    uploadDesc: { fontSize: 13, color: Color.mako, textAlign: "center", lineHeight: 18 },
-    uploadCommunity: { color: Color.endeavour, fontWeight: "600", marginTop: 4 },
+    uploadIconEmoji: { fontSize: 18 },
+    uploadTextCol: { flex: 1, gap: 4 },
+    uploadTitle: { fontSize: 15, fontWeight: "700", color: Color.blackPearl },
+    uploadDesc: { fontSize: 12.5, color: Color.mako, lineHeight: 17 },
+    uploadCommunity: { color: Color.endeavour, fontWeight: "600", marginTop: 2 },
     uploadedBadge: {
         backgroundColor: "#e8f5e9",
         borderRadius: 8,
@@ -1408,9 +1442,10 @@ const s = themedStyles({
         marginTop: 6,
     },
     contractWarningText: { fontSize: 12, color: "#f57f17", lineHeight: 17 },
-    emptyState: { alignItems: "center", paddingVertical: 24, gap: 10 },
-    emptyEmoji: { fontSize: 36 },
-    emptyText: { fontSize: 14, color: Color.mako, textAlign: "center", lineHeight: 20 },
+    emptyState: { alignItems: "center", marginTop: -6, paddingBottom: 8, gap: 8 },
+    emptyRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, alignSelf: "stretch" },
+    emptyEmoji: { fontSize: 22 },
+    emptyText: { flexShrink: 1, fontSize: 13.5, color: Color.mako, lineHeight: 19 },
     messagesContainer: { gap: 12 },
     messageBubble: { flexDirection: "row", gap: 8 },
     userBubble: { justifyContent: "flex-end" },
@@ -1612,14 +1647,14 @@ const s = themedStyles({
     concernsBox: { backgroundColor: "#fff8e1", borderRadius: 8, padding: 10, gap: 4, marginTop: 4 },
     concernsTitle: { fontSize: 13, fontWeight: "700", color: "#e65100" },
     concernText: { fontSize: 13, color: Color.blackPearl, lineHeight: 18 },
-    suggestions: { gap: 8, alignSelf: "stretch", marginTop: 4 },
+    suggestions: { gap: 6, alignSelf: "stretch", marginTop: 2 },
     suggestionChip: {
         borderWidth: 1,
         borderColor: Color.linkWater,
         backgroundColor: Color.white,
         borderRadius: 16,
         paddingHorizontal: 14,
-        paddingVertical: 10,
+        paddingVertical: 8,
     },
     suggestionText: { fontSize: 13, color: Color.endeavour },
     citation: { color: Color.endeavour, fontWeight: "700", textDecorationLine: "underline" },
@@ -1645,6 +1680,8 @@ const s = themedStyles({
         elevation: 6,
     },
     toastText: { color: Color.white, fontSize: 12, flexShrink: 1 },
+    toastClose: { marginLeft: 4, paddingHorizontal: 4 },
+    toastCloseText: { color: Color.white, fontSize: 14, fontWeight: "700" },
     msgActions: { flexDirection: "row", gap: 14, marginTop: 8, flexWrap: "wrap" },
     msgActionText: { fontSize: 12, color: Color.endeavour, fontWeight: "600" },
     exportPreview: {
