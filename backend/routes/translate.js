@@ -256,11 +256,28 @@ Then translate that extracted text.\n${instructions}`,
       if (!parsed?.translatedText) console.warn(`[translate] unreadable reply (attempt ${attempt + 1}): ${raw.slice(0, 120)}`);
     }
     if (!parsed?.translatedText) throw new Error("Unreadable reply from Gemini");
+    // A faster TRANSLATE_MODEL sometimes hands the text back untranslated ("how are you" →
+    // "How are you" for Hebrew): ask the main model (GEMINI_MODEL) once more.
+    let askedAgain = false;
+    if (notTranslated(parsed, targetLanguage)) {
+      askedAgain = true;
+      console.warn(`[translate] the answer isn't in ${targetLanguage} – asking the main model`);
+      try {
+        const { text: raw, model } = await generate({ system: TRANSLATOR_SYSTEM_PROMPT, contents, json: true, timeoutMs, thinkingLevel: THINKING });
+        const again = parseJsonReply(raw);
+        if (again?.translatedText && !notTranslated(again, targetLanguage)) {
+          parsed = again;
+          usedModel = model;
+        }
+      } catch (err) {
+        console.warn("[translate] second try failed:", err.message); // the first answer is kept
+      }
+    }
     const fixed = await fixStrayLetters(parsed, { targetLanguage, context, reader, text });
     const result = normaliseResult(parsed, { text, context });
     // How long it took (to see what is slow: the model, a second try, voice / photos).
     console.log(`[translate] ${inputType} → ${targetLanguage} in ${((Date.now() - started) / 1000).toFixed(1)} s ` +
-      `(${usedModel}${fixed ? ", asked twice for stray letters" : ""})`);
+      `(${usedModel}${askedAgain ? ", asked again: not translated" : ""}${fixed ? ", asked again for stray letters" : ""})`);
 
     if (req.user && save !== false) {
       const saved = await translations.addTranslation(req.user.id, { inputType, targetLanguage, ...result });
@@ -319,6 +336,19 @@ function strayFields(r, { targetLanguage, reader }) {
   return fields;
 }
 
+/**
+ * A target with its own alphabet (Hebrew, Russian, Hindi…) whose "translation" has none of its
+ * letters: the text came back untranslated. Latin-letter targets can't be told apart this way.
+ */
+function notTranslated(r, targetLanguage) {
+  const script = SCRIPT_OF[targetLanguage];
+  if (!script || !LANGUAGES.includes(targetLanguage)) return false;
+  const letters = String(r.translatedText || "").match(/\p{L}/gu);
+  if (!letters) return false; // only numbers or signs: nothing to translate
+  const own = new RegExp(`\\p{Script=${script}}`, "u");
+  return !letters.some((c) => own.test(c));
+}
+
 /** Asks once more for the fields with stray letters, and keeps the new ones only if they are clean. @returns true if it asked */
 async function fixStrayLetters(parsed, { targetLanguage, context, reader: readerLanguage, text }) {
   const reader = LANGUAGES.includes(readerLanguage) && readerLanguage !== "Hebrew" ? readerLanguage : "English";
@@ -346,8 +376,7 @@ async function fixStrayLetters(parsed, { targetLanguage, context, reader: reader
       ].join("\n\n"),
       json: true,
       timeoutMs: TEXT_TIMEOUT_MS,
-      thinkingLevel: THINKING,
-      model: MODEL,
+      thinkingLevel: THINKING, // the main model (GEMINI_MODEL): a second try should be the careful one
     });
     fix = parseJsonReply(raw);
   } catch (err) {
