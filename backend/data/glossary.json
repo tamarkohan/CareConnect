@@ -47,6 +47,8 @@
     { "category": "slang", "he": ["סחוט"], "en": "exhausted (lit. wrung out)" },
     { "category": "slang", "he": ["תכלס"], "en": "basically / in practice" },
     { "category": "slang", "he": ["בקטנה"], "en": "no big deal" },
+    { "category": "slang", "he": ["סגור"], "en": "closed / shut", "note": "As a reply on its own (\"סגור\", \"סגור, נדבר\") it is slang for \"deal / agreed / it's settled\", often to end a conversation; as a command (סְגוֹר) \"close it!\"." },
+    { "category": "slang", "he": ["אל תאכל לי את הראש", "אכל לי את הראש", "אכלי לי את הראש", "אכלת לי את הראש", "אכלה לי את הראש", "אוכל לי את הראש", "אוכלת לי את הראש", "אוכלים לי את הראש"], "en": "stop nagging me / you're driving me crazy (lit. don't eat my head)", "note": "Said to someone who keeps talking, asking or complaining – not \"break my head\"." },
     { "category": "slang", "he": ["חבל על הזמן"], "en": "amazing (lit. a waste of time)", "note": "Usually positive." },
     { "category": "slang", "he": ["שבת"], "en": "Shabbat (Friday evening to Saturday evening)", "note": "Often the caregiver's weekly rest day." },
     { "category": "family", "he": ["סבתא"], "en": "grandma", "note": "A family word, not a name (סבא = grandpa)." },
