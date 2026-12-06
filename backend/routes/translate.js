@@ -52,6 +52,9 @@ const LANGUAGES = ["Hebrew", "English", "Tagalog", "Malayalam", "Russian", "Hind
 const TEXT_TIMEOUT_MS = Number(process.env.TRANSLATE_TIMEOUT_MS) || 20_000;
 const MEDIA_TIMEOUT_MS = Number(process.env.TRANSLATE_MEDIA_TIMEOUT_MS) || 30_000; // voice and photos
 const THINKING = process.env.TRANSLATE_THINKING_LEVEL || undefined;
+// TRANSLATE_MODEL: a faster model for the translator only (e.g. a "flash-lite" one); the other
+// bots keep GEMINI_MODEL. Unset: the same model as the other bots.
+const MODEL = process.env.TRANSLATE_MODEL || undefined;
 const MAX_TEXT_CHARS = 5_000;
 
 // ── System prompt ─────────────────────────────────────────────────────────────
@@ -247,7 +250,7 @@ Then translate that extracted text.\n${instructions}`,
     const started = Date.now();
     const timeoutMs = inputType === "text" ? TEXT_TIMEOUT_MS : MEDIA_TIMEOUT_MS;
     for (let attempt = 0; attempt < 2 && !parsed?.translatedText; attempt++) {
-      const { text: raw, model } = await generate({ system: TRANSLATOR_SYSTEM_PROMPT, contents, json: true, timeoutMs, thinkingLevel: THINKING });
+      const { text: raw, model } = await generate({ system: TRANSLATOR_SYSTEM_PROMPT, contents, json: true, timeoutMs, thinkingLevel: THINKING, model: MODEL });
       usedModel = model;
       parsed = parseJsonReply(raw);
       if (!parsed?.translatedText) console.warn(`[translate] unreadable reply (attempt ${attempt + 1}): ${raw.slice(0, 120)}`);
@@ -344,6 +347,7 @@ async function fixStrayLetters(parsed, { targetLanguage, context, reader: reader
       json: true,
       timeoutMs: TEXT_TIMEOUT_MS,
       thinkingLevel: THINKING,
+      model: MODEL,
     });
     fix = parseJsonReply(raw);
   } catch (err) {

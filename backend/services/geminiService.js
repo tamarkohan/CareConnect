@@ -13,6 +13,7 @@
  *   GEMINI_FALLBACK_MODELS  comma-separated backups (default below)
  *   GEMINI_THINKING_LEVEL   how much the model "thinks" before answering:
  *                           minimal | low (default) | medium | high | off
+ *                           (a level a model refuses is replaced by "low")
  *   GEMINI_TIMEOUT_MS       how long to wait for one model before trying the next
  *                           (default 90000; a call can ask for less, e.g. the translator)
  *
@@ -50,8 +51,17 @@ const FALLBACK_MODELS = (
 const MODELS = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
 
 const THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || "low").trim().toLowerCase();
-/** Models that refused the thinking setting: asked without it from then on. */
-const noThinkingSetting = new Set();
+/**
+ * Thinking levels a model refused: model → levels. A refused level is replaced by
+ * "low", and only if that is refused too is the model asked without the setting
+ * (then it thinks as much as it likes – the slowest).
+ */
+const refusedLevels = new Map();
+const levelFor = (modelName, wanted) => {
+  if (wanted === "off") return null;
+  const refused = refusedLevels.get(modelName) || new Set();
+  return [wanted, "low"].find((l) => !refused.has(l)) ?? null;
+};
 const refusedThinking = (err) => err?.status === 400 && /thinking/i.test(String(err?.message || ""));
 
 const DEFAULT_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 90_000;
@@ -101,20 +111,22 @@ function isModelUnavailable(err) {
  * @param {boolean} [opts.json]   Ask Gemini to answer with JSON only.
  * @param {number}  [opts.timeoutMs]      Give up on a model after this long and ask the next one.
  * @param {string}  [opts.thinkingLevel]  This call's thinking level (default GEMINI_THINKING_LEVEL).
+ * @param {string}  [opts.model]  The model to ask first (default GEMINI_MODEL), then the backups.
  * @returns {Promise<{ text: string, model: string }>}
  */
-async function generate({ system, contents, json = false, timeoutMs, thinkingLevel }) {
+async function generate({ system, contents, json = false, timeoutMs, thinkingLevel, model: firstModel }) {
   let lastErr;
   const level = String(thinkingLevel || THINKING_LEVEL).trim().toLowerCase();
   const timeout = timeoutMs || DEFAULT_TIMEOUT_MS;
+  const models = firstModel ? [firstModel, ...MODELS.filter((m) => m !== firstModel)] : MODELS;
 
-  for (const modelName of MODELS) {
+  for (const modelName of models) {
     if ((exhaustedUntil.get(modelName) || 0) > Date.now()) continue;
     for (let attempt = 0; attempt < RETRIES_PER_MODEL; attempt++) {
-      const thinking = level !== "off" && !noThinkingSetting.has(modelName);
+      const effective = levelFor(modelName, level);
       const generationConfig = {
         ...(json ? { responseMimeType: "application/json" } : {}),
-        ...(thinking ? { thinkingConfig: { thinkingLevel: level } } : {}),
+        ...(effective ? { thinkingConfig: { thinkingLevel: effective } } : {}),
       };
       const model = genAI.getGenerativeModel({
         model: modelName,
@@ -125,15 +137,17 @@ async function generate({ system, contents, json = false, timeoutMs, thinkingLev
       try {
         const result = await model.generateContent(contents);
         const text = result.response.text().trim();
-        console.log(`[gemini] ${modelName} answered in ${((Date.now() - started) / 1000).toFixed(1)} s` +
-          (attempt > 0 ? ` (attempt ${attempt + 1})` : ""));
+        console.log(`[gemini] ${modelName} answered in ${((Date.now() - started) / 1000).toFixed(1)} s ` +
+          `(thinking: ${effective || "the model's own"})` + (attempt > 0 ? ` (attempt ${attempt + 1})` : ""));
         return { text, model: modelName };
       } catch (err) {
         lastErr = err;
-        if (thinking && refusedThinking(err)) {
-          // This model doesn't take the thinking setting: ask again without it.
-          noThinkingSetting.add(modelName);
-          console.warn(`[gemini] ${modelName} doesn't accept thinkingLevel "${level}" – asking without it`);
+        if (effective && refusedThinking(err)) {
+          // This model doesn't take this level: "low" next, then no setting at all.
+          if (!refusedLevels.has(modelName)) refusedLevels.set(modelName, new Set());
+          refusedLevels.get(modelName).add(effective);
+          const next = levelFor(modelName, level);
+          console.warn(`[gemini] ${modelName} doesn't accept thinkingLevel "${effective}" – asking with ${next ? `"${next}"` : "no thinking setting"}`);
           attempt--;
           continue;
         }
