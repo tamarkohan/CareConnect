@@ -332,10 +332,15 @@ variables (DigitalOcean → Settings → App-Level Environment Variables, scope 
 | Variable | Default | For speed | What you give up |
 |---|---|---|---|
 | `TRANSLATE_THINKING_LEVEL` | low | `minimal` | translations a little less careful, e.g. with double meanings and slang |
+| `TRANSLATE_MODEL` | (= `GEMINI_MODEL`) | `gemini-3.5-flash-lite` | the translator alone uses a lighter, faster model; the other bots keep theirs |
 | `GEMINI_MODEL` | gemini-3.5-flash | `gemini-3.5-flash-lite` | every bot uses a lighter model: faster, somewhat weaker answers |
 | `TRANSLATE_TIMEOUT_MS` | 20000 | lower, e.g. 12000 | the backup (lighter) model answers more often |
 | `TRANSLATE_MEDIA_TIMEOUT_MS` | 30000 | lower | the same, for voice and photos |
 | `GEMINI_TIMEOUT_MS` | 90000 | – | the other bots (assistant, contract summary – these need longer) |
+
+The log line says which thinking level was used (`answered in 2.1 s (thinking: minimal)`).
+A model that refuses a level gets "low" instead. A model name that doesn't exist shows
+`… not found` in the log, and the next model is asked.
 
 `GEMINI_THINKING_LEVEL=minimal` would speed up all the bots, but the legal assistant's
 answers get weaker – not recommended. A paid Gemini key (billing on in Google AI Studio)
