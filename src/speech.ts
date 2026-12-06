@@ -137,9 +137,27 @@ const MALE_NAMES = new Set(
      "albert junior hemant prabhat raj aditya arjun kumar ryan brian andrew eric roger steffan christopher tony gonzalo " +
      "pablo enrique miguel gerardo raul sergio federico").split(" ")
 );
+// Google's voices on Android are named by a code ("he-il-x-hec-local"); which codes are female
+// and which male, from Readium's lists of voices (github.com/readium/speech).
+const GOOGLE_FEMALE = new Set(
+    "hec hee tpc iob iog tpf sfg gba gbc gbg aua auc ena enc dfc ruc rue hia hic tac eee eea eec esc sfb".split(" ")
+);
+const GOOGLE_MALE = new Set(
+    "heb hed iom iol tpd rjs gbb gbd aub aud end ene rud ruf hid hie tad eed eef esd esf".split(" ")
+);
+// The usual Google voice of a language on Android: the one a phone reads with until its owner picks
+// another, and the one Chrome on Android uses (it doesn't say which voice it is). Hebrew's is male.
+const ANDROID_USUAL: Record<string, "female" | "male"> = { he: "male", en: "female", hi: "female", ta: "female", es: "female" };
+const onAndroid = () =>
+    Platform.OS === "android" ||
+    (Platform.OS === "web" && typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || ""));
+
 /** "female", "male" or null (can't tell) from a voice's name and id. */
 function voiceGender(name: string, id = ""): "female" | "male" | null {
     const text = `${name} ${id}`.toLowerCase();
+    const code = text.match(/-x-([a-z]{3})(?![a-z])/)?.[1];
+    if (code && GOOGLE_FEMALE.has(code)) return "female";
+    if (code && GOOGLE_MALE.has(code)) return "male";
     if (/(^|[^a-z])female([^a-z]|$)/.test(text)) return "female";
     if (/(^|[^a-z])male([^a-z]|$)/.test(text)) return "male";
     const words = text.split(/[^a-zà-ÿ]+/).filter(Boolean);
@@ -163,10 +181,13 @@ function pickVoice<V extends AnyVoice>(voices: V[], language: string, choice: Vo
     const match = ordered.find((v) => voiceGender(v.name, v.id) === choice);
     if (match) return { voice: match, pitch: 1 };
     const usual = ordered[0];
-    const gender = voiceGender(usual.name, usual.id);
+    const gender =
+        voiceGender(usual.name, usual.id) ??
+        (onAndroid() || /-language$/i.test(usual.id || usual.name) ? ANDROID_USUAL[baseLanguage(usual.lang)] ?? null : null);
     if (gender === choice) return { voice: usual, pitch: 1 };
-    const shift = gender ? 0.2 : 0.12; // the other kind: clearly; unknown: a little
-    return { voice: usual, pitch: choice === "female" ? 1 + shift : 1 - shift };
+    // The other kind: clearly (a male voice needs a big step up to sound female); unknown: a little.
+    if (gender) return { voice: usual, pitch: choice === "female" ? 1.4 : 0.75 };
+    return { voice: usual, pitch: choice === "female" ? 1.12 : 0.88 };
 }
 
 // ── Phones and the installed app ────────────────────────────────────
