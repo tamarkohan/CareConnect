@@ -11,6 +11,7 @@ import * as Speech from "expo-speech";
 import { Audio } from "expo-av";
 import { LangCode } from "./translations";
 import { showAlert } from "./api/platform";
+import { getItem, setItem } from "./api/storage";
 
 /** The translator's language names → speech language codes. */
 export const SPEECH_LANG: Record<string, string> = {
@@ -24,14 +25,19 @@ export const SPEECH_LANG: Record<string, string> = {
     Spanish: "es-US", // Latin American Spanish; any Spanish voice on the device is used if this one is missing
 };
 
-const SPEECH_T: Record<LangCode, { listen: string; stop: string; noVoice: string }> = {
-    en: { listen: "Listen", stop: "Stop", noVoice: "This device has no voice for this language yet. On most phones it works; voices can be added in the phone's settings (Text-to-speech)." },
-    tl: { listen: "Pakinggan", stop: "Ihinto", noVoice: "Wala pang boses para sa wikang ito sa device na ito. Gumagana ito sa karamihan ng phone; puwedeng magdagdag ng boses sa settings ng phone (Text-to-speech)." },
-    ml: { listen: "കേൾക്കുക", stop: "നിർത്തുക", noVoice: "ഈ ഉപകരണത്തിൽ ഈ ഭാഷയ്ക്ക് ശബ്ദം ഇല്ല. മിക്ക ഫോണുകളിലും ഇത് പ്രവർത്തിക്കും; ഫോൺ ക്രമീകരണങ്ങളിൽ (Text-to-speech) ശബ്ദങ്ങൾ ചേർക്കാം." },
-    ru: { listen: "Прослушать", stop: "Стоп", noVoice: "На этом устройстве пока нет голоса для этого языка. На большинстве телефонов это работает; голоса можно добавить в настройках телефона (Синтез речи)." },
-    hi: { listen: "सुनें", stop: "रोकें", noVoice: "इस डिवाइस पर इस भाषा की आवाज़ अभी नहीं है। ज़्यादातर फ़ोन पर यह चलता है; फ़ोन की सेटिंग्स (Text-to-speech) में आवाज़ें जोड़ी जा सकती हैं।" },
-    ta: { listen: "கேளுங்கள்", stop: "நிறுத்து", noVoice: "இந்தச் சாதனத்தில் இந்த மொழிக்குக் குரல் இல்லை. பெரும்பாலான தொலைபேசிகளில் இது வேலை செய்யும்; தொலைபேசி அமைப்புகளில் (Text-to-speech) குரல்களைச் சேர்க்கலாம்." },
-    es: { listen: "Escuchar", stop: "Detener", noVoice: "Este dispositivo todavía no tiene una voz para este idioma. En la mayoría de los teléfonos funciona; puedes agregar voces en la configuración del teléfono (Texto a voz)." },
+type SpeechStrings = {
+    listen: string; stop: string; noVoice: string;
+    // Settings: the read-aloud voice
+    voiceTitle: string; voiceDefault: string; voiceFemale: string; voiceMale: string; voiceHint: string; voiceTry: string; sample: string;
+};
+const SPEECH_T: Record<LangCode, SpeechStrings> = {
+    en: { listen: "Listen", stop: "Stop", noVoice: "This device has no voice for this language yet. On most phones it works; voices can be added in the phone's settings (Text-to-speech).", voiceTitle: "Read-aloud voice", voiceDefault: "Phone's choice", voiceFemale: "Female", voiceMale: "Male", voiceHint: "For the 🔊 buttons. Your phone's own voices are used: if a language has no female or male voice, the usual one sounds a little higher or deeper instead.", voiceTry: "Try it", sample: "Hello! This is my voice." },
+    tl: { listen: "Pakinggan", stop: "Ihinto", noVoice: "Wala pang boses para sa wikang ito sa device na ito. Gumagana ito sa karamihan ng phone; puwedeng magdagdag ng boses sa settings ng phone (Text-to-speech).", voiceTitle: "Boses sa pagbasa", voiceDefault: "Pili ng phone", voiceFemale: "Babae", voiceMale: "Lalaki", voiceHint: "Para sa mga 🔊 button. Ginagamit ang mga boses ng phone mo: kung walang boses na babae o lalaki para sa isang wika, ang karaniwang boses ay gagawing mas mataas o mas malalim.", voiceTry: "Subukan", sample: "Hello! Ito ang boses ko." },
+    ml: { listen: "കേൾക്കുക", stop: "നിർത്തുക", noVoice: "ഈ ഉപകരണത്തിൽ ഈ ഭാഷയ്ക്ക് ശബ്ദം ഇല്ല. മിക്ക ഫോണുകളിലും ഇത് പ്രവർത്തിക്കും; ഫോൺ ക്രമീകരണങ്ങളിൽ (Text-to-speech) ശബ്ദങ്ങൾ ചേർക്കാം.", voiceTitle: "വായിച്ചുകേൾപ്പിക്കുന്ന ശബ്ദം", voiceDefault: "ഫോണിന്റെ തിരഞ്ഞെടുപ്പ്", voiceFemale: "സ്ത്രീ", voiceMale: "പുരുഷൻ", voiceHint: "🔊 ബട്ടണുകൾക്ക്. ഫോണിലെ ശബ്ദങ്ങളാണ് ഉപയോഗിക്കുന്നത്: ഒരു ഭാഷയ്ക്ക് സ്ത്രീ/പുരുഷ ശബ്ദം ഇല്ലെങ്കിൽ, സാധാരണ ശബ്ദം കുറച്ച് ഉയർന്നോ താഴ്ന്നോ കേൾക്കും.", voiceTry: "പരീക്ഷിക്കുക", sample: "ഹലോ! ഇതാണ് എന്റെ ശബ്ദം." },
+    ru: { listen: "Прослушать", stop: "Стоп", noVoice: "На этом устройстве пока нет голоса для этого языка. На большинстве телефонов это работает; голоса можно добавить в настройках телефона (Синтез речи).", voiceTitle: "Голос для озвучки", voiceDefault: "Как в телефоне", voiceFemale: "Женский", voiceMale: "Мужской", voiceHint: "Для кнопок 🔊. Используются голоса телефона: если для языка нет женского или мужского голоса, обычный голос звучит чуть выше или ниже.", voiceTry: "Послушать", sample: "Здравствуйте! Это мой голос." },
+    hi: { listen: "सुनें", stop: "रोकें", noVoice: "इस डिवाइस पर इस भाषा की आवाज़ अभी नहीं है। ज़्यादातर फ़ोन पर यह चलता है; फ़ोन की सेटिंग्स (Text-to-speech) में आवाज़ें जोड़ी जा सकती हैं।", voiceTitle: "पढ़कर सुनाने वाली आवाज़", voiceDefault: "फ़ोन की पसंद", voiceFemale: "महिला", voiceMale: "पुरुष", voiceHint: "🔊 बटनों के लिए। फ़ोन की अपनी आवाज़ें इस्तेमाल होती हैं: अगर किसी भाषा के लिए महिला या पुरुष आवाज़ नहीं है, तो सामान्य आवाज़ थोड़ी ऊँची या भारी सुनाई देगी।", voiceTry: "सुनकर देखें", sample: "नमस्ते! यह मेरी आवाज़ है।" },
+    ta: { listen: "கேளுங்கள்", stop: "நிறுத்து", noVoice: "இந்தச் சாதனத்தில் இந்த மொழிக்குக் குரல் இல்லை. பெரும்பாலான தொலைபேசிகளில் இது வேலை செய்யும்; தொலைபேசி அமைப்புகளில் (Text-to-speech) குரல்களைச் சேர்க்கலாம்.", voiceTitle: "படித்துக் காட்டும் குரல்", voiceDefault: "தொலைபேசியின் தேர்வு", voiceFemale: "பெண்", voiceMale: "ஆண்", voiceHint: "🔊 பொத்தான்களுக்கு. உங்கள் தொலைபேசியின் குரல்களே பயன்படுத்தப்படும்: ஒரு மொழிக்குப் பெண் அல்லது ஆண் குரல் இல்லையெனில், வழக்கமான குரல் சற்று உயர்ந்தோ ஆழமாகவோ ஒலிக்கும்.", voiceTry: "கேட்டுப் பாருங்கள்", sample: "வணக்கம்! இது என் குரல்." },
+    es: { listen: "Escuchar", stop: "Detener", noVoice: "Este dispositivo todavía no tiene una voz para este idioma. En la mayoría de los teléfonos funciona; puedes agregar voces en la configuración del teléfono (Texto a voz).", voiceTitle: "Voz de lectura", voiceDefault: "La del teléfono", voiceFemale: "Femenina", voiceMale: "Masculina", voiceHint: "Para los botones 🔊. Se usan las voces de tu teléfono: si un idioma no tiene voz femenina o masculina, la voz de siempre suena un poco más aguda o más grave.", voiceTry: "Probar", sample: "¡Hola! Esta es mi voz." },
 };
 export const speechText = (lang: LangCode) => SPEECH_T[lang] ?? SPEECH_T.en;
 
@@ -83,21 +89,102 @@ async function allowSoundOnSilent() {
     }
 }
 
-/** Does the device have a voice for this language? (Phones and the installed app.) */
-async function hasVoice(language: string): Promise<boolean> {
+// ── Female or male voice (Settings) ─────────────────────────────────
+// Phones and browsers don't say whether a voice is female or male, so it is read
+// from the voice's name: Apple's ("Samantha", "Daniel"), Microsoft's ("Microsoft
+// Avri"), Google's ("…#male_1", "Google UK English Male"). A language with no
+// voice of the chosen kind keeps its usual voice, a little higher or deeper.
+export type VoiceChoice = "default" | "female" | "male";
+const VOICE_KEY = "careconnect.voice";
+let voiceChoice: VoiceChoice = "default";
+const choiceListeners = new Set<() => void>();
+getItem(VOICE_KEY)
+    .then((v) => {
+        if (v === "female" || v === "male") {
+            voiceChoice = v;
+            choiceListeners.forEach((l) => l());
+        }
+    })
+    .catch(() => {});
+export function setVoiceChoice(choice: VoiceChoice) {
+    voiceChoice = choice;
+    choiceListeners.forEach((l) => l());
+    setItem(VOICE_KEY, choice).catch(() => {});
+}
+/** The voice chosen in Settings. */
+export function useVoiceChoice(): VoiceChoice {
+    return React.useSyncExternalStore(
+        (l) => {
+            choiceListeners.add(l);
+            return () => {
+                choiceListeners.delete(l);
+            };
+        },
+        () => voiceChoice
+    );
+}
+
+const FEMALE_NAMES = new Set(
+    ("samantha karen moira tessa fiona victoria allison ava susan zoe nicky kate serena martha catherine veena lekha " +
+     "carmit milena katya paulina monica marisol angelica soledad isabela luciana joana amelie anna sara alice ellen ioana " +
+     "yelda zuzana melina mariska nora kanya laura yuna kyoko damayanti zira hazel heera linda eva helena sabina hila " +
+     "jenny aria swara sobhana pallavi svetlana blessica elvira dalia paloma emma michelle sonia neerja ana rosa salome " +
+     "camila lucia ximena valentina dariya natasha shruti kalpana kavya gauri anjali priya meera").split(" ")
+);
+const MALE_NAMES = new Set(
+    ("alex daniel fred tom aaron arthur gordon rishi oliver lee reed rocko eddy juan jorge diego carlos yuri maxim david " +
+     "mark ravi guy davis madhur midhun valluvar dmitry pavel avri asaf angelo alvaro alonso thomas luca xander ralph " +
+     "albert junior hemant prabhat raj aditya arjun kumar ryan brian andrew eric roger steffan christopher tony gonzalo " +
+     "pablo enrique miguel gerardo raul sergio federico").split(" ")
+);
+/** "female", "male" or null (can't tell) from a voice's name and id. */
+function voiceGender(name: string, id = ""): "female" | "male" | null {
+    const text = `${name} ${id}`.toLowerCase();
+    if (/(^|[^a-z])female([^a-z]|$)/.test(text)) return "female";
+    if (/(^|[^a-z])male([^a-z]|$)/.test(text)) return "male";
+    const words = text.split(/[^a-zà-ÿ]+/).filter(Boolean);
+    if (words.some((w) => FEMALE_NAMES.has(w))) return "female";
+    if (words.some((w) => MALE_NAMES.has(w))) return "male";
+    if (/^google /.test(name.toLowerCase())) return "female"; // Chrome's Google voices, apart from "… Male"
+    return null;
+}
+
+type AnyVoice = { name: string; id: string; lang: string };
+/**
+ * The voice for a language, as chosen in Settings: one of that kind if the device
+ * has it; else the usual one, a little higher (female) or deeper (male).
+ */
+function pickVoice<V extends AnyVoice>(voices: V[], language: string, choice: VoiceChoice): { voice: V | null; pitch: number } {
+    const norm = (l: string) => l.toLowerCase().replace("_", "-");
+    const same = voices.filter((v) => baseLanguage(v.lang) === baseLanguage(language));
+    const ordered = [...same.filter((v) => norm(v.lang) === norm(language)), ...same.filter((v) => norm(v.lang) !== norm(language))];
+    if (!ordered.length) return { voice: null, pitch: 1 };
+    if (choice === "default") return { voice: ordered[0], pitch: 1 };
+    const match = ordered.find((v) => voiceGender(v.name, v.id) === choice);
+    if (match) return { voice: match, pitch: 1 };
+    const usual = ordered[0];
+    const gender = voiceGender(usual.name, usual.id);
+    if (gender === choice) return { voice: usual, pitch: 1 };
+    const shift = gender ? 0.2 : 0.12; // the other kind: clearly; unknown: a little
+    return { voice: usual, pitch: choice === "female" ? 1 + shift : 1 - shift };
+}
+
+// ── Phones and the installed app ────────────────────────────────────
+let nativeVoices: Speech.Voice[] | null = null;
+/** The device's voices (asked once; [] if it doesn't answer in 2 seconds). */
+async function deviceVoices(): Promise<Speech.Voice[]> {
+    if (nativeVoices?.length) return nativeVoices;
     try {
-        // A browser without voices never answers: wait 2 seconds at most.
-        const voices = await Promise.race([
+        nativeVoices = await Promise.race([
             Speech.getAvailableVoicesAsync(),
             new Promise<Speech.Voice[]>((resolve) => setTimeout(() => resolve([]), 2000)),
         ]);
-        if (!voices.length) return false;
-        const want = baseLanguage(language);
-        return voices.some((v) => baseLanguage(v.language) === want);
     } catch {
-        return true;
+        nativeVoices = [];
     }
+    return nativeVoices;
 }
+const asAny = (v: Speech.Voice): AnyVoice & { v: Speech.Voice } => ({ name: v.name || "", id: v.identifier || "", lang: v.language || "", v });
 
 // ── In the browser ──────────────────────────────────────────────────
 // Browsers on phones only speak when speak() is called right in the tap (an
@@ -125,16 +212,7 @@ if (synth()) {
         // an older browser: the list is read again on each tap
     }
 }
-
-/** The device's voice for this language: the exact one ("en-US") or another of the same language ("en-GB"). */
-function webVoice(language: string): SpeechSynthesisVoice | null {
-    const want = language.toLowerCase().replace("_", "-");
-    return (
-        webVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === want) ??
-        webVoices.find((v) => baseLanguage(v.lang) === baseLanguage(language)) ??
-        null
-    );
-}
+const webAsAny = (v: SpeechSynthesisVoice): AnyVoice & { v: SpeechSynthesisVoice } => ({ name: v.name || "", id: v.voiceURI || "", lang: v.lang || "", v });
 
 // The utterance being read, kept so the browser doesn't drop it before it ends.
 let utterance: SpeechSynthesisUtterance | null = null;
@@ -145,23 +223,25 @@ function speakInBrowser(key: string, text: string, language: string, appLang: La
     const noVoice = () => showAlert("🔊", speechText(appLang).noVoice);
     if (!s || typeof SpeechSynthesisUtterance === "undefined") return noVoice();
     loadWebVoices();
+    const list = webVoices.map(webAsAny);
     let say = text;
     let lang = language;
-    let voice = webVoice(language);
+    let picked = pickVoice(list, language, voiceChoice);
     // The device lists its voices and none speaks this language: read the fallback (e.g. "Toda" in English).
-    if (!voice && webVoices.length && fallback) {
-        const other = webVoice(fallback.language);
-        if (other) {
+    if (!picked.voice && list.length && fallback) {
+        const other = pickVoice(list, fallback.language, voiceChoice);
+        if (other.voice) {
             say = fallback.text;
             lang = fallback.language;
-            voice = other;
+            picked = other;
         }
     }
-    if (!voice && webVoices.length) return noVoice();
+    if (!picked.voice && list.length) return noVoice();
 
     const u = new SpeechSynthesisUtterance(say);
     u.lang = lang;
-    if (voice) u.voice = voice;
+    if (picked.voice) u.voice = picked.voice.v;
+    u.pitch = picked.pitch;
     u.rate = 0.9;
     let started = false;
     const done = () => {
@@ -190,8 +270,9 @@ function speakInBrowser(key: string, text: string, language: string, appLang: La
 }
 
 /**
- * Reads `text` aloud in `language` ("he-IL"…); the same key again stops it.
- * `fallback`: what to read when the device has no voice for `language`.
+ * Reads `text` aloud in `language` ("he-IL"…), with the voice chosen in Settings;
+ * the same key again stops it. `fallback`: what to read when the device has no
+ * voice for `language`.
  */
 export async function speak(key: string, text: string, language: string, appLang: LangCode, fallback?: SpeechFallback) {
     const s = synth();
@@ -208,12 +289,16 @@ export async function speak(key: string, text: string, language: string, appLang
     Speech.stop();
     setSpeaking(null);
     await allowSoundOnSilent();
+    const list = (await deviceVoices()).map(asAny);
     let say = text;
     let lang = language;
-    if (!(await hasVoice(language))) {
-        if (fallback && (await hasVoice(fallback.language))) {
+    let picked = pickVoice(list, language, voiceChoice);
+    if (list.length && !picked.voice) {
+        const other = fallback ? pickVoice(list, fallback.language, voiceChoice) : null;
+        if (fallback && other?.voice) {
             say = fallback.text;
             lang = fallback.language;
+            picked = other;
         } else {
             showAlert("🔊", speechText(appLang).noVoice);
             return;
@@ -223,5 +308,16 @@ export async function speak(key: string, text: string, language: string, appLang
         if (speakingKey === key) setSpeaking(null);
     };
     setSpeaking(key);
-    Speech.speak(say, { language: lang, rate: 0.9, onDone: done, onStopped: done, onError: done });
+    Speech.speak(say, {
+        language: lang,
+        ...(picked.voice ? { voice: picked.voice.v.identifier } : {}),
+        pitch: picked.pitch,
+        rate: 0.9,
+        onDone: done,
+        onStopped: done,
+        onError: done,
+    });
 }
+
+/** For tests of the choice (no device needed). */
+export const _forTests = { voiceGender, pickVoice };

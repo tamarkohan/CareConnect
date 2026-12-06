@@ -1,6 +1,6 @@
 // ── SettingsScreen.tsx ───────────────────────────────────────────────
 // Menu → Settings: app language, appearance (light / dark / as the phone,
-// see theme.ts), task reminders (phone app only, see
+// see theme.ts), the read-aloud voice (female / male, see speech.ts), task reminders (phone app only, see
 // reminders.ts), the legal pages (privacy, terms, the legal assistant's
 // disclaimer – info pages in infoPages.ts) and deleting the account.
 import * as React from "react";
@@ -17,6 +17,7 @@ import {
     remindersSupported, getRemindersEnabled, setRemindersEnabled, scheduleTaskReminders,
 } from "../reminders";
 import { themedColors, themedStyles } from "../theme";
+import { speak, speechText, useSpeaking, useVoiceChoice, setVoiceChoice, APP_SPEECH_LANG, VoiceChoice } from "../speech";
 
 const C = themedColors({ blue: "#005dac", ink: "#071e27", muted: "#414752", line: "#cfe6f2", bg: "#f3faff", white: "#fff", red: "#c62828", lightRed: "#fff0f0" });
 
@@ -24,6 +25,9 @@ export default function SettingsScreen({ navigation }: { navigation: any }) {
     const { lang, setLang, appearance, setAppearance, user, signOut } = useApp();
     const t = T[lang];
     const m = MENU_T[lang];
+    const sp = speechText(lang);
+    const voice = useVoiceChoice();
+    const trying = useSpeaking("voice-sample");
     const [reminders, setReminders] = React.useState(false);
     const [reminderNote, setReminderNote] = React.useState<string | null>(null);
     const [busy, setBusy] = React.useState(false);
@@ -116,6 +120,36 @@ export default function SettingsScreen({ navigation }: { navigation: any }) {
                 </View>
             </View>
 
+            {/* The read-aloud voice (🔊): the phone's choice, female or male, and a sample */}
+            <View style={s.card}>
+                <Text style={s.cardTitle}>🔊 {sp.voiceTitle}</Text>
+                <View style={s.chips}>
+                    {([
+                        ["default", `📱 ${sp.voiceDefault}`],
+                        ["female", `👩 ${sp.voiceFemale}`],
+                        ["male", `👨 ${sp.voiceMale}`],
+                    ] as [VoiceChoice, string][]).map(([value, label]) => (
+                        <Pressable
+                            key={value}
+                            style={[s.chip, voice === value && s.chipActive]}
+                            onPress={() => setVoiceChoice(value)}
+                            accessibilityRole="radio"
+                            aria-checked={voice === value}
+                        >
+                            <Text style={[s.chipText, voice === value && s.chipTextActive]}>{label}</Text>
+                        </Pressable>
+                    ))}
+                </View>
+                <Text style={s.hint}>{sp.voiceHint}</Text>
+                <Pressable
+                    style={[s.chip, s.tryBtn]}
+                    onPress={() => speak("voice-sample", sp.sample, APP_SPEECH_LANG[lang], lang)}
+                    accessibilityRole="button"
+                >
+                    <Text style={s.chipText}>{trying ? "⏹" : "▶"} {sp.voiceTry}</Text>
+                </Pressable>
+            </View>
+
             {/* Task reminders */}
             <View style={s.card}>
                 <View style={s.switchRow}>
@@ -168,6 +202,7 @@ const s = themedStyles({
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { borderWidth: 1, borderColor: C.line, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: C.white },
     chipActive: { backgroundColor: C.blue, borderColor: C.blue },
+    tryBtn: { alignSelf: "flex-start" },
     chipText: { fontSize: 14, color: C.ink },
     chipTextActive: { color: C.white, fontWeight: "700" },
     switchRow: { flexDirection: "row", alignItems: "center", gap: 10 },
