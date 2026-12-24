@@ -232,7 +232,7 @@ export const T: Record<LangCode, {
     communityHeading: string;
     communitySearch: string;
     localNetworks: string;
-    learnInfluencers: string;
+    learnVideos: string;
     nearYou: string;
     seeMore: string;
     popularReligious: string;
@@ -254,6 +254,8 @@ export const T: Record<LangCode, {
     moovitLabel: string;
     networkTypeWhatsapp: string;
     networkTypeCommunity: string;
+    networkTypeGroup: string;
+    networkTypeInstagram: string;
     districtNorthern: string;
     districtHaifa: string;
     districtJerusalem: string;
@@ -355,7 +357,7 @@ export const T: Record<LangCode, {
         communityHeading: "Connect with others and explore essential locations.",
         communitySearch: "Find places (Religious sites, transit)...",
         localNetworks: "Local Support Networks",
-        learnInfluencers: "Learn from Influencers",
+        learnVideos: "Learn from videos",
         nearYou: "Near You:",
         seeMore: "See more...",
         popularReligious: "Popular Religious Places",
@@ -377,6 +379,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Community Center",
+        networkTypeGroup: "Support group",
+        networkTypeInstagram: "Instagram page",
         districtNorthern: "Northern District",
         districtHaifa: "Haifa District",
         districtJerusalem: "Jerusalem District",
@@ -480,7 +484,7 @@ export const T: Record<LangCode, {
         communityHeading: "Kumonekta sa iba at tuklasin ang mahahalagang lugar.",
         communitySearch: "Maghanap ng lugar (Relihiyosong lugar, transit)...",
         localNetworks: "Lokal na Suporta",
-        learnInfluencers: "Matuto mula sa mga Influencer",
+        learnVideos: "Matuto mula sa mga video",
         nearYou: "Malapit sa Iyo:",
         seeMore: "Tingnan pa...",
         popularReligious: "Mga Sikat na Relihiyosong Lugar",
@@ -502,6 +506,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Sentro ng Komunidad",
+        networkTypeGroup: "Grupo ng suporta",
+        networkTypeInstagram: "Instagram page",
         districtNorthern: "Hilagang Distrito",
         districtHaifa: "Distrito ng Haifa",
         districtJerusalem: "Distrito ng Jerusalem",
@@ -605,7 +611,7 @@ export const T: Record<LangCode, {
         communityHeading: "മറ്റുള്ളവരുമായി ബന്ധപ്പെടുകയും അത്യാവശ്യ സ്ഥലങ്ങൾ കണ്ടുപിടിക്കുകയും ചെയ്യുക.",
         communitySearch: "സ്ഥലങ്ങൾ കണ്ടെത്തുക (മതപരമായ സ്ഥലങ്ങൾ, ഗതാഗതം)...",
         localNetworks: "പ്രാദേശിക സഹായ നെറ്റ്‌വർക്കുകൾ",
-        learnInfluencers: "ഇൻഫ്ലുവൻസർമാരിൽ നിന്ന് പഠിക്കൂ",
+        learnVideos: "വീഡിയോകളിൽ നിന്ന് പഠിക്കൂ",
         nearYou: "നിങ്ങളുടെ സമീപം:",
         seeMore: "കൂടുതൽ കാണുക...",
         popularReligious: "പ്രശസ്ത മതപരമായ സ്ഥലങ്ങൾ",
@@ -627,6 +633,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "വാട്സ്ആപ്പ് ഗ്രൂപ്പ്",
         networkTypeCommunity: "കമ്മ്യൂണിറ്റി സെന്റർ",
+        networkTypeGroup: "സപ്പോർട്ട് ഗ്രൂപ്പ്",
+        networkTypeInstagram: "ഇൻസ്റ്റാഗ്രാം പേജ്",
         districtNorthern: "വടക്കൻ ജില്ല",
         districtHaifa: "ഹൈഫ ജില്ല",
         districtJerusalem: "ജറുസലേം ജില്ല",
@@ -730,7 +738,7 @@ export const T: Record<LangCode, {
         communityHeading: "Общайтесь с другими и исследуйте важные места.",
         communitySearch: "Найти места (религиозные сайты, транспорт)...",
         localNetworks: "Местные сети поддержки",
-        learnInfluencers: "Учитесь у инфлюенсеров",
+        learnVideos: "Учитесь по видео",
         nearYou: "Рядом с вами:",
         seeMore: "Смотреть ещё...",
         popularReligious: "Популярные религиозные места",
@@ -752,6 +760,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Карты",
         networkTypeWhatsapp: "Группа WhatsApp",
         networkTypeCommunity: "Общественный центр",
+        networkTypeGroup: "Группа поддержки",
+        networkTypeInstagram: "Страница в Instagram",
         districtNorthern: "Северный округ",
         districtHaifa: "Округ Хайфа",
         districtJerusalem: "Иерусалимский округ",
@@ -854,7 +864,7 @@ export const T: Record<LangCode, {
         communityHeading: "दूसरों से जुड़ें और ज़रूरी जगहें खोजें।",
         communitySearch: "जगहें खोजें (धार्मिक स्थल, परिवहन)...",
         localNetworks: "स्थानीय सहायता समूह",
-        learnInfluencers: "इन्फ्लुएंसर से सीखें",
+        learnVideos: "वीडियो से सीखें",
         nearYou: "आपके पास:",
         seeMore: "और देखें...",
         popularReligious: "लोकप्रिय धार्मिक स्थल",
@@ -876,6 +886,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp ग्रुप",
         networkTypeCommunity: "सामुदायिक केंद्र",
+        networkTypeGroup: "सहायता समूह",
+        networkTypeInstagram: "इंस्टाग्राम पेज",
         districtNorthern: "उत्तरी ज़िला",
         districtHaifa: "हाइफ़ा ज़िला",
         districtJerusalem: "यरूशलम ज़िला",
@@ -978,7 +990,7 @@ export const T: Record<LangCode, {
         communityHeading: "மற்றவர்களுடன் இணைந்து முக்கிய இடங்களைக் கண்டறியுங்கள்.",
         communitySearch: "இடங்களைத் தேடுங்கள் (வழிபாட்டுத் தலங்கள், போக்குவரத்து)...",
         localNetworks: "உள்ளூர் ஆதரவுக் குழுக்கள்",
-        learnInfluencers: "இன்ஃப்ளுயன்சர்களிடம் கற்றுக்கொள்ளுங்கள்",
+        learnVideos: "வீடியோக்களிலிருந்து கற்றுக்கொள்ளுங்கள்",
         nearYou: "உங்கள் அருகில்:",
         seeMore: "மேலும் பார்க்க...",
         popularReligious: "பிரபல வழிபாட்டுத் தலங்கள்",
@@ -1000,6 +1012,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp குழு",
         networkTypeCommunity: "சமூக மையம்",
+        networkTypeGroup: "ஆதரவுக் குழு",
+        networkTypeInstagram: "இன்ஸ்டாகிராம் பக்கம்",
         districtNorthern: "வடக்கு மாவட்டம்",
         districtHaifa: "ஹைஃபா மாவட்டம்",
         districtJerusalem: "ஜெருசலேம் மாவட்டம்",
@@ -1102,7 +1116,7 @@ export const T: Record<LangCode, {
         communityHeading: "Conecta con otras personas y descubre lugares importantes.",
         communitySearch: "Buscar lugares (sitios religiosos, transporte)...",
         localNetworks: "Redes de apoyo locales",
-        learnInfluencers: "Aprende de influencers",
+        learnVideos: "Aprende con videos",
         nearYou: "Cerca de ti:",
         seeMore: "Ver más...",
         popularReligious: "Lugares religiosos populares",
@@ -1124,6 +1138,8 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "Grupo de WhatsApp",
         networkTypeCommunity: "Centro comunitario",
+        networkTypeGroup: "Grupo de apoyo",
+        networkTypeInstagram: "Página de Instagram",
         districtNorthern: "Distrito Norte",
         districtHaifa: "Distrito de Haifa",
         districtJerusalem: "Distrito de Jerusalén",
@@ -1171,7 +1187,7 @@ export const T: Record<LangCode, {
 export type SupportNetwork = {
     id: string;
     name: string;
-    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity";
+    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity" | "networkTypeGroup" | "networkTypeInstagram";
     emoji: string;
     bg: string;
     /** The real link (WhatsApp group, page…); empty = shown as an example ("Demo"). */
@@ -1179,11 +1195,11 @@ export type SupportNetwork = {
 };
 
 export const SUPPORT_NETWORKS: SupportNetwork[] = [
-    // Put the real link in url (e.g. "https://chat.whatsapp.com/…") and the card opens it.
-    { id: "1", name: "Haifa Filipino\nCaregivers", typeKey: "networkTypeWhatsapp", emoji: "💬", bg: "#e8f5e9", url: "" },
-    { id: "2", name: "St. Joseph\nParish Events", typeKey: "networkTypeCommunity", emoji: "⛪", bg: "#fff8e1", url: "" },
+    { id: "1", name: "Facebook", typeKey: "networkTypeGroup", emoji: "👥", bg: "#e7f0fd", url: "https://www.facebook.com/share/g/1DTx1DFGBH/" },
+    { id: "2", name: "@hakeren.il", typeKey: "networkTypeInstagram", emoji: "📸", bg: "#fce4ec", url: "https://www.instagram.com/hakeren.il/" },
 ];
 
+/** A video channel to learn from ("Learn from videos"). */
 export type Influencer = {
     id: string;
     title: Record<LangCode, string>;
@@ -1192,6 +1208,9 @@ export type Influencer = {
     /** The real link (YouTube, TikTok…); empty = shown as an example ("Demo"). */
     url?: string;
 };
+
+const sameInEveryLanguage = (text: string): Record<LangCode, string> =>
+    ({ en: text, tl: text, ml: text, ru: text, hi: text, ta: text, es: text });
 
 export const INFLUENCERS: Influencer[] = [
     {
@@ -1207,22 +1226,14 @@ export const INFLUENCERS: Influencer[] = [
         },
         author: "Shyni Babu",
         platform: "YouTube",
-        url: "",   // the video link, e.g. "https://www.youtube.com/watch?v=…"
+        url: "https://www.youtube.com/c/Shynibabu",
     },
     {
         id: "2",
-        title: {
-            en: "Navigating Transport",
-            tl: "Pag-navigate sa Transportasyon",
-            ml: "ഗതാഗതം കൈകാര്യം ചെയ്യൽ",
-            ru: "Ориентация в транспорте",
-            hi: "परिवहन का इस्तेमाल",
-            ta: "போக்குவரத்தைப் பயன்படுத்துதல்",
-            es: "Cómo moverse en transporte",
-        },
-        author: "Maria Santos",
-        platform: "TikTok",
-        url: "",   // the video link, e.g. "https://www.tiktok.com/@…/video/…"
+        title: sameInEveryLanguage("About Aliyah"),
+        author: "@AboutAliyah",
+        platform: "YouTube",
+        url: "https://www.youtube.com/@AboutAliyah",
     },
 ];
 

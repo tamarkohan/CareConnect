@@ -251,7 +251,7 @@ export default function CommunityScreen({ navigation }: Props) {
                     </>
                 )}
 
-                {/* Social networks: support groups and videos (examples, no real links yet) */}
+                {/* Social networks: support groups and video channels (real links) */}
                 {activeFilter === "social" && (
                     <>
                         <Text style={s.sectionTitle}>{t.localNetworks}</Text>
@@ -270,11 +270,8 @@ export default function CommunityScreen({ navigation }: Props) {
                                 </Pressable>
                             ))}
                         </View>
-                        <Pressable onPress={demo}>
-                            <Text style={s.seeMore}>{t.seeMore}</Text>
-                        </Pressable>
 
-                        <Text style={s.sectionTitle}>{t.learnInfluencers}</Text>
+                        <Text style={s.sectionTitle}>{t.learnVideos}</Text>
                         <View style={s.influencerRow}>
                             {INFLUENCERS.map((item) => (
                                 <Pressable
@@ -296,9 +293,6 @@ export default function CommunityScreen({ navigation }: Props) {
                                 </Pressable>
                             ))}
                         </View>
-                        <Pressable onPress={demo}>
-                            <Text style={s.seeMore}>{t.seeMore}</Text>
-                        </Pressable>
                     </>
                 )}
             </ScrollView>
@@ -342,7 +336,6 @@ const s = themedStyles({
     networkEmoji: { fontSize: 22 },
     networkName: { fontSize: 13, fontWeight: "700", color: Color.blackPearl, lineHeight: 18 },
     networkType: { fontSize: 11, color: Color.mako },
-    seeMore: { fontSize: 13, color: Color.endeavour, fontWeight: "600", textAlign: "right" },
     seeMoreCenter: { fontSize: 13, color: Color.endeavour, fontWeight: "600", textAlign: "center", paddingVertical: 8 },
     influencerRow: { flexDirection: "row", gap: 12 },
     influencerCard: { flex: 1, gap: 6 },
