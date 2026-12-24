@@ -446,3 +446,13 @@ export const updateJournalEntry = (id: string, mood: string | undefined, text: s
 export const translateJournal = (lang: LangCode) =>
     apiFetch<{ translations: Record<string, string> }>("/api/journal/translate", { lang });
 export const deleteJournalEntry = (id: string) => apiFetch<{ success: true }>("/api/journal/delete", { id });
+
+// ── Health goals (Tasks page) ─────────────────────────────────────────────────
+// Days are the user's own days ("YYYY-MM-DD"). A 503 with code NOT_SET_UP means the
+// server's database wasn't updated yet: the app then keeps the counts on the phone.
+export type HealthCounts = { water: number; steps: number; exercise: number };
+export const getHealthGoals = (from: string) =>
+    apiFetch<{ goals: HealthCounts | null; days: Record<string, HealthCounts> }>(`/api/health-goals?from=${encodeURIComponent(from)}`);
+export const saveHealthDay = (day: string, counts: HealthCounts) =>
+    apiFetch<{ success: true }>("/api/health-goals/day", { day, ...counts });
+export const saveHealthGoals = (goals: HealthCounts) => apiFetch<{ success: true }>("/api/health-goals/goals", goals);

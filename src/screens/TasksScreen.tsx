@@ -329,7 +329,7 @@ export default function TasksScreen({ navigation }: Props) {
                 )}
 
                 {/* Health goals today: water, steps, exercise */}
-                <HealthGoals lang={lang} userId={user?.id ?? "guest"} now={now} />
+                <HealthGoals lang={lang} userId={user?.id ?? "guest"} sync={!!user} now={now} />
 
                 {/* Add a task */}
                 {adding ? (

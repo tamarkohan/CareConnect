@@ -3,15 +3,18 @@
 // minutes of exercise, each with a daily goal the user chooses (or turns off),
 // and the week at a glance.
 //
-// Kept on the device, for each account (like the reminder setting): a counter of
-// today needs no server, works without a connection, and stays private. Steps are
-// typed in (or added 1,000 at a time): a web page can't read the phone's step counter.
+// Saved with the account (server: /api/health-goals, encrypted), so the counts
+// follow the user to any phone. A copy is kept on the phone too: the card shows at
+// once, and taps made without a connection are sent the next time it can (unsent).
+// Steps are typed in (or added 1,000 at a time): a web page can't read the phone's
+// step counter.
 import * as React from "react";
 import { View, Text, Pressable, TextInput } from "react-native";
 import { LangCode, WEEKDAYS_SHORT } from "../translations";
 import { HEALTH_T } from "../healthStrings";
 import { fill } from "../pageStrings";
 import { getItem, setItem } from "../api/storage";
+import { ApiError, getHealthGoals, saveHealthDay, saveHealthGoals } from "../api/client";
 import { themedColors, themedStyles } from "../theme";
 
 const Color = themedColors({
@@ -33,7 +36,13 @@ const Color = themedColors({
 type Kind = "water" | "steps" | "exercise";
 type Goals = Record<Kind, number>;          // 0 = off
 type Day = Record<Kind, number>;
-type Saved = { goals: Goals; days: Record<string, Day> };
+type Saved = {
+    goals: Goals;
+    days: Record<string, Day>;
+    unsent?: string[];        // days changed here and not on the server yet
+    goalsUnsent?: boolean;
+    synced?: boolean;         // loaded from the server at least once
+};
 
 const KINDS: Kind[] = ["water", "steps", "exercise"];
 const ICON: Record<Kind, string> = { water: "💧", steps: "🚶", exercise: "🏃" };
@@ -70,52 +79,152 @@ function parse(raw: string | null): Saved {
         const s = raw ? JSON.parse(raw) : null;
         const goals = { ...DEFAULT_GOALS };
         for (const k of KINDS) if (typeof s?.goals?.[k] === "number" && s.goals[k] >= 0) goals[k] = s.goals[k];
-        return { goals, days: s?.days && typeof s.days === "object" ? s.days : {} };
+        return {
+            goals,
+            days: s?.days && typeof s.days === "object" ? s.days : {},
+            unsent: Array.isArray(s?.unsent) ? s.unsent.filter((d: unknown) => typeof d === "string") : [],
+            goalsUnsent: !!s?.goalsUnsent,
+            synced: !!s?.synced,
+        };
     } catch {
         return { goals: { ...DEFAULT_GOALS }, days: {} };
     }
 }
 
+/** Runs a save; "refused" if the server says it's wrong (e.g. a phone with a wrong date),
+ *  so it isn't sent again and doesn't hold up the rest. Other errors are thrown. */
+async function sent(save: () => Promise<unknown>): Promise<"ok" | "refused"> {
+    try {
+        await save();
+        return "ok";
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 400) return "refused";
+        throw err;
+    }
+}
+
+const sameCounts = (a: Record<Kind, number> | undefined, b: Record<Kind, number> | undefined) =>
+    KINDS.every((k) => (a?.[k] ?? 0) === (b?.[k] ?? 0));
+
 /** Every goal that is on was reached that day (none on: no). */
 const allReached = (day: Day | undefined, goals: Goals) =>
     KINDS.some((k) => goals[k] > 0) && KINDS.every((k) => !goals[k] || (day?.[k] ?? 0) >= goals[k]);
 
-type Props = { lang: LangCode; userId: string; now: Date };
+/** userId: the signed-in user's id (sync: their account on the server), or "guest" (this phone only). */
+type Props = { lang: LangCode; userId: string; sync: boolean; now: Date };
 
-export default function HealthGoals({ lang, userId, now }: Props) {
+export default function HealthGoals({ lang, userId, sync, now }: Props) {
     const h = HEALTH_T[lang] ?? HEALTH_T.en;
     const [saved, setSaved] = React.useState<Saved | null>(null);   // null = loading
     const [editingGoals, setEditingGoals] = React.useState(false);
     const [typingSteps, setTypingSteps] = React.useState<string | null>(null);   // null = not typing
     const key = storageKey(userId);
+    // The latest value and the account it belongs to, for the server calls that finish later.
+    const latest = React.useRef<{ key: string; value: Saved } | null>(null);
+    const sending = React.useRef(false);
+    const nowRef = React.useRef(now);
+    nowRef.current = now;
+
+    /** Shows `value` and keeps it on the phone (only the last three weeks). */
+    const keep = React.useCallback((forKey: string, value: Saved) => {
+        if (latest.current && latest.current.key !== forKey) return;   // another account by now
+        const oldest = dayOf(addDays(nowRef.current, -DAYS_KEPT));
+        const days = Object.fromEntries(Object.entries(value.days).filter(([d]) => d >= oldest));
+        const unsent = (value.unsent ?? []).filter((d) => d >= oldest);
+        const next = { ...value, days, unsent };
+        latest.current = { key: forKey, value: next };
+        setSaved(next);
+        setItem(forKey, JSON.stringify(next)).catch(() => {});
+    }, []);
+
+    /** Sends what changed here to the server, one call at a time; what fails is sent next time. */
+    const send = React.useCallback(async () => {
+        if (!sync || sending.current) return;
+        const forKey = latest.current?.key;
+        sending.current = true;
+        try {
+            for (;;) {
+                const cur = latest.current;
+                if (!cur || cur.key !== forKey || !cur.value.synced) break;
+                const { value } = cur;
+                if (value.goalsUnsent) {
+                    const goals = value.goals;
+                    const ok = await sent(() => saveHealthGoals(goals));
+                    const after = latest.current!.value;
+                    keep(forKey!, { ...after, goalsUnsent: !sameCounts(after.goals, goals) && ok !== "refused" });
+                    continue;
+                }
+                const d = value.unsent?.[0];
+                if (!d) break;
+                const counts = { ...EMPTY_DAY, ...value.days[d] };
+                const ok = await sent(() => saveHealthDay(d, counts));
+                const after = latest.current!.value;
+                // Changed again meanwhile: it stays in the list and is sent again.
+                if (ok === "refused" || sameCounts(after.days[d], counts)) {
+                    keep(forKey!, { ...after, unsent: (after.unsent ?? []).filter((x) => x !== d) });
+                }
+            }
+        } catch {
+            // No connection, or the server isn't ready: it stays unsent.
+        } finally {
+            sending.current = false;
+        }
+    }, [sync, keep]);
 
     React.useEffect(() => {
         let live = true;
         setSaved(null);
-        getItem(key)
-            .then((raw) => live && setSaved(parse(raw)))
-            .catch(() => live && setSaved(parse(null)));
+        latest.current = null;
+        (async () => {
+            const local = parse(await getItem(key).catch(() => null));
+            if (!live) return;
+            latest.current = { key, value: local };
+            setSaved(local);
+            if (!sync) return;
+            try {
+                const server = await getHealthGoals(dayOf(addDays(nowRef.current, -DAYS_KEPT)));
+                if (!live) return;
+                const cur = latest.current!.value;   // may have changed while loading
+                const unsent = new Set(cur.unsent ?? []);
+                // The first time: what this phone had before, and the server doesn't have, goes up.
+                if (!cur.synced) for (const d of Object.keys(cur.days)) if (!server.days[d]) unsent.add(d);
+                const days: Record<string, Day> = { ...server.days };
+                for (const d of unsent) if (cur.days[d]) days[d] = cur.days[d];
+                const useLocalGoals = cur.goalsUnsent || !server.goals;
+                keep(key, {
+                    goals: useLocalGoals ? cur.goals : { ...DEFAULT_GOALS, ...server.goals },
+                    days,
+                    unsent: [...unsent],
+                    goalsUnsent: useLocalGoals,
+                    synced: true,
+                });
+                send();
+            } catch {
+                // No connection, or the server isn't ready: this phone's copy is used.
+            }
+        })();
         return () => {
             live = false;
         };
-    }, [key]);
+    }, [key, sync, keep, send]);
 
     const today = dayOf(now);
-    const change = (next: Saved) => {
-        // Only the last three weeks are kept.
-        const oldest = dayOf(addDays(now, -DAYS_KEPT));
-        const days = Object.fromEntries(Object.entries(next.days).filter(([d]) => d >= oldest));
-        const value = { goals: next.goals, days };
-        setSaved(value);
-        setItem(key, JSON.stringify(value)).catch(() => {});
-    };
     if (!saved) return null;
 
     const { goals } = saved;
     const day: Day = { ...EMPTY_DAY, ...saved.days[today] };
-    const setCount = (kind: Kind, value: number) =>
-        change({ ...saved, days: { ...saved.days, [today]: { ...day, [kind]: Math.max(0, Math.min(MAX[kind], Math.round(value))) } } });
-    const setGoal = (kind: Kind, value: number) => change({ ...saved, goals: { ...goals, [kind]: value } });
+    const setCount = (kind: Kind, value: number) => {
+        const cur = latest.current?.value ?? saved;
+        const was: Day = { ...EMPTY_DAY, ...cur.days[today] };
+        const unsent = (cur.unsent ?? []).includes(today) ? cur.unsent : [...(cur.unsent ?? []), today];
+        keep(key, { ...cur, days: { ...cur.days, [today]: { ...was, [kind]: Math.max(0, Math.min(MAX[kind], Math.round(value))) } }, unsent });
+        send();
+    };
+    const setGoal = (kind: Kind, value: number) => {
+        const cur = latest.current?.value ?? saved;
+        keep(key, { ...cur, goals: { ...cur.goals, [kind]: value }, goalsUnsent: true });
+        send();
+    };
 
     const anyOn = KINDS.some((k) => goals[k] > 0);
     const doneToday = allReached(day, goals);
@@ -175,7 +284,7 @@ export default function HealthGoals({ lang, userId, now }: Props) {
                     </View>
                 ))}
                 <View style={s.settingFoot}>
-                    <Text style={s.tip}>🔒 {h.savedHere}</Text>
+                    {sync ? <Text style={s.tip}>🔒 {h.savedHere}</Text> : null}
                     <Pressable style={s.primaryBtn} onPress={() => setEditingGoals(false)} accessibilityRole="button">
                         <Text style={s.primaryBtnText}>{h.close}</Text>
                     </Pressable>
