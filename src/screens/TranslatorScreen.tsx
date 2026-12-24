@@ -95,6 +95,8 @@ type TranslationEntry = {
     note?: Partial<Record<LangCode, string>> | string;
     /** Other likely meanings when the text was ambiguous. */
     alternatives?: { language: string; meaning: string }[];
+    /** Why the text looks like a scam, if it does. */
+    warning?: string;
     /** The language it was translated into ("English"…); the examples: the app's language. */
     targetLanguage?: string;
     /** The original's language ("Hebrew"…), to read it aloud. */
@@ -211,6 +213,7 @@ function toEntry(r: TranslateResponse, fallbackSource: string, inputType = "text
         translated: r.translatedText,
         note: r.note || undefined,
         alternatives: r.alternatives?.length ? r.alternatives : undefined,
+        warning: r.warning || undefined,
         targetLanguage: targetLanguage || undefined,
         sourceLanguage: r.detectedLanguage || undefined,
     };
@@ -771,6 +774,17 @@ export default function TranslatorScreen({ navigation }: Props) {
                                                 ) : null}
                                             </View>
                                         </View>
+
+                                        {/* Looks like a scam: why, and how to stay safe */}
+                                        {item.warning ? (
+                                            <View style={s.scamBox} accessibilityRole="alert">
+                                                <Text style={s.scamTitle}>⚠️ {b.scamTitle}</Text>
+                                                <Text style={s.scamText}>{item.warning}</Text>
+                                                <Pressable onPress={() => navigation.navigate("Info", { page: "scams" })} accessibilityRole="link" hitSlop={6}>
+                                                    <Text style={s.scamMore}>{b.scamMore}</Text>
+                                                </Pressable>
+                                            </View>
+                                        ) : null}
                                     </Pressable>
                                 );
                             })}
@@ -965,6 +979,10 @@ const s = themedStyles({
     recordingBannerText: { fontSize: 13, color: Color.recordingText, fontWeight: "500" },
     clearBtn: { alignSelf: "flex-end", marginBottom: -8 },
     altBox: { marginTop: 6, gap: 2 },
+    scamBox: { marginTop: 10, backgroundColor: "#fdecec", borderWidth: 1, borderColor: "#f3b4b4", borderRadius: 10, padding: 10, gap: 4 },
+    scamTitle: { fontSize: 14, fontWeight: "800", color: "#a11d1d" },
+    scamText: { fontSize: 13, color: "#5c1414", lineHeight: 18 },
+    scamMore: { fontSize: 13, fontWeight: "700", color: "#a11d1d", marginTop: 2 },
     altTitle: { fontSize: 12, fontWeight: "700", color: Color.mako },
     altText: { fontSize: 13, color: Color.blackPearl },
     altLang: { fontSize: 12, color: Color.mako },

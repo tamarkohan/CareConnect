@@ -103,6 +103,13 @@ Scripts: Malayalam in Malayalam script, Russian in Cyrillic, Hindi in Devanagari
 Hebrew in Hebrew letters, Tagalog, English and Spanish in Latin letters. A translation into another language never contains
 Hebrew letters: translate every Hebrew word, or write it as it sounds in that language's alphabet.
 
+Scams: scammers often target foreign caregivers, who use you to read messages they can't understand. If the text
+looks like a scam or phishing, set "warning" (otherwise ""). Signs: it asks for a code sent by SMS, a password or card
+details; asks to pay a fine, fee, customs or delivery charge, often through a link; frightens the reader into hurrying
+(visa cancelled, account blocked, arrest, last chance); promises a job, visa, prize, loan or investment for a payment;
+asks to send money or gift cards, or to "borrow" their bank account, card or SIM; or "a relative or friend with a new
+number" asks for money. Ordinary messages from the family, medical letters and normal notices are NOT scams.
+
 Respond ONLY with valid JSON in this exact shape (no extra text, no markdown fences):
 {"translatedText":"<translation>",
  "detectedLanguage":"<language of the original, in English>",
@@ -111,7 +118,8 @@ Respond ONLY with valid JSON in this exact shape (no extra text, no markdown fen
  "note":"<one short sentence in the reader's language about anything important: an Israeli brand, an idiom's literal meaning, a medical warning, or empty>",
  "category":"<medical | transit | slang | general>",
  "ambiguous":<true when one of the double-meaning cases applies>,
- "alternatives":[{"language":"<language of that reading, in English>","meaning":"<that meaning, in the target language>"}]}
+ "alternatives":[{"language":"<language of that reading, in English>","meaning":"<that meaning, in the target language>"}],
+ "warning":"<only for a likely scam: one or two short sentences in the reader's language – what looks suspicious, and not to click, pay or share codes before checking; else empty>"}
 
 phonetic: the Hebrew text written as it sounds, in the reader's alphabet, so they can read it aloud.
 If the original is Hebrew, spell the original; if the translation is Hebrew, spell the translation; otherwise "".
@@ -161,7 +169,7 @@ function buildInstructions({ targetLanguage, context, readerLanguage, glossary, 
   return [
     `Translate into ${targetLanguage}.`,
     ambiguityHint(text),
-    `The reader's language is ${reader}: write "phonetic" in ${READER_SCRIPTS[reader] || "Latin letters"} (every word, no Hebrew letters) and "note" in ${reader}.`,
+    `The reader's language is ${reader}: write "phonetic" in ${READER_SCRIPTS[reader] || "Latin letters"} (every word, no Hebrew letters), and "note" and "warning" in ${reader}.`,
     CONTEXT_HINTS[context] || "",
     // The translation and the note are both read by the caregiver, so the style
     // applies to the target language and to the reader's language.
@@ -424,6 +432,8 @@ function normaliseResult(r, { text, context }) {
     sourceText: str(text, 500) || str(r.sourceText, 500),
     phonetic: str(r.phonetic, 1_000),
     note: str(r.note, 300),
+    // A likely scam (a fake fine, a request for an SMS code…): why, in the reader's language.
+    warning: str(r.warning, 300),
     category,
     // Only when the model says it had to guess, and never the same as the main answer.
     alternatives: ((r.ambiguous === true || r.ambiguous === "true") && Array.isArray(r.alternatives) ? r.alternatives : [])

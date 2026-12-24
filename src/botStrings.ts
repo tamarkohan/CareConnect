@@ -8,6 +8,8 @@ type Strings = {
     // Sign-in
     codeLabel: string;
     codeSent: string;          // {to}
+    /** Under it: never give the code to anyone (scammers ask for it). */
+    codeNeverShare: string;
     signIn: string;
     change: string;
     resend: string;
@@ -88,6 +90,9 @@ type Strings = {
     fromVoice: string;
     exampleNote: string;
     alsoMeans: string;
+    /** Translator: the text looks like a scam. */
+    scamTitle: string;
+    scamMore: string;
 
     // Chat translation & export
     translatingChat: string;
@@ -116,6 +121,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     en: {
         codeLabel: "Code",
         codeSent: "We sent a 6-digit code to {to}.",
+        codeNeverShare: "Never give this code to anyone. CareConnect will never ask you for it – not by phone and not in a message.",
         signIn: "Sign in →",
         change: "Change",
         resend: "Send a new code",
@@ -211,6 +217,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 Voice",
         exampleNote: "Examples – your own translations will appear here.",
         alsoMeans: "Could also mean:",
+        scamTitle: "This may be a scam",
+        scamMore: "How to stay safe ›",
         translatingChat: "Translating the chat into English… this can take a few seconds.",
         showOriginal: "Show original",
         translatingNow: "Translating…",
@@ -235,6 +243,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     tl: {
         codeLabel: "Code",
         codeSent: "Nagpadala kami ng 6-digit na code sa {to}.",
+        codeNeverShare: "Huwag ibigay kaninuman ang code na ito. Hindi ito kailanman hihingin ng CareConnect – hindi sa tawag at hindi sa message.",
         signIn: "Mag-sign in →",
         change: "Palitan",
         resend: "Magpadala ng bagong code",
@@ -330,6 +339,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 Boses",
         exampleNote: "Mga halimbawa – dito lalabas ang sarili mong mga salin.",
         alsoMeans: "Maaari ring mangahulugang:",
+        scamTitle: "Posibleng scam ito",
+        scamMore: "Paano maging ligtas ›",
         translatingChat: "Isinasalin ang chat sa Tagalog… maaaring tumagal ito ng ilang segundo.",
         showOriginal: "Ipakita ang orihinal",
         translatingNow: "Isinasalin…",
@@ -354,6 +365,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     ml: {
         codeLabel: "കോഡ്",
         codeSent: "{to} ലേക്ക് ഞങ്ങൾ 6 അക്ക കോഡ് അയച്ചു.",
+        codeNeverShare: "ഈ കോഡ് ആർക്കും നൽകരുത്. CareConnect ഒരിക്കലും ഇത് ചോദിക്കില്ല – ഫോണിലൂടെയോ മെസ്സേജിലൂടെയോ ഇല്ല.",
         signIn: "സൈൻ ഇൻ →",
         change: "മാറ്റുക",
         resend: "പുതിയ കോഡ് അയക്കുക",
@@ -449,6 +461,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 ശബ്ദം",
         exampleNote: "ഉദാഹരണങ്ങൾ – നിങ്ങളുടെ വിവർത്തനങ്ങൾ ഇവിടെ കാണാം.",
         alsoMeans: "ഇതിനും അർത്ഥമാകാം:",
+        scamTitle: "ഇതൊരു തട്ടിപ്പ് ആകാം",
+        scamMore: "എങ്ങനെ സുരക്ഷിതരായിരിക്കാം ›",
         translatingChat: "ചാറ്റ് മലയാളത്തിലേക്ക് വിവർത്തനം ചെയ്യുന്നു… കുറച്ച് സെക്കൻഡ് എടുത്തേക്കാം.",
         showOriginal: "യഥാർത്ഥം കാണിക്കുക",
         translatingNow: "വിവർത്തനം ചെയ്യുന്നു…",
@@ -473,6 +487,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     ru: {
         codeLabel: "Код",
         codeSent: "Мы отправили 6-значный код на {to}.",
+        codeNeverShare: "Никому не сообщайте этот код. CareConnect никогда его не попросит – ни по телефону, ни в сообщении.",
         signIn: "Войти →",
         change: "Изменить",
         resend: "Отправить новый код",
@@ -568,6 +583,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 Голос",
         exampleNote: "Примеры – здесь появятся ваши переводы.",
         alsoMeans: "Может также означать:",
+        scamTitle: "Возможно, это мошенничество",
+        scamMore: "Как защититься ›",
         translatingChat: "Переводим чат на русский… это может занять несколько секунд.",
         showOriginal: "Показать оригинал",
         translatingNow: "Переводим…",
@@ -592,6 +609,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     hi: {
         codeLabel: "कोड",
         codeSent: "हमने {to} पर 6 अंकों का कोड भेजा है।",
+        codeNeverShare: "यह कोड किसी को न दें। CareConnect आपसे यह कभी नहीं माँगेगा – न फ़ोन पर, न मैसेज में।",
         signIn: "साइन इन करें →",
         change: "बदलें",
         resend: "नया कोड भेजें",
@@ -687,6 +705,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 आवाज़",
         exampleNote: "उदाहरण – आपके अपने अनुवाद यहाँ दिखेंगे।",
         alsoMeans: "इसका मतलब यह भी हो सकता है:",
+        scamTitle: "यह धोखाधड़ी हो सकती है",
+        scamMore: "सुरक्षित कैसे रहें ›",
         translatingChat: "चैट का हिंदी में अनुवाद हो रहा है… इसमें कुछ सेकंड लग सकते हैं।",
         showOriginal: "मूल दिखाएँ",
         translatingNow: "अनुवाद हो रहा है…",
@@ -711,6 +731,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     ta: {
         codeLabel: "குறியீடு",
         codeSent: "{to}-க்கு 6 இலக்க குறியீட்டை அனுப்பினோம்.",
+        codeNeverShare: "இந்தக் குறியீட்டை யாருக்கும் கொடுக்காதீர்கள். CareConnect இதை ஒருபோதும் கேட்காது – தொலைபேசியிலும் இல்லை, மெசேஜிலும் இல்லை.",
         signIn: "உள்நுழை →",
         change: "மாற்று",
         resend: "புதிய குறியீடு அனுப்பு",
@@ -806,6 +827,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 குரல்",
         exampleNote: "உதாரணங்கள் – உங்கள் மொழிபெயர்ப்புகள் இங்கே தோன்றும்.",
         alsoMeans: "இதற்கு இப்படியும் பொருள் இருக்கலாம்:",
+        scamTitle: "இது மோசடியாக இருக்கலாம்",
+        scamMore: "பாதுகாப்பாக இருப்பது எப்படி ›",
         translatingChat: "உரையாடல் தமிழில் மொழிபெயர்க்கப்படுகிறது… சில வினாடிகள் ஆகலாம்.",
         showOriginal: "மூலத்தைக் காட்டு",
         translatingNow: "மொழிபெயர்க்கப்படுகிறது…",
@@ -830,6 +853,7 @@ export const BOT_T: Record<LangCode, Strings> = {
     es: {
         codeLabel: "Código",
         codeSent: "Te enviamos un código de 6 dígitos a {to}.",
+        codeNeverShare: "No le des este código a nadie. CareConnect nunca te lo pedirá, ni por teléfono ni por mensaje.",
         signIn: "Iniciar sesión →",
         change: "Cambiar",
         resend: "Enviar un código nuevo",
@@ -925,6 +949,8 @@ export const BOT_T: Record<LangCode, Strings> = {
         fromVoice: "🎤 Voz",
         exampleNote: "Ejemplos – tus propias traducciones aparecerán aquí.",
         alsoMeans: "También puede significar:",
+        scamTitle: "Esto puede ser una estafa",
+        scamMore: "Cómo protegerte ›",
         translatingChat: "Traduciendo el chat al español… esto puede tardar unos segundos.",
         showOriginal: "Ver original",
         translatingNow: "Traduciendo…",

@@ -64,6 +64,17 @@ const HARASS_T: Record<LangCode, { title: string; woman: string; man: string; mo
     es: { title: "¿Acoso sexual? Ayuda gratis, las 24 horas", woman: "contesta una mujer", man: "contesta un hombre", more: "Más ›" },
 };
 
+// Below it: scammers and hackers (caregivers told us they fear both). Check a message in the
+// Translator (it warns when one looks like a scam), report one to 119, or read how to stay safe.
+const SCAM_T: Record<LangCode, { title: string; check: string; checkWho: string; reportWho: string; more: string }> = {
+    en: { title: "Scammers and hackers: stay safe", check: "Check a message", checkWho: "in the Translator", reportWho: "report a scam, 24 hours", more: "More ›" },
+    tl: { title: "Mga scammer at hacker: mag-ingat", check: "Suriin ang message", checkWho: "sa Tagasalin", reportWho: "i-report ang scam, 24 oras", more: "Higit pa ›" },
+    ml: { title: "തട്ടിപ്പുകാരും ഹാക്കർമാരും: സുരക്ഷിതരായിരിക്കുക", check: "മെസ്സേജ് പരിശോധിക്കുക", checkWho: "വിവർത്തകനിൽ", reportWho: "തട്ടിപ്പ് റിപ്പോർട്ട് ചെയ്യുക, 24 മണിക്കൂറും", more: "കൂടുതൽ ›" },
+    ru: { title: "Мошенники и хакеры: как защититься", check: "Проверить сообщение", checkWho: "в Переводчике", reportWho: "сообщить о мошенничестве, круглосуточно", more: "Подробнее ›" },
+    hi: { title: "धोखेबाज़ और हैकर: सुरक्षित रहें", check: "मैसेज जाँचें", checkWho: "अनुवादक में", reportWho: "धोखे की शिकायत, 24 घंटे", more: "और जानें ›" },
+    ta: { title: "மோசடிக்காரர்களும் ஹேக்கர்களும்: பாதுகாப்பாக இருங்கள்", check: "மெசேஜைச் சரிபாருங்கள்", checkWho: "மொழிபெயர்ப்பில்", reportWho: "மோசடியைப் புகாரளிக்க, 24 மணி நேரமும்", more: "மேலும் ›" },
+    es: { title: "Estafadores y hackers: cómo protegerte", check: "Revisar un mensaje", checkWho: "en el Traductor", reportWho: "denunciar una estafa, 24 horas", more: "Más ›" },
+};
 
 // ════════════════════════════════════════════════════════════════════
 export default function HomeDashboard({ navigation }: any) {
@@ -174,6 +185,38 @@ export default function HomeDashboard({ navigation }: any) {
                                 <Text style={s.helpWho} numberOfLines={1}>{who}</Text>
                             </Pressable>
                         ))}
+                    </View>
+                </View>
+
+                {/* Scammers and hackers: check a message in the Translator, report to 119, or read more */}
+                <View style={s.scamCard}>
+                    <Pressable
+                        style={s.helpHead}
+                        onPress={() => navigation.navigate("Info", { page: "scams" })}
+                        accessibilityRole="button"
+                    >
+                        <Text style={s.scamTitle}>🔒 {SCAM_T[lang].title}</Text>
+                        <Text style={s.scamMore}>{SCAM_T[lang].more}</Text>
+                    </Pressable>
+                    <View style={s.helpCalls}>
+                        <Pressable
+                            style={s.scamBtn}
+                            onPress={() => navigation.navigate("Translator")}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${SCAM_T[lang].check} – ${SCAM_T[lang].checkWho}`}
+                        >
+                            <Text style={s.scamBtnText} numberOfLines={1}>🔍 {SCAM_T[lang].check}</Text>
+                            <Text style={s.helpWho} numberOfLines={1}>{SCAM_T[lang].checkWho}</Text>
+                        </Pressable>
+                        <Pressable
+                            style={s.scamBtn}
+                            onPress={() => Linking.openURL("tel:119")}
+                            accessibilityRole="button"
+                            accessibilityLabel={`119 – ${SCAM_T[lang].reportWho}`}
+                        >
+                            <Text style={s.scamBtnText}>📞 119</Text>
+                            <Text style={s.helpWho} numberOfLines={1}>{SCAM_T[lang].reportWho}</Text>
+                        </Pressable>
                     </View>
                 </View>
             </ScrollView>
@@ -288,6 +331,11 @@ const s = themedStyles({
     helpCall: { flex: 1, backgroundColor: Color.white, borderWidth: 1, borderColor: "#dcc8f5", borderRadius: 10, paddingVertical: 6, alignItems: "center" },
     helpNumber: { fontSize: 16, fontWeight: "800", color: "#4a2a7a" },
     helpWho: { fontSize: 11, fontWeight: "600", color: Color.mako },
+    scamCard: { backgroundColor: "#fff5e6", borderWidth: 1, borderColor: "#f2d3a2", borderRadius: 14, padding: 10, gap: 8 },
+    scamTitle: { flex: 1, fontSize: 14, fontWeight: "700", color: "#6e4300" },
+    scamMore: { fontSize: 13, fontWeight: "700", color: "#9a5b00" },
+    scamBtn: { flex: 1, backgroundColor: Color.white, borderWidth: 1, borderColor: "#f2d3a2", borderRadius: 10, paddingVertical: 6, paddingHorizontal: 4, alignItems: "center" },
+    scamBtnText: { fontSize: 14, fontWeight: "800", color: "#6e4300" },
 
     // Tool grid
     grid: {
