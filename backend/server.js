@@ -21,6 +21,7 @@ const communityRouter = require("./routes/community");
 const tasksRouter = require("./routes/tasks");
 const journalRouter = require("./routes/journal");
 const healthGoalsRouter = require("./routes/healthGoals");
+const usageRouter = require("./routes/usage");
 
 // ── App setup ─────────────────────────────────────────────────────────────────
 const app = express();
@@ -61,6 +62,7 @@ app.use("/api/community", communityRouter);
 app.use("/api/tasks", tasksRouter);
 app.use("/api/journal", journalRouter);
 app.use("/api/health-goals", healthGoalsRouter);
+app.use("/api/usage", usageRouter);
 
 // ── 404 handler ───────────────────────────────────────────────────────────────
 app.use((_req, res) => {

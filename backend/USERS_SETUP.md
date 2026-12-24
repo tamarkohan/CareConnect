@@ -494,6 +494,48 @@ from the phone's health app) and exercise minutes (+10 / −), a week row, a str
   health app. In an installed app build, iPhone could read them (`expo-sensors` Pedometer,
   `getStepCountAsync`); Android needs Health Connect in a development build.
 
+## Usage measurement (time in the app, pages viewed)
+
+The app measures how much it is used, instead of asking users (`src/usage.ts` →
+`POST /api/usage` → `services/usage.js`). **Run `db/schema.sql` again once:** it adds the
+`usage_page_views` table and the KPI views. Until then nothing is saved (the server log says
+"run db/schema.sql again") and the app works as before.
+
+- **A page view** = each time a page opens (`Home`, `Translator`, `Assistant`, `Community`,
+  `Tasks`, `Journal`, `Info:<page>` such as `Info:scams`, `Remittance`, `Payslips`, `Profile`,
+  `Settings`), with the seconds it was really **in use**: on the screen (not in the background,
+  another tab or a locked phone) and touched, scrolled or typed in during the last 5 minutes,
+  so a screen left on doesn't count as hours.
+- **A session** starts when the app opens, or after 30 minutes away from it.
+- An open page is sent again every minute with its new total, and everything is sent when the
+  app goes to the background, so at most a minute is lost if the app is closed suddenly.
+- Only page names and times: nothing the user types or says. Not encrypted, so it can be
+  counted; the privacy page says so. The demo account is left out of the KPIs.
+
+**The KPIs:** `npm run usage:report` (last 30 days; `-- --days 7`; `-- --csv usage.csv` writes
+one row per user per day for Excel), or in Supabase → SQL Editor:
+
+```sql
+-- Per user per day: sessions, pages viewed, minutes in use (Israel days)
+SELECT * FROM careconnect.usage_daily ORDER BY day DESC;
+
+-- Average hours per day per user, and pages per day, over the last 30 days
+SELECT user_id, COUNT(*) AS days_used,
+       ROUND(AVG(active_minutes) / 60, 2) AS hours_per_day,
+       ROUND(AVG(pages_viewed), 1)        AS pages_per_day
+FROM careconnect.usage_daily WHERE day > current_date - 30
+GROUP BY user_id ORDER BY hours_per_day DESC;
+
+-- Users active each day (DAU)
+SELECT day, COUNT(*) AS users FROM careconnect.usage_daily GROUP BY day ORDER BY day DESC;
+
+-- Sessions (when, how long, how many pages) and the most used pages
+SELECT * FROM careconnect.usage_sessions ORDER BY started_at DESC;
+SELECT * FROM careconnect.usage_pages ORDER BY active_hours DESC;
+```
+
+To see who an account is: `SELECT phone, email FROM careconnect.users WHERE id = '<user_id>';`
+
 ## Menu: Profile and Settings
 
 - **Profile:** the name others see (the same editor as "Add name" on Home), and the ways to sign

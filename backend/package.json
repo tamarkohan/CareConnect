@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "sync": "node scripts/sync-knowledge.js",
     "demo:reset": "node scripts/demo-reset.js",
+    "usage:report": "node scripts/usage-report.js",
     "language-test": "node scripts/language-test.js"
   },
   "dependencies": {
