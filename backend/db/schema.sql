@@ -241,6 +241,21 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check      BYTEA;        -- 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check_iv   BYTEA;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS contract_check_tag  BYTEA;
 
+-- ── Health goals (Tasks page: water, steps, exercise) ───────────────────────
+-- One row per user per day (the user's own day), so the counts follow the user
+-- to any phone. The counts are health data: encrypted like everything personal.
+-- The goals are only numbers (e.g. 8 glasses; 0 = off), kept on the user.
+CREATE TABLE IF NOT EXISTS health_days (
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day        DATE NOT NULL,
+  ciphertext BYTEA NOT NULL,      -- {water, steps, exercise}
+  iv         BYTEA NOT NULL,
+  auth_tag   BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, day)
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS health_goals JSONB;   -- {water, steps, exercise}
+
 -- ── Lock the tables down for Supabase's API roles ───────────────────────────
 -- Row Level Security on with no policies = anon/authenticated see nothing.
 -- (The backend connects as the database owner, which bypasses RLS.)
@@ -258,6 +273,7 @@ ALTER TABLE contact_requests   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE place_interests    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tasks              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journal_entries    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE health_days        ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN

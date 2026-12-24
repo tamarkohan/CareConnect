@@ -474,6 +474,26 @@ Both pages save to the server, per account, encrypted (`services/tasks.js`,
 - Texts of the buttons and messages: `src/tasksJournalStrings.ts`; the time list is
   `src/components/TimePicker.tsx`, the add / edit form `src/components/TaskForm.tsx`.
 
+### Health goals (water, steps, exercise)
+
+**Run `db/schema.sql` again once:** it adds the `health_days` table and a `health_goals` column
+on `users`. Until then the card still works, but only on the phone it was used on (the server
+log says "run db/schema.sql again"); what was counted there goes up to the account the first
+time the table is there.
+
+The "Health goals today" card at the top of Tasks (`src/components/HealthGoals.tsx`, texts in
+`src/healthStrings.ts`): glasses of water (+1 / −), steps (+1,000, or ✏️ to type the number
+from the phone's health app) and exercise minutes (+10 / −), a week row, a streak, and
+**⚙️ Goals** to choose each goal or turn it off.
+
+- Saved per account (`services/healthGoals.js`, `/api/health-goals`): one row per day, the
+  counts encrypted; the last 90 days are kept. The goals are only numbers, on the user.
+- The phone keeps a copy, so the card shows at once and taps made without a connection are
+  sent the next time the page can (the day stays "unsent" until the server has it).
+- Steps can't be read automatically in the web app: browsers have no way to ask the phone's
+  health app. In an installed app build, iPhone could read them (`expo-sensors` Pedometer,
+  `getStepCountAsync`); Android needs Health Connect in a development build.
+
 ## Menu: Profile and Settings
 
 - **Profile:** the name others see (the same editor as "Add name" on Home), and the ways to sign

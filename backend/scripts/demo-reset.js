@@ -7,6 +7,7 @@
  *     with its summary, so the demo starts with a contract already there
  *   - adds three example translations
  *   - deletes its tasks and journal, so the example ones come back on the next visit
+ *   - deletes its health goals (water, steps, exercise)
  *   - shows the welcome guide again at the next sign-in
  *   - shows the legal disclaimer again on the next visit
  *
@@ -30,6 +31,7 @@ const legalHistory = require("../services/legalHistory");
 const translations = require("../services/translationHistory");
 const tasks = require("../services/tasks");
 const journal = require("../services/journal");
+const healthGoals = require("../services/healthGoals");
 const { readContractFiles, summariseContract } = require("../services/contractReader");
 
 const EXAMPLE_TRANSLATIONS = [
@@ -69,6 +71,8 @@ async function main() {
   await translations.clearTranslations(user.id);
   await tasks.clearTasks(user.id);
   await journal.clearEntries(user.id);
+  // (Fails only if db/schema.sql wasn't run again since the health goals were added.)
+  await healthGoals.clearHealth(user.id).catch((err) => console.warn("Health goals not cleared:", err.message));
 
   console.log("Summarising the demo contract with Gemini…");
   const summary = await summariseContract(text);
