@@ -23,6 +23,7 @@ import { scheduleTaskReminders } from "../reminders";
 import { MENU_T } from "../menuStrings";
 import BottomNav from "../components/BottomNav";
 import PersonalTabs from "../components/PersonalTabs";
+import HealthGoals from "../components/HealthGoals";
 import { themedColors, themedStyles } from "../theme";
 
 // ── Tokens ───────────────────────────────────────────────────────────
@@ -326,6 +327,9 @@ export default function TasksScreen({ navigation }: Props) {
                         </Pressable>
                     </View>
                 )}
+
+                {/* Health goals today: water, steps, exercise */}
+                <HealthGoals lang={lang} userId={user?.id ?? "guest"} now={now} />
 
                 {/* Add a task */}
                 {adding ? (
