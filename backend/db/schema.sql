@@ -256,6 +256,62 @@ CREATE TABLE IF NOT EXISTS health_days (
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS health_goals JSONB;   -- {water, steps, exercise}
 
+-- ── Usage: time in the app and pages viewed (measured, not asked) ───────────
+-- One row per page view: which page ("Translator", "Info:scams", "Tasks"…), when it
+-- opened, and the seconds it was really in use: on the screen, and touched / typed in
+-- during the last 5 minutes. The app sends an open view again every minute, so the row
+-- is updated (view_id). A new session starts after 30 minutes away from the app.
+-- Only page names and times: nothing the user types or says. Not encrypted, so it can
+-- be counted (the privacy page says so).
+CREATE TABLE IF NOT EXISTS usage_page_views (
+  user_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  view_id        UUID NOT NULL,
+  session_id     UUID NOT NULL,
+  page           TEXT NOT NULL,
+  started_at     TIMESTAMPTZ NOT NULL,
+  active_seconds INT  NOT NULL DEFAULT 0,
+  platform       TEXT,              -- web / ios / android
+  app_lang       TEXT,              -- en, tl, ml, ru, hi, ta, es
+  PRIMARY KEY (user_id, view_id)
+);
+CREATE INDEX IF NOT EXISTS usage_page_views_time_idx ON usage_page_views (started_at);
+
+-- The KPIs (Israel days; the demo account is left out). In the SQL Editor, e.g.:
+--   SELECT * FROM careconnect.usage_daily ORDER BY day DESC;
+-- Per user per day: sessions, pages viewed, minutes in use.
+CREATE OR REPLACE VIEW usage_daily AS
+SELECT v.user_id,
+       (v.started_at AT TIME ZONE 'Asia/Jerusalem')::date AS day,
+       COUNT(DISTINCT v.session_id)                AS sessions,
+       COUNT(*)                                    AS pages_viewed,
+       ROUND(SUM(v.active_seconds) / 60.0, 1)      AS active_minutes
+FROM usage_page_views v JOIN users u ON u.id = v.user_id
+WHERE NOT u.is_demo
+GROUP BY v.user_id, day;
+
+-- One row per session: when, how long, how many pages.
+CREATE OR REPLACE VIEW usage_sessions AS
+SELECT v.user_id, v.session_id,
+       MIN(v.started_at)                           AS started_at,
+       (MIN(v.started_at) AT TIME ZONE 'Asia/Jerusalem')::date AS day,
+       COUNT(*)                                    AS pages_viewed,
+       ROUND(SUM(v.active_seconds) / 60.0, 1)      AS active_minutes,
+       MAX(v.platform)                             AS platform
+FROM usage_page_views v JOIN users u ON u.id = v.user_id
+WHERE NOT u.is_demo
+GROUP BY v.user_id, v.session_id;
+
+-- Per page: views, users, hours in use.
+CREATE OR REPLACE VIEW usage_pages AS
+SELECT v.page,
+       COUNT(*)                                    AS views,
+       COUNT(DISTINCT v.user_id)                   AS users,
+       ROUND(SUM(v.active_seconds) / 3600.0, 2)    AS active_hours,
+       ROUND(AVG(v.active_seconds))                AS avg_seconds_per_view
+FROM usage_page_views v JOIN users u ON u.id = v.user_id
+WHERE NOT u.is_demo
+GROUP BY v.page;
+
 -- ── Lock the tables down for Supabase's API roles ───────────────────────────
 -- Row Level Security on with no policies = anon/authenticated see nothing.
 -- (The backend connects as the database owner, which bypasses RLS.)
@@ -274,6 +330,7 @@ ALTER TABLE place_interests    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tasks              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journal_entries    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE health_days        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE usage_page_views   ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN

@@ -456,3 +456,16 @@ export const getHealthGoals = (from: string) =>
 export const saveHealthDay = (day: string, counts: HealthCounts) =>
     apiFetch<{ success: true }>("/api/health-goals/day", { day, ...counts });
 export const saveHealthGoals = (goals: HealthCounts) => apiFetch<{ success: true }>("/api/health-goals/goals", goals);
+
+// ── Usage (time in the app, pages viewed; see src/usage.ts) ───────────────────
+export type UsageView = { viewId: string; sessionId: string; page: string; startedAt: string; seconds: number };
+/** keepalive: the request is still sent when the page is being closed (web). */
+export async function sendUsage(body: { views: UsageView[]; platform: string; lang: string }, keepalive = false) {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (authToken) headers.Authorization = `Bearer ${authToken}`;
+    const res = await fetch(`${API_BASE_URL}/api/usage`, { method: "POST", headers, body: JSON.stringify(body), keepalive });
+    if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new ApiError(data?.error ?? `HTTP ${res.status}`, res.status, data?.code);
+    }
+}

@@ -88,6 +88,7 @@ export const ES: Record<string, string> = {
     "What you save in the app: your contract and legal chat, your last 10 translations, payment documents, tasks and journal.": "Lo que guardas en la aplicación: tu contrato y el chat legal, tus últimas 10 traducciones, documentos de pago, tareas y diario.",
     "If you join the caregivers list: the name and city you chose, and a phone number you share after accepting someone.": "Si te unes a la lista de cuidadoras: el nombre y la ciudad que elegiste, y un número de teléfono que compartes después de aceptar a alguien.",
     "How it is protected": "Cómo se protege",
+    "How you use the app: which pages you open and for how long – never what you type or say. It helps us measure and improve the app; only these counts are stored unencrypted.": "Cómo usas la app: qué páginas abres y durante cuánto tiempo – nunca lo que escribes o dices. Nos ayuda a medir y mejorar la app; solo estos datos se guardan sin cifrar.",
     "Everything personal is stored encrypted, so the database shows only unreadable data. We don't sell your data and there are no ads.": "Todo lo personal se guarda cifrado, así que en la base de datos solo se ven datos ilegibles. No vendemos tus datos y no hay anuncios.",
     "Who sees what": "Quién ve qué",
     "Other caregivers see only what you show on the caregivers list: your name and city – never your location, phone or photo.": "Las demás cuidadoras solo ven lo que muestras en la lista de cuidadoras: tu nombre y tu ciudad – nunca tu ubicación, tu teléfono ni tu foto.",
