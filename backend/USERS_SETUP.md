@@ -516,25 +516,31 @@ The app measures how much it is used, instead of asking users (`src/usage.ts` â†
 one row per user per day for Excel), or in Supabase â†’ SQL Editor:
 
 ```sql
--- Per user per day: sessions, pages viewed, minutes in use (Israel days)
+-- Per user per day: who (phone or email), sessions, pages viewed, minutes in use (Israel days)
 SELECT * FROM careconnect.usage_daily ORDER BY day DESC;
 
 -- Average hours per day per user, and pages per day, over the last 30 days
-SELECT user_id, COUNT(*) AS days_used,
+SELECT who, COUNT(*) AS days_used,
        ROUND(AVG(active_minutes) / 60, 2) AS hours_per_day,
        ROUND(AVG(pages_viewed), 1)        AS pages_per_day
 FROM careconnect.usage_daily WHERE day > current_date - 30
-GROUP BY user_id ORDER BY hours_per_day DESC;
+GROUP BY who ORDER BY hours_per_day DESC;
 
 -- Users active each day (DAU)
 SELECT day, COUNT(*) AS users FROM careconnect.usage_daily GROUP BY day ORDER BY day DESC;
+
+-- Per user: minutes in each of the 5 bottom-bar sections (Translator, Assistant, Home,
+-- Community, Personal). Home includes the pages opened from its cards (the guides, Payslips,
+-- Remittance); Personal = Tasks + Journal; the top menu's pages are left out.
+SELECT * FROM careconnect.usage_by_section ORDER BY total_minutes DESC;
 
 -- Sessions (when, how long, how many pages) and the most used pages
 SELECT * FROM careconnect.usage_sessions ORDER BY started_at DESC;
 SELECT * FROM careconnect.usage_pages ORDER BY active_hours DESC;
 ```
 
-To see who an account is: `SELECT phone, email FROM careconnect.users WHERE id = '<user_id>';`
+`who` is the account's phone (or email, for email sign-ins); `user_id` (last column) links to
+the other tables. The report and its CSV show `who` too, so keep the CSV private.
 
 ## Menu: Profile and Settings
 

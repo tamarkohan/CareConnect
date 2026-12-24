@@ -5,6 +5,7 @@
  * (Israel days; the demo account is left out):
  *   - active users, time in the app, sessions, pages viewed
  *   - per user: days used, minutes per day, pages per day, sessions
+ *   - per user: minutes in each of the 5 bottom-bar sections
  *   - per page: views, users, hours
  *
  *   npm run usage:report                      last 30 days
@@ -12,8 +13,8 @@
  *   npm run usage:report -- --csv usage.csv   also writes one row per user per day
  *                                             (opens in Excel / Google Sheets)
  *
- * Users are shown by the first 8 letters of their account id. To see who is who:
- *   SELECT id, phone, email FROM careconnect.users WHERE id::text LIKE '<8 letters>%';
+ * Users are shown by their phone (or email, for email sign-ins). The CSV has them too:
+ * keep it private.
  */
 
 require("dotenv").config();
@@ -47,10 +48,24 @@ async function main() {
        LEFT JOIN usage_daily u ON u.day = d::date GROUP BY 1) x`
   );
   const { rows: users } = await db.query(
-    `SELECT left(user_id::text, 8) AS who, COUNT(*) AS days, SUM(sessions) AS sessions,
+    `SELECT who, COUNT(*) AS days, SUM(sessions) AS sessions,
             AVG(active_minutes) AS min_per_day, AVG(pages_viewed) AS pages_per_day, MAX(day) AS last_day
      FROM usage_daily WHERE day >= ${since}
-     GROUP BY user_id ORDER BY SUM(active_minutes) DESC`
+     GROUP BY user_id, who ORDER BY SUM(active_minutes) DESC`
+  );
+  // Minutes per bottom-bar section, per user (the view's rules, for these days).
+  const { rows: sections } = await db.query(
+    `SELECT COALESCE(u.phone, u.email) AS who,
+            SUM(v.active_seconds) FILTER (WHERE v.page = 'Translator') / 60.0 AS translator,
+            SUM(v.active_seconds) FILTER (WHERE v.page = 'Assistant') / 60.0 AS assistant,
+            SUM(v.active_seconds) FILTER (WHERE v.page IN ('Home', 'Payslips', 'Remittance')
+              OR (v.page LIKE 'Info:%' AND v.page NOT IN ('Info:privacy', 'Info:terms', 'Info:disclaimer'))) / 60.0 AS home,
+            SUM(v.active_seconds) FILTER (WHERE v.page = 'Community') / 60.0 AS community,
+            SUM(v.active_seconds) FILTER (WHERE v.page IN ('Tasks', 'Journal')) / 60.0 AS personal
+     FROM usage_page_views v JOIN users u ON u.id = v.user_id
+     WHERE NOT u.is_demo AND (v.started_at AT TIME ZONE 'Asia/Jerusalem')::date >= ${since}
+     GROUP BY v.user_id, u.phone, u.email
+     ORDER BY SUM(v.active_seconds) DESC`
   );
   const { rows: pages } = await db.query(
     `SELECT v.page, COUNT(*) AS views, COUNT(DISTINCT v.user_id) AS users,
@@ -70,11 +85,19 @@ async function main() {
   console.log(`Pages viewed:             ${total.pages}`);
 
   if (users.length) {
-    console.log(`\nPer user (id = first 8 letters of the account id)`);
-    console.log(`${pad("user", 10)}${lpad("days", 6)}${lpad("min/day", 9)}${lpad("pages/day", 11)}${lpad("sessions", 10)}  last used`);
+    const width = Math.max(10, ...users.map((u) => String(u.who).length + 2));
+    console.log(`\nPer user`);
+    console.log(`${pad("user", width)}${lpad("days", 6)}${lpad("min/day", 9)}${lpad("pages/day", 11)}${lpad("sessions", 10)}  last used`);
     for (const u of users) {
-      console.log(`${pad(u.who, 10)}${lpad(u.days, 6)}${lpad(fmt(u.min_per_day, 1), 9)}${lpad(fmt(u.pages_per_day, 1), 11)}${lpad(u.sessions, 10)}  ${u.last_day.toISOString().slice(0, 10)}`);
+      console.log(`${pad(u.who, width)}${lpad(u.days, 6)}${lpad(fmt(u.min_per_day, 1), 9)}${lpad(fmt(u.pages_per_day, 1), 11)}${lpad(u.sessions, 10)}  ${u.last_day.toISOString().slice(0, 10)}`);
     }
+  }
+  if (sections.length) {
+    const width = Math.max(10, ...sections.map((u) => String(u.who).length + 2));
+    const cols = ["translator", "assistant", "home", "community", "personal"];
+    console.log(`\nMinutes per section (Home includes the guides, Payslips and Remittance; Personal = Tasks + Journal)`);
+    console.log(pad("user", width) + cols.map((c) => lpad(c[0].toUpperCase() + c.slice(1), 12)).join(""));
+    for (const u of sections) console.log(pad(u.who, width) + cols.map((c) => lpad(fmt(u[c], 1), 12)).join(""));
   }
   if (pages.length) {
     console.log(`\nPer page`);
@@ -87,10 +110,10 @@ async function main() {
 
   if (CSV) {
     const { rows } = await db.query(
-      `SELECT user_id, to_char(day, 'YYYY-MM-DD') AS day, sessions, pages_viewed, active_minutes
-       FROM usage_daily WHERE day >= ${since} ORDER BY day, user_id`
+      `SELECT who, to_char(day, 'YYYY-MM-DD') AS day, sessions, pages_viewed, active_minutes
+       FROM usage_daily WHERE day >= ${since} ORDER BY day, who`
     );
-    const lines = ["user_id,day,sessions,pages_viewed,active_minutes", ...rows.map((r) => [r.user_id, r.day, r.sessions, r.pages_viewed, r.active_minutes].join(","))];
+    const lines = ["who,day,sessions,pages_viewed,active_minutes", ...rows.map((r) => [r.who, r.day, r.sessions, r.pages_viewed, r.active_minutes].join(","))];
     fs.writeFileSync(CSV, lines.join("\n") + "\n");
     console.log(`\nWrote ${rows.length} rows (one per user per day) to ${CSV}`);
   }
