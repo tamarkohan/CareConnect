@@ -297,9 +297,9 @@ const RECORDING_OPTIONS: Audio.RecordingOptions = {
 };
 
 // ════════════════════════════════════════════════════════════════════
-type Props = { navigation?: any };
+type Props = { navigation?: any; route?: any };
 
-export default function TranslatorScreen({ navigation }: Props) {
+export default function TranslatorScreen({ navigation, route }: Props) {
     const insets = useSafeAreaInsets();
     const { lang, user } = useApp();
     const t = T[lang];
@@ -374,6 +374,14 @@ export default function TranslatorScreen({ navigation }: Props) {
         setError(null);
         setModalVisible(true);
     };
+
+    // Home's "Check a message" opens the typing box straight away.
+    const openParam = route?.params?.open;
+    React.useEffect(() => {
+        if (openParam !== "type") return;
+        openModal();
+        navigation?.setParams({ open: undefined });
+    }, [openParam]);
 
     const closeModal = () => {
         setModalVisible(false);

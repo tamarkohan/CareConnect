@@ -201,7 +201,7 @@ export default function HomeDashboard({ navigation }: any) {
                     <View style={s.helpCalls}>
                         <Pressable
                             style={s.scamBtn}
-                            onPress={() => navigation.navigate("Translator")}
+                            onPress={() => navigation.navigate("Translator", { open: "type" })}
                             accessibilityRole="button"
                             accessibilityLabel={`${SCAM_T[lang].check} – ${SCAM_T[lang].checkWho}`}
                         >
