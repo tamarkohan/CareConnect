@@ -278,28 +278,64 @@ CREATE INDEX IF NOT EXISTS usage_page_views_time_idx ON usage_page_views (starte
 
 -- The KPIs (Israel days; the demo account is left out). In the SQL Editor, e.g.:
 --   SELECT * FROM careconnect.usage_daily ORDER BY day DESC;
+-- "who" is the account's phone (or email, for email sign-ins); user_id links to the other tables.
+-- (Dropped and made again: a view's columns can't be reordered in place.)
+DROP VIEW IF EXISTS usage_daily, usage_sessions;
+
 -- Per user per day: sessions, pages viewed, minutes in use.
-CREATE OR REPLACE VIEW usage_daily AS
-SELECT v.user_id,
+CREATE VIEW usage_daily AS
+SELECT COALESCE(u.phone, u.email)                  AS who,
        (v.started_at AT TIME ZONE 'Asia/Jerusalem')::date AS day,
        COUNT(DISTINCT v.session_id)                AS sessions,
        COUNT(*)                                    AS pages_viewed,
-       ROUND(SUM(v.active_seconds) / 60.0, 1)      AS active_minutes
+       ROUND(SUM(v.active_seconds) / 60.0, 1)      AS active_minutes,
+       v.user_id
 FROM usage_page_views v JOIN users u ON u.id = v.user_id
 WHERE NOT u.is_demo
-GROUP BY v.user_id, day;
+GROUP BY v.user_id, u.phone, u.email, (v.started_at AT TIME ZONE 'Asia/Jerusalem')::date;
 
 -- One row per session: when, how long, how many pages.
-CREATE OR REPLACE VIEW usage_sessions AS
-SELECT v.user_id, v.session_id,
+CREATE VIEW usage_sessions AS
+SELECT COALESCE(u.phone, u.email)                  AS who,
        MIN(v.started_at)                           AS started_at,
        (MIN(v.started_at) AT TIME ZONE 'Asia/Jerusalem')::date AS day,
        COUNT(*)                                    AS pages_viewed,
        ROUND(SUM(v.active_seconds) / 60.0, 1)      AS active_minutes,
-       MAX(v.platform)                             AS platform
+       MAX(v.platform)                             AS platform,
+       v.user_id, v.session_id
 FROM usage_page_views v JOIN users u ON u.id = v.user_id
 WHERE NOT u.is_demo
-GROUP BY v.user_id, v.session_id;
+GROUP BY v.user_id, u.phone, u.email, v.session_id;
+
+-- Per user: minutes in each of the 5 sections of the bottom bar (all the time measured).
+-- The pages opened from Home's cards (the guides "Info:…", Payslips, Remittance) count as
+-- Home; Tasks and Journal are Personal. Left out: the top menu's pages (Profile, Settings and
+-- the privacy / terms / disclaimer pages it opens).
+DROP VIEW IF EXISTS usage_by_section;
+CREATE VIEW usage_by_section AS
+WITH s AS (
+  SELECT v.user_id, v.active_seconds,
+         CASE
+           WHEN v.page = 'Translator' THEN 'translator'
+           WHEN v.page = 'Assistant'  THEN 'assistant'
+           WHEN v.page = 'Community'  THEN 'community'
+           WHEN v.page IN ('Tasks', 'Journal') THEN 'personal'
+           WHEN v.page IN ('Home', 'Payslips', 'Remittance') THEN 'home'
+           WHEN v.page LIKE 'Info:%' AND v.page NOT IN ('Info:privacy', 'Info:terms', 'Info:disclaimer') THEN 'home'
+         END AS section
+  FROM usage_page_views v
+)
+SELECT COALESCE(u.phone, u.email)                                                     AS who,
+       ROUND(COALESCE(SUM(s.active_seconds) FILTER (WHERE s.section = 'translator'), 0) / 60.0, 1) AS translator_minutes,
+       ROUND(COALESCE(SUM(s.active_seconds) FILTER (WHERE s.section = 'assistant'), 0) / 60.0, 1)  AS assistant_minutes,
+       ROUND(COALESCE(SUM(s.active_seconds) FILTER (WHERE s.section = 'home'), 0) / 60.0, 1)       AS home_minutes,
+       ROUND(COALESCE(SUM(s.active_seconds) FILTER (WHERE s.section = 'community'), 0) / 60.0, 1)  AS community_minutes,
+       ROUND(COALESCE(SUM(s.active_seconds) FILTER (WHERE s.section = 'personal'), 0) / 60.0, 1)   AS personal_minutes,
+       ROUND(SUM(s.active_seconds) / 60.0, 1)                                         AS total_minutes,
+       s.user_id
+FROM s JOIN users u ON u.id = s.user_id
+WHERE NOT u.is_demo AND s.section IS NOT NULL
+GROUP BY s.user_id, u.phone, u.email;
 
 -- Per page: views, users, hours in use.
 CREATE OR REPLACE VIEW usage_pages AS
