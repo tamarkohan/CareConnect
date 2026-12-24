@@ -4,6 +4,8 @@
 // Malayalam, Russian, Hindi, Tamil, Spanish). Hindi and Tamil texts should be
 // checked by native speakers.
 
+import type { ImageSourcePropType } from "react-native";
+
 export type LangCode = "en" | "tl" | "ml" | "ru" | "hi" | "ta" | "es";
 
 export const LANGUAGES: { code: LangCode; label: string; nativeLabel: string }[] = [
@@ -255,6 +257,7 @@ export const T: Record<LangCode, {
     networkTypeWhatsapp: string;
     networkTypeCommunity: string;
     networkTypeFacebook: string;
+    networkTypeFacebookPage: string;
     networkTypeInstagram: string;
     districtNorthern: string;
     districtHaifa: string;
@@ -380,6 +383,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Community Center",
         networkTypeFacebook: "Facebook group",
+        networkTypeFacebookPage: "Facebook page",
         networkTypeInstagram: "Instagram page",
         districtNorthern: "Northern District",
         districtHaifa: "Haifa District",
@@ -507,6 +511,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Sentro ng Komunidad",
         networkTypeFacebook: "Facebook group",
+        networkTypeFacebookPage: "Facebook page",
         networkTypeInstagram: "Instagram page",
         districtNorthern: "Hilagang Distrito",
         districtHaifa: "Distrito ng Haifa",
@@ -634,6 +639,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "വാട്സ്ആപ്പ് ഗ്രൂപ്പ്",
         networkTypeCommunity: "കമ്മ്യൂണിറ്റി സെന്റർ",
         networkTypeFacebook: "ഫേസ്ബുക്ക് ഗ്രൂപ്പ്",
+        networkTypeFacebookPage: "ഫേസ്ബുക്ക് പേജ്",
         networkTypeInstagram: "ഇൻസ്റ്റാഗ്രാം പേജ്",
         districtNorthern: "വടക്കൻ ജില്ല",
         districtHaifa: "ഹൈഫ ജില്ല",
@@ -761,6 +767,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "Группа WhatsApp",
         networkTypeCommunity: "Общественный центр",
         networkTypeFacebook: "Группа в Facebook",
+        networkTypeFacebookPage: "Страница в Facebook",
         networkTypeInstagram: "Страница в Instagram",
         districtNorthern: "Северный округ",
         districtHaifa: "Округ Хайфа",
@@ -887,6 +894,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "WhatsApp ग्रुप",
         networkTypeCommunity: "सामुदायिक केंद्र",
         networkTypeFacebook: "फ़ेसबुक ग्रुप",
+        networkTypeFacebookPage: "फ़ेसबुक पेज",
         networkTypeInstagram: "इंस्टाग्राम पेज",
         districtNorthern: "उत्तरी ज़िला",
         districtHaifa: "हाइफ़ा ज़िला",
@@ -1013,6 +1021,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "WhatsApp குழு",
         networkTypeCommunity: "சமூக மையம்",
         networkTypeFacebook: "ஃபேஸ்புக் குழு",
+        networkTypeFacebookPage: "ஃபேஸ்புக் பக்கம்",
         networkTypeInstagram: "இன்ஸ்டாகிராம் பக்கம்",
         districtNorthern: "வடக்கு மாவட்டம்",
         districtHaifa: "ஹைஃபா மாவட்டம்",
@@ -1139,6 +1148,7 @@ export const T: Record<LangCode, {
         networkTypeWhatsapp: "Grupo de WhatsApp",
         networkTypeCommunity: "Centro comunitario",
         networkTypeFacebook: "Grupo de Facebook",
+        networkTypeFacebookPage: "Página de Facebook",
         networkTypeInstagram: "Página de Instagram",
         districtNorthern: "Distrito Norte",
         districtHaifa: "Distrito de Haifa",
@@ -1184,19 +1194,65 @@ export const T: Record<LangCode, {
 // are proper nouns stay identical across languages; everything else
 // (types, titles, descriptions, districts) is translated per language.
 
+/**
+ * A picture on a card. "cover" fills the box and crops the edges; "contain"
+ * shows the whole picture on `bg`, `pad` px from the edges.
+ */
+export type CardThumb = { src: ImageSourcePropType; fit: "cover" | "contain"; bg?: string; pad?: number };
+
 export type SupportNetwork = {
     id: string;
     name: string;
-    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity" | "networkTypeFacebook" | "networkTypeInstagram";
+    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity" | "networkTypeFacebook" | "networkTypeFacebookPage" | "networkTypeInstagram";
     emoji: string;
     bg: string;
+    /** Shown at the top of the card instead of the emoji, at 1.6 : 1 (cut the file to that shape). */
+    thumb?: CardThumb;
+    /** A line about the group or page, under its name (optional). */
+    about?: Record<LangCode, string>;
     /** The real link (WhatsApp group, page…); empty = shown as an example ("Demo"). */
     url?: string;
 };
 
-// Only pages we could check: this list is shown to people who are often targeted by scams.
+// Only pages we could check: this list is shown to people who are often targeted
+// by scams. (Hakeren: its office in Tel Aviv, Neve Sha'anan 31, was checked from a photo.)
 export const SUPPORT_NETWORKS: SupportNetwork[] = [
-    { id: "1", name: "Filipinos Working and Living in Israel", typeKey: "networkTypeFacebook", emoji: "👥", bg: "#e7f0fd", url: "https://www.facebook.com/share/g/1DTx1DFGBH/" },
+    {
+        id: "1",
+        name: "Filipinos Working and Living in Israel",
+        typeKey: "networkTypeFacebook",
+        emoji: "👥",
+        bg: "#e7f0fd",
+        // The group's cover banner, without the strip of phone numbers under it
+        thumb: { src: require("./assets/community/facebook-filipinos.jpg"), fit: "cover" },
+        url: "https://www.facebook.com/share/g/1DTx1DFGBH/",
+    },
+    {
+        id: "2",
+        name: "Hakeren – Israel Foreign Workers Fund",
+        typeKey: "networkTypeInstagram",
+        emoji: "📸",
+        bg: "#fce4ec",
+        thumb: { src: require("./assets/community/hakeren.jpg"), fit: "cover" },
+        about: {
+            en: "Legal help, visas, insurance and salary rights. Office in Tel Aviv.",
+            tl: "Tulong legal, visa, insurance at karapatan sa sahod. May opisina sa Tel Aviv.",
+            ml: "നിയമസഹായം, വിസ, ഇൻഷുറൻസ്, ശമ്പള അവകാശങ്ങൾ. ടെൽ അവീവിൽ ഓഫീസ്.",
+            ru: "Юридическая помощь, визы, страховка и права на зарплату. Офис в Тель-Авиве.",
+            hi: "कानूनी मदद, वीज़ा, बीमा और वेतन के अधिकार। तेल अवीव में दफ़्तर।",
+            ta: "சட்ட உதவி, விசா, காப்பீடு, சம்பள உரிமைகள். டெல் அவீவில் அலுவலகம்.",
+            es: "Ayuda legal, visas, seguros y derechos salariales. Oficina en Tel Aviv.",
+        },
+        url: "https://www.instagram.com/hakeren.il/",
+    },
+    {
+        id: "3",
+        name: "Migrant Caregivers",
+        typeKey: "networkTypeFacebookPage",
+        emoji: "🤝",
+        bg: "#e8f5e9",
+        url: "https://www.facebook.com/MigrantCaregivers",
+    },
 ];
 
 /** A video channel to learn from ("Learn from videos"). */
@@ -1205,6 +1261,8 @@ export type Influencer = {
     title: Record<LangCode, string>;
     /** A line about the channel, under the title (optional). */
     about?: Record<LangCode, string>;
+    /** The channel's picture, in place of the empty video box. */
+    thumb?: CardThumb;
     author: string;
     platform: string;
     /** The real link (YouTube, TikTok…); empty = shown as an example ("Demo"). */
@@ -1232,6 +1290,8 @@ export const INFLUENCERS: Influencer[] = [
             ta: "இஸ்ரேலிய கலாச்சாரம், உணவு, மற்றும் சட்ட, வேலை விஷயங்களில் உதவி.",
             es: "También cultura y comida de Israel, y ayuda con temas legales y de trabajo.",
         },
+        // "Ulpan Shelanu – Shyni Babu", from the channel banner
+        thumb: { src: require("./assets/community/shyni-babu.jpg"), fit: "contain", bg: "#061625" },
         author: "Shyni Babu",
         platform: "YouTube",
         url: "https://www.youtube.com/c/Shynibabu",
@@ -1239,17 +1299,52 @@ export const INFLUENCERS: Influencer[] = [
     {
         id: "2",
         title: {
-            en: "Guides to life\nin Israel",
-            tl: "Mga gabay sa buhay\nsa Israel",
-            ml: "ഇസ്രായേലിലെ\nജീവിതത്തിനുള്ള ഗൈഡുകൾ",
-            ru: "Гиды по жизни\nв Израиле",
-            hi: "इज़राइल में जीवन\nके लिए गाइड",
-            ta: "இஸ்ரேலில் வாழ்க்கைக்கான\nவழிகாட்டிகள்",
-            es: "Guías para la vida\nen Israel",
+            en: "Official info on\nvisas and work",
+            tl: "Opisyal na impormasyon\nsa visa at trabaho",
+            ml: "വിസയും ജോലിയും:\nഔദ്യോഗിക വിവരങ്ങൾ",
+            ru: "Официально о визах\nи работе",
+            hi: "वीज़ा और काम की\nसरकारी जानकारी",
+            ta: "விசா, வேலை பற்றிய\nஅதிகாரப்பூர்வ தகவல்",
+            es: "Información oficial\nsobre visas y trabajo",
         },
-        author: "All About Aliyah",
+        about: {
+            en: "The Israeli government office for visas and foreign workers.",
+            tl: "Ang tanggapan ng gobyerno ng Israel para sa visa at mga dayuhang manggagawa.",
+            ml: "വിസയ്ക്കും വിദേശ തൊഴിലാളികൾക്കുമുള്ള ഇസ്രായേൽ സർക്കാർ ഓഫീസ്.",
+            ru: "Государственное ведомство Израиля по визам и иностранным работникам.",
+            hi: "वीज़ा और विदेशी कामगारों के लिए इज़राइल सरकार का दफ़्तर।",
+            ta: "விசா மற்றும் வெளிநாட்டுத் தொழிலாளர்களுக்கான இஸ்ரேல் அரசு அலுவலகம்.",
+            es: "La oficina del gobierno de Israel para visas y trabajadores extranjeros.",
+        },
+        // The name and logo from the channel banner
+        thumb: { src: require("./assets/community/piba-authority.jpg"), fit: "contain", bg: "#b6b0c6" },
+        author: "Population & Immigration Authority",
         platform: "YouTube",
-        url: "https://www.youtube.com/@AboutAliyah",
+        url: "https://www.youtube.com/@pibagovil",
+    },
+    {
+        id: "3",
+        title: {
+            en: "Caregivers' rights\nin Israel",
+            tl: "Mga karapatan ng caregiver\nsa Israel",
+            ml: "ഇസ്രായേലിലെ\nകെയർഗിവർമാരുടെ അവകാശങ്ങൾ",
+            ru: "Права сиделок\nв Израиле",
+            hi: "इज़राइल में केयरगिवर\nके अधिकार",
+            ta: "இஸ்ரேலில் பராமரிப்பாளர்களின்\nஉரிமைகள்",
+            es: "Derechos de las cuidadoras\nen Israel",
+        },
+        about: {
+            en: "A nonprofit for workers' rights. Reception for caregivers: Sun 9:00–15:00, Mon 13:00–19:00.",
+            tl: "Nonprofit para sa karapatan ng mga manggagawa. Para sa mga caregiver: Linggo 9:00–15:00, Lunes 13:00–19:00.",
+            ml: "തൊഴിലാളി അവകാശങ്ങൾക്കായുള്ള ലാഭേച്ഛയില്ലാത്ത സംഘടന. കെയർഗിവർമാർക്ക്: ഞായർ 9:00–15:00, തിങ്കൾ 13:00–19:00.",
+            ru: "Некоммерческая организация по защите прав работников. Приём сиделок: вс 9:00–15:00, пн 13:00–19:00.",
+            hi: "मज़दूरों के अधिकारों के लिए गैर-लाभकारी संस्था। केयरगिवर के लिए समय: रविवार 9:00–15:00, सोमवार 13:00–19:00।",
+            ta: "தொழிலாளர் உரிமைகளுக்கான லாப நோக்கற்ற அமைப்பு. பராமரிப்பாளர்களுக்கான நேரம்: ஞாயிறு 9:00–15:00, திங்கள் 13:00–19:00.",
+            es: "Organización sin fines de lucro por los derechos laborales. Atención a cuidadoras: dom 9:00–15:00, lun 13:00–19:00.",
+        },
+        author: "Kav LaOved Caregivers",
+        platform: "YouTube",
+        url: "https://www.youtube.com/@kavlaovedcaregivers4052",
     },
 ];
 

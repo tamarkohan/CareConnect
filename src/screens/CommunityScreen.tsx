@@ -6,6 +6,7 @@ import {
     ScrollView,
     TextInput,
     Linking,
+    Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopBar from "../components/TopBar";
@@ -26,6 +27,7 @@ import {
     SUPPORT_NETWORKS,
     INFLUENCERS,
     RELIGIOUS_PLACES,
+    CardThumb,
 } from "../translations";
 import BottomNav from "../components/BottomNav";
 import { tc, themedColors, themedStyles } from "../theme";
@@ -264,8 +266,15 @@ export default function CommunityScreen({ navigation }: Props) {
                                     accessibilityRole={n.url ? "link" : "button"}
                                 >
                                     {!n.url && <Text style={s.demoBadge}>{c.demo}</Text>}
-                                    <Text style={s.networkEmoji}>{n.emoji}</Text>
+                                    {n.thumb ? (
+                                        <View style={[s.networkThumb, n.thumb.bg ? { backgroundColor: n.thumb.bg } : null]}>
+                                            <CardPicture thumb={n.thumb} />
+                                        </View>
+                                    ) : (
+                                        <Text style={s.networkEmoji}>{n.emoji}</Text>
+                                    )}
                                     <Text style={s.networkName}>{n.name}</Text>
+                                    {n.about ? <Text style={s.networkAbout}>{n.about[lang]}</Text> : null}
                                     <Text style={s.networkType} numberOfLines={2}>{t[n.typeKey]}</Text>
                                 </Pressable>
                             ))}
@@ -281,14 +290,15 @@ export default function CommunityScreen({ navigation }: Props) {
                                     accessibilityRole={item.url ? "link" : "button"}
                                 >
                                     {!item.url && <Text style={s.demoBadge}>{c.demo}</Text>}
-                                    <View style={s.influencerThumb}>
-                                        <View style={s.playCircle}>
-                                            <Text style={s.playIcon}>▶</Text>
+                                    <View style={[s.influencerThumb, item.thumb?.bg ? { backgroundColor: item.thumb.bg } : null]}>
+                                        {item.thumb ? <CardPicture thumb={item.thumb} /> : null}
+                                        <View style={item.thumb ? s.playBadge : s.playCircle}>
+                                            <Text style={item.thumb ? s.playBadgeIcon : s.playIcon}>▶</Text>
                                         </View>
                                     </View>
                                     <Text style={s.influencerTitle}>{item.title[lang]}</Text>
                                     {item.about ? <Text style={s.influencerAbout}>{item.about[lang]}</Text> : null}
-                                    <Text style={s.influencerAuthor} numberOfLines={1}>
+                                    <Text style={s.influencerAuthor} numberOfLines={2}>
                                         {item.author} • {item.platform}
                                     </Text>
                                 </Pressable>
@@ -300,6 +310,15 @@ export default function CommunityScreen({ navigation }: Props) {
 
             {/* ── Bottom navigation (the same on every main page) ── */}
             <BottomNav active="Community" navigation={navigation} />
+        </View>
+    );
+}
+
+/** A card's picture, filling its box (see CardThumb). */
+function CardPicture({ thumb }: { thumb: CardThumb }) {
+    return (
+        <View style={[s.thumbFill, { padding: thumb.pad ?? 0 }]}>
+            <Image source={thumb.src} resizeMode={thumb.fit} style={s.thumbImg} accessibilityIgnoresInvertColors />
         </View>
     );
 }
@@ -332,17 +351,25 @@ const s = themedStyles({
     },
     searchIcon: { fontSize: 18 },
     sectionTitle: { fontSize: 16, fontWeight: "700", color: Color.blackPearl, marginTop: 4 },
-    networkRow: { flexDirection: "row", gap: 12 },
-    networkCard: { flex: 1, borderRadius: 12, padding: 14, gap: 6, borderWidth: 1, borderColor: Color.linkWater },
+    // Two cards a line, like the videos below
+    networkRow: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    networkCard: { flexBasis: "40%", flexGrow: 1, borderRadius: 12, padding: 14, gap: 6, borderWidth: 1, borderColor: Color.linkWater },
     networkEmoji: { fontSize: 22 },
+    networkThumb: { aspectRatio: 1.6, borderRadius: 8, overflow: "hidden", backgroundColor: Color.linkWater, marginBottom: 2 },
     networkName: { fontSize: 13, fontWeight: "700", color: Color.blackPearl, lineHeight: 18 },
+    networkAbout: { fontSize: 12, color: Color.mako, lineHeight: 16 },
     networkType: { fontSize: 11, color: Color.mako },
     seeMoreCenter: { fontSize: 13, color: Color.endeavour, fontWeight: "600", textAlign: "center", paddingVertical: 8 },
-    influencerRow: { flexDirection: "row", gap: 12 },
-    influencerCard: { flex: 1, gap: 6 },
-    influencerThumb: { height: 90, backgroundColor: Color.linkWater, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+    influencerRow: { flexDirection: "row", flexWrap: "wrap", rowGap: 18, columnGap: 12 },
+    influencerCard: { flexBasis: "40%", flexGrow: 1, gap: 6 },
+    influencerThumb: { height: 90, backgroundColor: Color.linkWater, borderRadius: 10, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+    thumbFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+    thumbImg: { width: "100%", height: "100%" },
     playCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.8)", alignItems: "center", justifyContent: "center" },
     playIcon: { fontSize: 14, color: Color.endeavour },
+    // A small red play sign in the corner of a channel picture: it opens videos
+    playBadge: { position: "absolute", right: 6, bottom: 6, width: 26, height: 18, borderRadius: 5, backgroundColor: "#e62117", alignItems: "center", justifyContent: "center" },
+    playBadgeIcon: { fontSize: 9, color: "#fff" },
     influencerTitle: { fontSize: 13, fontWeight: "700", color: Color.blackPearl, lineHeight: 17 },
     influencerAbout: { fontSize: 12, color: Color.mako, lineHeight: 16 },
     influencerAuthor: { fontSize: 11, color: Color.mako },
@@ -390,4 +417,8 @@ const s = themedStyles({
     moovitBtn: { backgroundColor: Color.endeavour, borderRadius: 8, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
     moovitIcon: { fontSize: 16 },
     moovitText: { fontSize: 14, color: Color.white, fontWeight: "600" },
+}, {
+    // Stays red with a white arrow in the dark look too, like the sign on YouTube
+    playBadge: { backgroundColor: "#e62117" },
+    playBadgeIcon: { color: "#fff" },
 });
