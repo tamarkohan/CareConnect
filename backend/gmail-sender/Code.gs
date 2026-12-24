@@ -31,7 +31,8 @@ function doPost(e) {
       subject: "CareConnect code: " + code,
       body:
         "Your CareConnect sign-in code is " + code + "\n\n" +
-        "It is valid for 10 minutes. If you didn't ask for it, ignore this email.",
+        "It is valid for 10 minutes. Never give it to anyone: CareConnect will never ask you for it, " +
+        "by phone or in a message. If you didn't ask for it, ignore this email.",
     });
     return reply({ ok: true, left: MailApp.getRemainingDailyQuota() });
   } catch (err) {

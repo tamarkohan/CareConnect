@@ -173,6 +173,8 @@ export type TranslateResponse = {
     category: TranslationContext;
     /** Other likely meanings when the text is ambiguous (e.g. "hola"). */
     alternatives?: { language: string; meaning: string }[];
+    /** When the text looks like a scam (a fake fine, a request for an SMS code…): why, in the app language. */
+    warning?: string;
     /** Set when the translation was saved to the signed-in user's history. */
     id?: string;
     createdAt?: string;

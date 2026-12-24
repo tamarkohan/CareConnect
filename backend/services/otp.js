@@ -96,7 +96,7 @@ async function sendEmail(to, code) {
       from: process.env.OTP_EMAIL_FROM,
       to,
       subject: `CareConnect code: ${code}`,
-      text: `Your CareConnect sign-in code is ${code}\n\nIt is valid for 10 minutes. If you didn't ask for it, ignore this email.`,
+      text: `Your CareConnect sign-in code is ${code}\n\nIt is valid for 10 minutes. Never give it to anyone: CareConnect will never ask you for it, by phone or in a message. If you didn't ask for it, ignore this email.`,
     }),
   });
   if (!res.ok) throw new Error(`Email provider answered ${res.status}`);
@@ -124,7 +124,7 @@ async function requestCode(id) {
 
   if (sending) {
     try {
-      if (id.kind === "phone") await sendSms(id.value, `Your CareConnect code is ${code}`);
+      if (id.kind === "phone") await sendSms(id.value, `Your CareConnect code is ${code}. Never give it to anyone: CareConnect will never ask you for it.`);
       else await sendEmail(id.value, code);
     } catch (err) {
       if (!isTestMode()) {

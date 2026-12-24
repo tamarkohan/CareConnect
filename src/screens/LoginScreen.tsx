@@ -429,6 +429,7 @@ export default function LoginScreen({ navigation }: Props) {
                             <Text style={s.backBtnText}>‹ {PAGE_T[lang as LangCode].back}</Text>
                         </Pressable>
                         <Text style={s.hintText}>{b.codeSent.replace("{to}", sentTo)}</Text>
+                        <Text style={s.neverShare}>🔒 {b.codeNeverShare}</Text>
                         <Text style={s.inputLabel}>{b.codeLabel}</Text>
                         <TextInput
                             style={[s.input, s.codeInput]}
@@ -646,6 +647,7 @@ const s = themedStyles({
     hintRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
     hintIcon: { fontSize: 14, color: Color.endeavour, marginTop: 1 },
     hintText: { flex: 1, fontSize: 12, color: Color.mako, lineHeight: 18 },
+    neverShare: { fontSize: 12, fontWeight: "600", color: "#8a5200", lineHeight: 18, marginTop: 4 },
 
     // CTA
     ctaBtn: {
