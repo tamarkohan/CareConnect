@@ -1247,10 +1247,19 @@ export const SUPPORT_NETWORKS: SupportNetwork[] = [
     },
     {
         id: "3",
-        name: "Migrant Caregivers",
+        name: "Kav LaOved – Migrant Caregivers",
         typeKey: "networkTypeFacebookPage",
         emoji: "🤝",
         bg: "#e8f5e9",
+        about: {
+            en: "A nonprofit that helps caregivers with their rights.",
+            tl: "Isang nonprofit na tumutulong sa mga caregiver sa kanilang mga karapatan.",
+            ml: "കെയർഗിവർമാരെ അവരുടെ അവകാശങ്ങളിൽ സഹായിക്കുന്ന ലാഭേച്ഛയില്ലാത്ത സംഘടന.",
+            ru: "Некоммерческая организация, которая помогает сиделкам с их правами.",
+            hi: "एक गैर-लाभकारी संस्था जो केयरगिवर को उनके अधिकारों में मदद करती है।",
+            ta: "பராமரிப்பாளர்களுக்கு அவர்களின் உரிமைகளில் உதவும் லாப நோக்கற்ற அமைப்பு.",
+            es: "Una organización sin fines de lucro que ayuda a las cuidadoras con sus derechos.",
+        },
         url: "https://www.facebook.com/MigrantCaregivers",
     },
 ];
