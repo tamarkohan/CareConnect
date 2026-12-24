@@ -287,6 +287,7 @@ export default function CommunityScreen({ navigation }: Props) {
                                         </View>
                                     </View>
                                     <Text style={s.influencerTitle}>{item.title[lang]}</Text>
+                                    {item.about ? <Text style={s.influencerAbout}>{item.about[lang]}</Text> : null}
                                     <Text style={s.influencerAuthor} numberOfLines={1}>
                                         {item.author} • {item.platform}
                                     </Text>
@@ -343,6 +344,7 @@ const s = themedStyles({
     playCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.8)", alignItems: "center", justifyContent: "center" },
     playIcon: { fontSize: 14, color: Color.endeavour },
     influencerTitle: { fontSize: 13, fontWeight: "700", color: Color.blackPearl, lineHeight: 17 },
+    influencerAbout: { fontSize: 12, color: Color.mako, lineHeight: 16 },
     influencerAuthor: { fontSize: 11, color: Color.mako },
     findHeader: { gap: 8 },
     filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

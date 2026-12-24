@@ -254,7 +254,7 @@ export const T: Record<LangCode, {
     moovitLabel: string;
     networkTypeWhatsapp: string;
     networkTypeCommunity: string;
-    networkTypeGroup: string;
+    networkTypeFacebook: string;
     networkTypeInstagram: string;
     districtNorthern: string;
     districtHaifa: string;
@@ -379,7 +379,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Community Center",
-        networkTypeGroup: "Support group",
+        networkTypeFacebook: "Facebook group",
         networkTypeInstagram: "Instagram page",
         districtNorthern: "Northern District",
         districtHaifa: "Haifa District",
@@ -506,7 +506,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp Group",
         networkTypeCommunity: "Sentro ng Komunidad",
-        networkTypeGroup: "Grupo ng suporta",
+        networkTypeFacebook: "Facebook group",
         networkTypeInstagram: "Instagram page",
         districtNorthern: "Hilagang Distrito",
         districtHaifa: "Distrito ng Haifa",
@@ -633,7 +633,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "വാട്സ്ആപ്പ് ഗ്രൂപ്പ്",
         networkTypeCommunity: "കമ്മ്യൂണിറ്റി സെന്റർ",
-        networkTypeGroup: "സപ്പോർട്ട് ഗ്രൂപ്പ്",
+        networkTypeFacebook: "ഫേസ്ബുക്ക് ഗ്രൂപ്പ്",
         networkTypeInstagram: "ഇൻസ്റ്റാഗ്രാം പേജ്",
         districtNorthern: "വടക്കൻ ജില്ല",
         districtHaifa: "ഹൈഫ ജില്ല",
@@ -760,7 +760,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Карты",
         networkTypeWhatsapp: "Группа WhatsApp",
         networkTypeCommunity: "Общественный центр",
-        networkTypeGroup: "Группа поддержки",
+        networkTypeFacebook: "Группа в Facebook",
         networkTypeInstagram: "Страница в Instagram",
         districtNorthern: "Северный округ",
         districtHaifa: "Округ Хайфа",
@@ -886,7 +886,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp ग्रुप",
         networkTypeCommunity: "सामुदायिक केंद्र",
-        networkTypeGroup: "सहायता समूह",
+        networkTypeFacebook: "फ़ेसबुक ग्रुप",
         networkTypeInstagram: "इंस्टाग्राम पेज",
         districtNorthern: "उत्तरी ज़िला",
         districtHaifa: "हाइफ़ा ज़िला",
@@ -1012,7 +1012,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "WhatsApp குழு",
         networkTypeCommunity: "சமூக மையம்",
-        networkTypeGroup: "ஆதரவுக் குழு",
+        networkTypeFacebook: "ஃபேஸ்புக் குழு",
         networkTypeInstagram: "இன்ஸ்டாகிராம் பக்கம்",
         districtNorthern: "வடக்கு மாவட்டம்",
         districtHaifa: "ஹைஃபா மாவட்டம்",
@@ -1138,7 +1138,7 @@ export const T: Record<LangCode, {
         moovitLabel: "Moovit/Google Maps",
         networkTypeWhatsapp: "Grupo de WhatsApp",
         networkTypeCommunity: "Centro comunitario",
-        networkTypeGroup: "Grupo de apoyo",
+        networkTypeFacebook: "Grupo de Facebook",
         networkTypeInstagram: "Página de Instagram",
         districtNorthern: "Distrito Norte",
         districtHaifa: "Distrito de Haifa",
@@ -1187,42 +1187,50 @@ export const T: Record<LangCode, {
 export type SupportNetwork = {
     id: string;
     name: string;
-    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity" | "networkTypeGroup" | "networkTypeInstagram";
+    typeKey: "networkTypeWhatsapp" | "networkTypeCommunity" | "networkTypeFacebook" | "networkTypeInstagram";
     emoji: string;
     bg: string;
     /** The real link (WhatsApp group, page…); empty = shown as an example ("Demo"). */
     url?: string;
 };
 
+// Only pages we could check: this list is shown to people who are often targeted by scams.
 export const SUPPORT_NETWORKS: SupportNetwork[] = [
-    { id: "1", name: "Facebook", typeKey: "networkTypeGroup", emoji: "👥", bg: "#e7f0fd", url: "https://www.facebook.com/share/g/1DTx1DFGBH/" },
-    { id: "2", name: "@hakeren.il", typeKey: "networkTypeInstagram", emoji: "📸", bg: "#fce4ec", url: "https://www.instagram.com/hakeren.il/" },
+    { id: "1", name: "Filipinos Working and Living in Israel", typeKey: "networkTypeFacebook", emoji: "👥", bg: "#e7f0fd", url: "https://www.facebook.com/share/g/1DTx1DFGBH/" },
 ];
 
 /** A video channel to learn from ("Learn from videos"). */
 export type Influencer = {
     id: string;
     title: Record<LangCode, string>;
+    /** A line about the channel, under the title (optional). */
+    about?: Record<LangCode, string>;
     author: string;
     platform: string;
     /** The real link (YouTube, TikTok…); empty = shown as an example ("Demo"). */
     url?: string;
 };
 
-const sameInEveryLanguage = (text: string): Record<LangCode, string> =>
-    ({ en: text, tl: text, ml: text, ru: text, hi: text, ta: text, es: text });
-
 export const INFLUENCERS: Influencer[] = [
     {
         id: "1",
         title: {
-            en: "Hebrew Basics for\nCaregivers",
-            tl: "Mga Batayang Hebreo\npara sa Caregiver",
-            ml: "കെയർഗിവർമാർക്കുള്ള\nഹീബ്രു അടിസ്ഥാനങ്ങൾ",
-            ru: "Основы иврита\nдля сиделок",
-            hi: "केयरगिवर के लिए\nहिब्रू की शुरुआत",
-            ta: "பராமரிப்பாளர்களுக்கான\nஹீப்ரு அடிப்படைகள்",
-            es: "Hebreo básico\npara cuidadoras",
+            en: "Learn Hebrew\nin Malayalam",
+            tl: "Matuto ng Hebreo\nsa Malayalam",
+            ml: "മലയാളത്തിൽ\nഹീബ്രു പഠിക്കാം",
+            ru: "Иврит\nна малаялам",
+            hi: "मलयालम में\nहिब्रू सीखें",
+            ta: "மலையாளத்தில்\nஹீப்ரு கற்கலாம்",
+            es: "Aprende hebreo\nen malayalam",
+        },
+        about: {
+            en: "Also Israeli culture and food, and help with legal and job issues.",
+            tl: "Pati kultura at pagkain sa Israel, at tulong sa mga legal at trabahong usapin.",
+            ml: "ഇസ്രായേലി സംസ്കാരവും ഭക്ഷണവും, നിയമ-ജോലി കാര്യങ്ങളിൽ സഹായവും.",
+            ru: "А также культура и еда Израиля, помощь в юридических и рабочих вопросах.",
+            hi: "साथ ही इज़राइल की संस्कृति और खाना, और कानूनी व नौकरी से जुड़ी मदद।",
+            ta: "இஸ்ரேலிய கலாச்சாரம், உணவு, மற்றும் சட்ட, வேலை விஷயங்களில் உதவி.",
+            es: "También cultura y comida de Israel, y ayuda con temas legales y de trabajo.",
         },
         author: "Shyni Babu",
         platform: "YouTube",
@@ -1230,8 +1238,16 @@ export const INFLUENCERS: Influencer[] = [
     },
     {
         id: "2",
-        title: sameInEveryLanguage("About Aliyah"),
-        author: "@AboutAliyah",
+        title: {
+            en: "Guides to life\nin Israel",
+            tl: "Mga gabay sa buhay\nsa Israel",
+            ml: "ഇസ്രായേലിലെ\nജീവിതത്തിനുള്ള ഗൈഡുകൾ",
+            ru: "Гиды по жизни\nв Израиле",
+            hi: "इज़राइल में जीवन\nके लिए गाइड",
+            ta: "இஸ்ரேலில் வாழ்க்கைக்கான\nவழிகாட்டிகள்",
+            es: "Guías para la vida\nen Israel",
+        },
+        author: "All About Aliyah",
         platform: "YouTube",
         url: "https://www.youtube.com/@AboutAliyah",
     },
